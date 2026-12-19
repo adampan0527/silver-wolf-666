@@ -2,7 +2,7 @@
 
 use super::{
     MAX_ROLLOUT_STEPS,
-    eval::primary_boss_unbroken,
+    eval::{EvalScore, primary_boss_unbroken},
     is_ultimate,
     nrpa::{PolicyMap, pick_policy_action},
     policy::{
@@ -17,25 +17,25 @@ const MAX_REPAIR_MISMATCHES: usize = 3;
 const EVENT_LOOKAHEAD_STEPS: usize = 8;
 
 #[derive(Clone, Copy)]
-enum UltTrigger {
+pub(super) enum UltTrigger {
     AfterSteps(usize),
     FirstEventWindow { max_lookahead: usize },
 }
 
 #[derive(Clone)]
-struct DeferredUlt {
-    actor_id: String,
-    action: Action,
-    orig_target_id: Option<String>,
-    trigger: UltTrigger,
-    start_wave: usize,
-    start_boss_broken: bool,
+pub(super) struct DeferredUlt {
+    pub(super) actor_id: String,
+    pub(super) action: Action,
+    pub(super) orig_target_id: Option<String>,
+    pub(super) trigger: UltTrigger,
+    pub(super) start_wave: usize,
+    pub(super) start_boss_broken: bool,
 }
 
-struct RepairCtx<'a> {
-    learned: &'a PolicyMap,
-    fallback_policy: RolloutPolicy,
-    total_hp: u64,
+pub(super) struct RepairCtx<'a> {
+    pub(super) learned: &'a PolicyMap,
+    pub(super) fallback_policy: RolloutPolicy,
+    pub(super) total_hp: u64,
 }
 
 pub(super) fn run_lns_refinement(
@@ -504,7 +504,7 @@ fn snapshot_states<'a>(
     Ok(states)
 }
 
-fn complementary_policy(policy: RolloutPolicy) -> RolloutPolicy {
+pub(super) fn complementary_policy(policy: RolloutPolicy) -> RolloutPolicy {
     match policy {
         RolloutPolicy::HoldUltUnbroken => RolloutPolicy::BreakFocus,
         _ => RolloutPolicy::HoldUltUnbroken,
@@ -524,6 +524,111 @@ fn improved_over(result: &VictorySearch, previous_av: u64) -> bool {
         .victory
         .as_ref()
         .is_some_and(|best| best.av_micros < previous_av)
+}
+
+/// Semantically replays `template` on `start` with optional deferred ultimate shifting and
+/// repairs any mismatched step via `ctx`, respecting `av_bound` and `budget_rem`.
+pub(super) fn evaluate_template_on_battle(
+    mut battle: Battle<'_>,
+    template: &[Command],
+    ctx: &RepairCtx<'_>,
+    mut deferred: Option<DeferredUlt>,
+    av_bound: u64,
+    budget_rem: &mut u32,
+) -> Result<(EvalScore, Vec<Command>), BattleError> {
+    let mut commands = Vec::with_capacity(template.len() + 8);
+    let mut cursor = 0_usize;
+    let mut mismatches = 0_usize;
+    let mut steps_elapsed = 0_usize;
+    let mut budget_exhausted = false;
+
+    for _ in 0..MAX_ROLLOUT_STEPS {
+        if battle.outcome != Outcome::Ongoing || battle.av_micros >= av_bound {
+            break;
+        }
+        if *budget_rem == 0 {
+            budget_exhausted = true;
+            break;
+        }
+        let legal = battle.legal_actions();
+        if legal.is_empty() {
+            break;
+        }
+        if let Some(cmd) = try_inject_deferred(&battle, &legal, &mut deferred, steps_elapsed) {
+            if matches!(cmd, InjectResult::SkipDuplicate) {
+                return Ok((EvalScore::aborted_from(&battle), commands));
+            }
+            if let InjectResult::Command(chosen) = cmd {
+                *budget_rem -= 1;
+                battle.apply(&chosen)?;
+                commands.push(chosen);
+                steps_elapsed += 1;
+                continue;
+            }
+        }
+        let chosen = if mismatches < MAX_REPAIR_MISMATCHES && cursor < template.len() {
+            if let Some((cmd, next_cursor)) = find_realigned(&legal, template, cursor) {
+                cursor = next_cursor;
+                Some(cmd)
+            } else {
+                mismatches += 1;
+                cursor += 1;
+                pick_repair_action(&battle, ctx)
+            }
+        } else {
+            pick_repair_action(&battle, ctx)
+        };
+        let Some(command) = chosen else {
+            break;
+        };
+        *budget_rem -= 1;
+        battle.apply(&command)?;
+        commands.push(command);
+        steps_elapsed += 1;
+    }
+
+    let score = if battle.outcome == Outcome::Victory {
+        EvalScore::victory(battle.av_micros)
+    } else if budget_exhausted {
+        EvalScore::aborted_from(&battle)
+    } else {
+        EvalScore::completed_non_victory(&battle, ctx.total_hp)
+    };
+    Ok((score, commands))
+}
+
+/// Evaluates `ctx.learned` closed-loop on `start`, respecting `av_bound` and `budget_rem`.
+pub(super) fn evaluate_policy_on_battle(
+    mut battle: Battle<'_>,
+    ctx: &RepairCtx<'_>,
+    av_bound: u64,
+    budget_rem: &mut u32,
+) -> Result<(EvalScore, Vec<Command>), BattleError> {
+    let mut commands = Vec::with_capacity(64);
+    let mut budget_exhausted = false;
+    for _ in 0..MAX_ROLLOUT_STEPS {
+        if battle.outcome != Outcome::Ongoing || battle.av_micros >= av_bound {
+            break;
+        }
+        if *budget_rem == 0 {
+            budget_exhausted = true;
+            break;
+        }
+        let Some(command) = pick_repair_action(&battle, ctx) else {
+            break;
+        };
+        *budget_rem -= 1;
+        battle.apply(&command)?;
+        commands.push(command);
+    }
+    let score = if battle.outcome == Outcome::Victory {
+        EvalScore::victory(battle.av_micros)
+    } else if budget_exhausted {
+        EvalScore::aborted_from(&battle)
+    } else {
+        EvalScore::completed_non_victory(&battle, ctx.total_hp)
+    };
+    Ok((score, commands))
 }
 
 #[cfg(test)]

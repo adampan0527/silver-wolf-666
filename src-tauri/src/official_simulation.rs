@@ -505,14 +505,17 @@ pub(crate) async fn official_battle_check(
     })?
 }
 
+const DEFAULT_BATTLE_SEED: u32 = 101;
+
 #[tauri::command]
 pub(crate) async fn official_battle_start(
     app: AppHandle,
     scope: Option<String>,
     team_id: String,
     enemy_source: EnemySource,
-    seed: u32,
+    seed: Option<u32>,
 ) -> Result<OfficialBattleView, CommandError> {
+    let resolved_seed = seed.unwrap_or(DEFAULT_BATTLE_SEED);
     tauri::async_runtime::spawn_blocking(move || {
         let data_dir = app.path().app_local_data_dir().map_err(|_| CommandError {
             code: "storage_failed",
@@ -533,7 +536,7 @@ pub(crate) async fn official_battle_start(
                 archive,
                 &team_id,
                 &waves,
-                seed,
+                resolved_seed,
                 enable_techniques,
                 &stage_buff_ids,
             );

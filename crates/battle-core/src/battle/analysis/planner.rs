@@ -4,8 +4,11 @@ mod eval;
 mod lns;
 mod nrpa;
 mod policy;
+mod robust;
 #[cfg(test)]
 mod tests;
+
+pub use robust::{RobustVictorySearch, plan_robust_rotation};
 
 use std::num::NonZeroU32;
 

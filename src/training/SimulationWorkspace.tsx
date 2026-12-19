@@ -99,7 +99,6 @@ function MatchSelection({
   const [allyId, setAllyId] = useState('');
   const [selectedEnemy, setSelectedEnemy] = useState<SelectedEnemyEncounter>();
   const [enemyDialogOpen, setEnemyDialogOpen] = useState(false);
-  const [seedText, setSeedText] = useState('42');
   const [readiness, setReadiness] = useState<EncounterReadiness>();
   const [checking, setChecking] = useState(false);
   const [checkIssue, setCheckIssue] = useState('');
@@ -152,19 +151,14 @@ function MatchSelection({
       });
   }, [ally, activeEnemy]);
 
-  const parsedSeed = parseSeed(seedText);
   const enemyAvatars = activeEnemy?.avatars ?? {};
 
   async function startPlan() {
-    if (!ally || !activeEnemy || parsedSeed === null) return;
+    if (!ally || !activeEnemy) return;
     setPlanning(true);
     setActionError('');
     try {
-      const planned = await officialBattle.plan(
-        ally.id,
-        activeEnemy.source,
-        parsedSeed,
-      );
+      const planned = await officialBattle.plan(ally.id, activeEnemy.source);
       setPlan(planned);
     } catch (error) {
       setActionError(describeError(error));
@@ -174,15 +168,11 @@ function MatchSelection({
   }
 
   async function startBattle() {
-    if (!ally || !activeEnemy || parsedSeed === null) return;
+    if (!ally || !activeEnemy) return;
     setBusy(true);
     setActionError('');
     try {
-      const started = await officialBattle.start(
-        ally.id,
-        activeEnemy.source,
-        parsedSeed,
-      );
+      const started = await officialBattle.start(ally.id, activeEnemy.source);
       setBattle(started);
     } catch (error) {
       setActionError(describeError(error));
@@ -238,7 +228,6 @@ function MatchSelection({
       <BattlePanel
         battle={battle}
         title="正式服战斗模拟"
-        seed={battle.seed}
         legalActions={battle.legal_actions}
         busy={busy}
         actionError={actionError}
@@ -369,24 +358,12 @@ function MatchSelection({
         checking={checking}
         checkIssue={checkIssue}
         readiness={readiness}
-        seedText={seedText}
-        parsedSeed={parsedSeed}
         busy={busy}
         planning={planning}
         actionError={actionError}
-        onSeedChange={setSeedText}
         onPlan={() => void startPlan()}
         onBattle={() => void startBattle()}
       />
     </section>
   );
-}
-
-function parseSeed(text: string): number | null {
-  const trimmed = text.trim();
-  if (!/^\d+$/.test(trimmed)) return null;
-  const value = Number(trimmed);
-  return Number.isSafeInteger(value) && value >= 0 && value <= 0xffffffff
-    ? value
-    : null;
 }

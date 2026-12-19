@@ -5,12 +5,9 @@ export function MatchLaunch({
   checking,
   checkIssue,
   readiness,
-  seedText,
-  parsedSeed,
   busy,
   planning,
   actionError,
-  onSeedChange,
   onPlan,
   onBattle,
 }: {
@@ -18,12 +15,9 @@ export function MatchLaunch({
   checking: boolean;
   checkIssue: string;
   readiness?: EncounterReadiness;
-  seedText: string;
-  parsedSeed: number | null;
   busy: boolean;
   planning: boolean;
   actionError: string;
-  onSeedChange: (value: string) => void;
   onPlan: () => void;
   onBattle: () => void;
 }) {
@@ -64,34 +58,17 @@ export function MatchLaunch({
 
   return (
     <div className="simulation-launch">
-      <label className="simulation-seed">
-        随机种子
-        <input
-          type="text"
-          inputMode="numeric"
-          value={seedText}
-          disabled={busy || planning}
-          onChange={(event) => onSeedChange(event.target.value)}
-        />
-      </label>
-      <button
-        type="button"
-        disabled={busy || planning || parsedSeed === null}
-        onClick={onPlan}
-      >
+      <button type="button" disabled={busy || planning} onClick={onPlan}>
         {planning ? '正在智能排轴…' : '智能排轴'}
       </button>
       <button
         type="button"
         className="secondary"
-        disabled={busy || planning || parsedSeed === null}
+        disabled={busy || planning}
         onClick={onBattle}
       >
         {busy ? '正在开战…' : '手动模拟'}
       </button>
-      {parsedSeed === null && (
-        <p role="alert">随机种子须为 0 到 4294967295 之间的整数。</p>
-      )}
       {actionError && <p role="alert">{actionError}</p>}
     </div>
   );

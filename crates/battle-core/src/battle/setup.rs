@@ -107,6 +107,19 @@ pub struct EnemyStatOverride {
 }
 
 impl PreparedBattle {
+    /// Returns a copy of this prepared battle with an overridden RNG seed.
+    pub fn with_seed(&self, seed: u32) -> Self {
+        Self {
+            units: self.units.clone(),
+            ally_count: self.ally_count,
+            wave_ends: self.wave_ends.clone(),
+            seed,
+            starting_skill_points: self.starting_skill_points,
+            enable_endgame_techniques: self.enable_endgame_techniques,
+            stage_buff_ids: self.stage_buff_ids.clone(),
+        }
+    }
+
     /// Enables opening combat techniques (e.g. Memory of Chaos / Apocalyptic Shadow).
     pub fn enable_endgame_techniques(&mut self) {
         self.enable_endgame_techniques = true;

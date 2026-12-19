@@ -18,8 +18,20 @@ export function PlanResultView({
   onReplan: () => void;
   onReset: () => void;
 }) {
-  const { result, replay, names, seed } = plan;
+  const { result, replay, names } = plan;
   const victory = result.victory;
+  const allWin = result.win_count === result.sample_count;
+  const statusLabel = result.exact
+    ? '最优击杀方案'
+    : allWin
+      ? '多局稳健最优方案'
+      : '部分局击杀方案';
+  const spreadLabel =
+    result.min_av_micros !== null && result.max_av_micros !== null
+      ? result.min_av_micros === result.max_av_micros
+        ? '无波动'
+        : `${av(result.min_av_micros)} ~ ${av(result.max_av_micros)} AV`
+      : null;
 
   return (
     <section className="panel" aria-labelledby="plan-result-title">
@@ -48,19 +60,29 @@ export function PlanResultView({
       {victory && replay ? (
         <>
           <div className="battle-summary" role="status">
-            <strong>{result.exact ? '最优击杀方案' : '已找到击杀方案'}</strong>
+            <strong>{statusLabel}</strong>
+            {result.mean_av_micros !== null && (
+              <span className="numeric">
+                <span className="muted">平均行动值</span>{' '}
+                {av(result.mean_av_micros)} AV
+              </span>
+            )}
+            {spreadLabel && (
+              <span className="numeric">
+                <span className="muted">波动区间</span> {spreadLabel}
+              </span>
+            )}
             <span className="numeric">
-              <span className="muted">总行动值</span> {av(victory.av_micros)} AV
+              <span className="muted">稳定胜率</span> {result.win_count} /{' '}
+              {result.sample_count}
             </span>
             <span className="numeric">
-              <span className="muted">总步数</span> {victory.commands.length} 步
+              <span className="muted">代表回放</span> {av(victory.av_micros)} AV
+              · {victory.commands.length} 步
             </span>
             <span className="numeric">
               <span className="muted">搜索节点</span> {result.evaluated} /{' '}
               {result.budget}
-            </span>
-            <span className="numeric">
-              <span className="muted">随机种子</span> {seed}
             </span>
           </div>
           <PlannedBattle
@@ -77,9 +99,7 @@ export function PlanResultView({
             未能在当前搜索预算（{result.evaluated} / {result.budget}{' '}
             节点）或回合上限内找到击杀方案。
           </p>
-          <p className="muted">
-            可调整己方编队、配装或随机种子（当前 {seed}）后重试。
-          </p>
+          <p className="muted">可调整己方编队或配装后重试。</p>
         </div>
       )}
     </section>

@@ -21,16 +21,21 @@ export type VictorySolution = {
   commands: Command[];
 };
 
-export type VictorySearch = {
+export type RobustVictorySearch = {
   exact: boolean;
   evaluated: number;
   budget: number;
+  sample_count: number;
+  win_count: number;
+  mean_av_micros: number | null;
+  min_av_micros: number | null;
+  max_av_micros: number | null;
+  representative_seed: number;
   victory: VictorySolution | null;
 };
 
 export type OfficialPlanResult = {
-  seed: number;
-  result: VictorySearch;
+  result: RobustVictorySearch;
   names: Name[];
   replay: PlannedReplay | null;
 };
@@ -54,17 +59,15 @@ export const officialBattle = {
       teamId,
       enemySource,
     }),
-  plan: (teamId: string, enemySource: EnemySource, seed: number) =>
+  plan: (teamId: string, enemySource: EnemySource) =>
     invokeForAccount<OfficialPlanResult>('official_battle_plan', {
       teamId,
       enemySource,
-      seed,
     }),
-  start: (teamId: string, enemySource: EnemySource, seed: number) =>
+  start: (teamId: string, enemySource: EnemySource) =>
     invokeForAccount<OfficialBattleView>('official_battle_start', {
       teamId,
       enemySource,
-      seed,
     }),
   command: (sessionId: number, command: Command) =>
     invoke<OfficialBattleView>('official_battle_command', {

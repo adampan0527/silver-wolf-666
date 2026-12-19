@@ -14,12 +14,12 @@ use crate::{Action, Battle, BattleError, Command, Outcome};
 
 const LOGICAL_WORKERS: usize = 4;
 const ROUNDS: usize = 2;
-const NRPA_LEVEL: u8 = 2;
-const NRPA_ITERATIONS: usize = 10;
+pub(super) const NRPA_LEVEL: u8 = 2;
+pub(super) const NRPA_ITERATIONS: usize = 10;
 const NRPA_ALPHA: f64 = 0.75;
 const WEIGHT_CLAMP: f64 = 5.0;
 const WARM_DECAY: f64 = 0.4;
-const SAMPLE_TEMPS: [f64; LOGICAL_WORKERS] = [0.65, 0.85, 1.05, 1.30];
+const SAMPLE_TEMPS: [f64; 5] = [0.65, 0.80, 0.95, 1.10, 1.25];
 
 #[derive(Clone, Copy, Eq, Hash, PartialEq)]
 pub(super) struct ActionCode {
@@ -195,14 +195,14 @@ impl FastRng {
     }
 }
 
-struct RoundSpec<'a> {
-    start: &'a Battle<'a>,
-    round: usize,
-    level: u8,
-    iterations: usize,
-    shared_best_av: u64,
-    total_encounter_hp: u64,
-    warm_policy: Option<&'a PolicyMap>,
+pub(super) struct RoundSpec<'a> {
+    pub(super) start: &'a Battle<'a>,
+    pub(super) round: usize,
+    pub(super) level: u8,
+    pub(super) iterations: usize,
+    pub(super) shared_best_av: u64,
+    pub(super) total_encounter_hp: u64,
+    pub(super) warm_policy: Option<&'a PolicyMap>,
 }
 
 struct SearchCtx<'a> {
@@ -356,7 +356,7 @@ fn run_round(
     Ok(results)
 }
 
-fn split_budget(total: u32, workers: usize) -> Vec<u32> {
+pub(super) fn split_budget(total: u32, workers: usize) -> Vec<u32> {
     let count = u32::try_from(workers).unwrap_or(1).max(1);
     let base = total / count;
     let rem = total % count;
@@ -379,7 +379,7 @@ pub(super) fn pick_policy_action(battle: &Battle<'_>, policy: &PolicyMap) -> Opt
     })
 }
 
-fn run_worker(
+pub(super) fn run_worker(
     spec: &RoundSpec<'_>,
     worker_id: usize,
     budget: u32,

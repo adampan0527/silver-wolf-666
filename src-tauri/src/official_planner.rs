@@ -2,7 +2,7 @@ use std::num::NonZeroU32;
 
 use serde::Serialize;
 use star_rail_battle_core::{
-    Battle, Command, LogMode, PreparedBattle, VictorySearch, plan_smart_rotation,
+    Battle, Command, LogMode, PreparedBattle, RobustVictorySearch, plan_robust_rotation,
 };
 use tauri::{AppHandle, Manager};
 
@@ -22,8 +22,7 @@ const SMART_PLAN_BUDGET: NonZeroU32 = NonZeroU32::new(240_000).unwrap();
 
 #[derive(Serialize)]
 pub(crate) struct OfficialPlanResult {
-    pub seed: u32,
-    pub result: VictorySearch,
+    pub result: RobustVictorySearch,
     pub names: Vec<Name>,
     pub replay: Option<PlannedReplay>,
 }
@@ -58,13 +57,11 @@ fn plan_encounter(
     archive: &CharacterArchive,
     team_id: &str,
     formation: &EnemyFormation,
-    seed: u32,
 ) -> Result<OfficialPlanResult, CommandError> {
     plan_encounter_waves(
         archive,
         team_id,
         &waves_from_formation(formation),
-        seed,
         false,
         &[],
     )
@@ -74,7 +71,6 @@ fn plan_encounter_waves(
     archive: &CharacterArchive,
     team_id: &str,
     waves: &[Vec<ResolvedEnemySlot>],
-    seed: u32,
     enable_techniques: bool,
     stage_buff_ids: &[u32],
 ) -> Result<OfficialPlanResult, CommandError> {
@@ -82,20 +78,24 @@ fn plan_encounter_waves(
         archive,
         team_id,
         waves,
-        seed,
+        0,
         enable_techniques,
         stage_buff_ids,
     )?;
-    let result = plan_smart_rotation(&plan, SMART_PLAN_BUDGET).map_err(|error| CommandError {
+    let result = plan_robust_rotation(&plan, SMART_PLAN_BUDGET).map_err(|error| CommandError {
         code: map_battle_error(&error),
     })?;
     let replay = result
         .victory
         .as_ref()
-        .map(|victory| build_planned_replay(&plan, &victory.commands))
+        .map(|victory| {
+            build_planned_replay(
+                &plan.with_seed(result.representative_seed),
+                &victory.commands,
+            )
+        })
         .transpose()?;
     Ok(OfficialPlanResult {
-        seed,
         result,
         names,
         replay,
@@ -108,7 +108,6 @@ pub(crate) async fn official_battle_plan(
     scope: Option<String>,
     team_id: String,
     enemy_source: EnemySource,
-    seed: u32,
 ) -> Result<OfficialPlanResult, CommandError> {
     tauri::async_runtime::spawn_blocking(move || {
         let data_dir = app.path().app_local_data_dir().map_err(|_| CommandError {
@@ -125,7 +124,6 @@ pub(crate) async fn official_battle_plan(
                 archive,
                 &team_id,
                 &waves,
-                seed,
                 enable_techniques,
                 &stage_buff_ids,
             );
@@ -178,7 +176,9 @@ mod tests {
                 None,
             ],
         };
-        let planned = plan_encounter(&archive, &saved.id, &formation, 42).unwrap();
+        let planned = plan_encounter(&archive, &saved.id, &formation).unwrap();
+        assert_eq!(planned.result.win_count, planned.result.sample_count);
+        assert!(planned.result.mean_av_micros.is_some());
         let victory = planned.result.victory.expect("expected winning rotation");
         let replay = planned.replay.expect("expected planned replay");
         assert_eq!(replay.frames.len(), victory.commands.len() + 1);

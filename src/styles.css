@@ -161,16 +161,6 @@ body {
   border-top: 1px solid var(--line);
 }
 
-.simulation-seed {
-  display: grid;
-  gap: 0.25rem;
-  width: 9rem;
-}
-
-.simulation-seed input {
-  width: 100%;
-}
-
 .battle-toolbar {
   display: flex;
   flex-wrap: wrap;

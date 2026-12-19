@@ -249,3 +249,34 @@ fn nrpa_adapts_policy_from_av_bound_pruned_playouts_but_not_budget_aborts() {
     assert_eq!(budget_aborted.score.rank, 2);
     assert!(budget_aborted.policy.is_empty());
 }
+
+#[test]
+fn robust_planner_is_completely_independent_of_input_seed() {
+    let session = Session::from_json(EXAMPLE_SESSION).unwrap();
+    let plan = PreparedBattle::new(&session.input).unwrap();
+    let budget = NonZeroU32::new(1_200).unwrap();
+
+    let r1 = super::plan_robust_rotation(&plan.with_seed(1), budget).unwrap();
+    let r2 = super::plan_robust_rotation(&plan.with_seed(42), budget).unwrap();
+    let r3 = super::plan_robust_rotation(&plan.with_seed(99_999), budget).unwrap();
+
+    assert_eq!(r1.sample_count, 3);
+    assert_eq!(r1.win_count, r2.win_count);
+    assert_eq!(r1.win_count, r3.win_count);
+    assert_eq!(r1.mean_av_micros, r2.mean_av_micros);
+    assert_eq!(r1.mean_av_micros, r3.mean_av_micros);
+    assert_eq!(r1.min_av_micros, r2.min_av_micros);
+    assert_eq!(r1.max_av_micros, r2.max_av_micros);
+    assert_eq!(r1.representative_seed, r2.representative_seed);
+    assert_eq!(r1.evaluated, r2.evaluated);
+    assert!(r1.evaluated <= r1.budget);
+
+    let v1 = r1.victory.expect("expected winning robust rotation");
+    let v2 = r2.victory.expect("expected winning robust rotation");
+    assert_eq!(v1.av_micros, v2.av_micros);
+    assert_eq!(v1.commands.len(), v2.commands.len());
+    let rep_plan = plan.with_seed(r1.representative_seed);
+    let replayed = Battle::replay(&rep_plan, &v1.commands, LogMode::Detailed).unwrap();
+    assert_eq!(replayed.outcome(), Outcome::Victory);
+    assert_eq!(replayed.snapshot().av_micros, v1.av_micros);
+}
