@@ -647,7 +647,7 @@ impl<'a> Battle<'a> {
         self.units[actor].advanced_to_front = false;
     }
 
-    fn skill_point_cap(&self) -> u8 {
+    pub(in crate::battle) fn skill_point_cap(&self) -> u8 {
         let base_cap = SKILL_POINT_CAP
             + self
                 .allies()

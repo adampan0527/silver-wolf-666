@@ -68,15 +68,8 @@ impl Battle<'_> {
         }
     }
 
-    fn deal_damage_absorb_shields(
-        &mut self,
-        actor: usize,
-        mut target: usize,
-        kind: DamageKind,
-        amount: u32,
-        critical: bool,
-    ) -> Option<(usize, u32, u32, u32, u32, u32)> {
-        if matches!(
+    pub(in crate::battle) fn is_shared_hp_summon(&self, target: usize) -> bool {
+        matches!(
             &self.plan.units[target].kit,
             Kit::OfficialEnemy(kit)
                 if matches!(
@@ -92,9 +85,22 @@ impl Battle<'_> {
                             crate::battle::enemy::apocalyptic_shadow::amphoreus::Passive::PolluxArm { .. },
                         )
                 )
-        ) && let Some(owner) = self.units[target].enemy_state.summon_owner
-            && owner != target
-            && self.units[owner].hp > 0
+        ) && self.units[target]
+            .enemy_state
+            .summon_owner
+            .is_some_and(|owner| owner != target && self.units[owner].hp > 0)
+    }
+
+    fn deal_damage_absorb_shields(
+        &mut self,
+        actor: usize,
+        mut target: usize,
+        kind: DamageKind,
+        amount: u32,
+        critical: bool,
+    ) -> Option<(usize, u32, u32, u32, u32, u32)> {
+        if self.is_shared_hp_summon(target)
+            && let Some(owner) = self.units[target].enemy_state.summon_owner
         {
             target = owner;
         }

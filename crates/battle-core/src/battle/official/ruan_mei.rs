@@ -34,6 +34,12 @@ pub(in crate::battle) struct RuanMeiState {
     field_until_turn: u32,
 }
 
+impl RuanMeiState {
+    pub(in crate::battle) fn is_field_active(self, normal_turns: u32) -> bool {
+        normal_turns < self.field_until_turn
+    }
+}
+
 struct RuanMei {
     damage_bonus_bp: u32,
     break_efficiency_bp: u32,

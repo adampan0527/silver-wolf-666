@@ -40,6 +40,12 @@ pub(in crate::battle) struct RobinState {
     concerto: Option<Concerto>,
 }
 
+impl RobinState {
+    pub(in crate::battle) fn in_concerto(&self) -> bool {
+        self.concerto.is_some()
+    }
+}
+
 #[derive(Clone, Copy)]
 struct Concerto {
     attack_bonus: u32,

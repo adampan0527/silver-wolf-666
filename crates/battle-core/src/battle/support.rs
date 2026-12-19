@@ -226,6 +226,14 @@ impl Battle<'_> {
         }
     }
 
+    pub(in crate::battle) fn has_temporary_external_ally_buff(&self, actor: usize) -> bool {
+        let state = &self.units[actor];
+        state
+            .ally_buffs
+            .iter()
+            .any(|buff| buff.source != actor && buff.expires_after_turn > state.normal_turns)
+    }
+
     pub(in crate::battle) fn replace_ally_buff(
         &mut self,
         source: usize,

@@ -71,6 +71,19 @@ pub(in crate::battle) struct SparkleState {
     extra_turn_points_spent: u8,
 }
 
+impl SparkleState {
+    pub(in crate::battle) fn has_active_ally_buff(
+        &self,
+        target: usize,
+        finished_turns: u32,
+    ) -> bool {
+        self.allies.get(target).is_some_and(|ally| {
+            finished_turns < ally.cipher_expires
+                || (ally.dreamdiver.crit_bp > 0 && finished_turns < ally.dreamdiver.expires)
+        })
+    }
+}
+
 #[derive(Clone, Copy, Default)]
 struct SparkleAlly {
     dreamdiver: Dreamdiver,

@@ -47,6 +47,13 @@ pub(in crate::battle) struct SundayState {
     talent_stacks: [u8; 4],
 }
 
+impl SundayState {
+    pub(in crate::battle) fn is_beatified(&self, target: usize) -> bool {
+        self.beatified
+            .is_some_and(|blessing| blessing.target == target && blessing.turns > 0)
+    }
+}
+
 struct Sunday {
     eidolon: u8,
     rest_days_longing: bool,
