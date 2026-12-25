@@ -12,6 +12,7 @@ import {
 export interface NavItem<T extends string = string> {
   id: T;
   name: string;
+  shortName?: string;
 }
 
 const iconFor = (id: string): ReactNode => {
@@ -44,7 +45,7 @@ export function NavRail<T extends string>({
 }) {
   return (
     <nav className="navrail" aria-label="工作台">
-      {items.map(({ id, name }) => {
+      {items.map(({ id, name, shortName }) => {
         const active = id === activeId;
         return (
           <button
@@ -57,7 +58,7 @@ export function NavRail<T extends string>({
             onClick={() => onSelect(id)}
           >
             {iconFor(id)}
-            <span className="navrail-label">{name}</span>
+            <span className="navrail-label">{shortName ?? name}</span>
           </button>
         );
       })}

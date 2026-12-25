@@ -162,6 +162,10 @@ What defines `silver-wolf-666` is its reliance on **surface elevation over borde
   - Areas: `titlebar`, `navrail`, `workspace`, `statusbar`
 - **Resizable Split Panes**: The workspace supports 2- to 3-pane horizontal/vertical splits (e.g., Top AV Timeline + Bottom-Left Combat Log + Bottom-Right Damage Formula Inspector).
 
+### Layout Stability (Zero Shift)
+- **Invariant Anchor Positions**: Selecting an option, displaying preview chips, toggling states, or expanding content in one card must **never** shift the position of existing controls or resize unrelated sibling cards.
+- **Top-Anchored Multi-Column Grids**: Side-by-side card/form grids must use `align-items: start` and internal card grids must use `align-content: start`, reserving stable `min-height` for dynamic preview/status strips so peer controls remain locked in place.
+
 ### Whitespace Philosophy
 - **Structured Density**: Whitespace serves as functional separation between data domains, never as decorative emptiness. Users should be able to compare a 4-character squad, an AV timeline, and a damage breakdown within a single 1080p viewport.
 
@@ -191,8 +195,10 @@ What defines `silver-wolf-666` is its reliance on **surface elevation over borde
 - Keep all data canvases 100% opaque solid colors for razor-sharp text rendering on Windows displays
 - Use `80ms–140ms` crisp cubic-bezier transitions (`cubic-bezier(0.2, 0, 0, 1)`) for desktop responsiveness
 - Persist user window dimensions, split-pane ratios, and active theme across sessions
+- Anchor multi-column grids with `align-items: start` and cards with `align-content: start` so dynamic content never shifts sibling controls
 
 ### Don't
+- Don't let selecting an option or expanding one card shift sibling controls or stretch unrelated cards
 - Don't use pure black (`#000000`) backgrounds or pure white (`#ffffff`) body text
 - Don't add neon glows, outer `box-shadow` halos, or cyberpunk gradients to cards or buttons
 - Don't use mobile-sized rounded corners (`12px–24px+`) on desktop panels or buttons

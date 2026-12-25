@@ -27,12 +27,12 @@ import { History } from './History';
 import type { SimulationTab } from './SimulationWorkspace';
 
 const pages = [
-  { id: 'setup', name: '编队' },
-  { id: 'simulation', name: '智能排轴' },
-  { id: 'characters', name: '角色' },
-  { id: 'relics', name: '遗器' },
-  { id: 'light-cones', name: '光锥库' },
-  { id: 'relic-export', name: '账号导入' },
+  { id: 'setup', name: '编队', shortName: '编队' },
+  { id: 'simulation', name: '智能排轴', shortName: '排轴' },
+  { id: 'characters', name: '角色', shortName: '角色' },
+  { id: 'relics', name: '遗器', shortName: '遗器' },
+  { id: 'light-cones', name: '光锥库', shortName: '光锥' },
+  { id: 'relic-export', name: '账号导入', shortName: '导入' },
 ] as const;
 
 const EnemyFormations = lazy(() => import('../team/EnemyFormations'));

@@ -191,6 +191,7 @@
 
 .field-zone {
   display: grid;
+  align-content: start;
   gap: 8px;
   padding: 12px;
   border: 1px solid var(--border-default);

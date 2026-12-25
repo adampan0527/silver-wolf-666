@@ -286,17 +286,19 @@ function MatchSelection({
             ))}
         </div>
         <div className="field-zone">
-          <span className="field-label">敌方编队</span>
-          <button
-            type="button"
-            className="enemy-select-trigger"
-            onClick={() => setEnemyDialogOpen(true)}
-          >
-            <span>{activeEnemy ? activeEnemy.title : '选择敌方编队'}</span>
-            <span className="enemy-select-badge">
-              {activeEnemy ? activeEnemy.modeLabel : '打开选择'}
-            </span>
-          </button>
+          <div className="simulation-field">
+            <span className="field-label">敌方编队</span>
+            <button
+              type="button"
+              className="enemy-select-trigger"
+              onClick={() => setEnemyDialogOpen(true)}
+            >
+              <span>{activeEnemy ? activeEnemy.title : '选择敌方编队'}</span>
+              <span className="enemy-select-badge">
+                {activeEnemy ? activeEnemy.modeLabel : '打开选择'}
+              </span>
+            </button>
+          </div>
           {activeEnemy && (
             <>
               <p className="muted">{activeEnemy.subtitle}</p>
@@ -353,17 +355,19 @@ function MatchSelection({
         />
       )}
 
-      <MatchLaunch
-        selected={Boolean(ally && activeEnemy)}
-        checking={checking}
-        checkIssue={checkIssue}
-        readiness={readiness}
-        busy={busy}
-        planning={planning}
-        actionError={actionError}
-        onPlan={() => void startPlan()}
-        onBattle={() => void startBattle()}
-      />
+      <div className="simulation-launch-slot">
+        <MatchLaunch
+          selected={Boolean(ally && activeEnemy)}
+          checking={checking}
+          checkIssue={checkIssue}
+          readiness={readiness}
+          busy={busy}
+          planning={planning}
+          actionError={actionError}
+          onPlan={() => void startPlan()}
+          onBattle={() => void startBattle()}
+        />
+      </div>
     </section>
   );
 }

@@ -110,6 +110,12 @@ code {
   gap: 4px;
 }
 
+.workspace-tabs .choice {
+  width: auto;
+  justify-content: center;
+  padding-inline: 14px;
+}
+
 .simulation-workspace {
   display: grid;
   gap: 8px;
@@ -117,13 +123,23 @@ code {
 
 .simulation-match {
   display: grid;
+  align-items: start;
   gap: 8px;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
 }
 
-.simulation-match label {
+.simulation-match > .field-zone {
+  min-height: 112px;
+}
+
+.simulation-match label,
+.simulation-field {
   display: grid;
   gap: 4px;
+}
+
+.simulation-field .field-label {
+  margin-bottom: 0;
 }
 
 .simulation-match select {
@@ -133,8 +149,10 @@ code {
 .simulation-members {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  min-height: 26px;
   gap: 4px;
-  margin: 6px 0;
+  margin: 2px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -147,14 +165,20 @@ code {
   font-size: 12px;
 }
 
+.simulation-launch-slot {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
 .simulation-launch {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border-subtle);
+  width: 100%;
 }
 
 .battle-toolbar {
@@ -229,6 +253,7 @@ code {
 }
 
 .account-fields {
+  align-items: start;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
 }
 
