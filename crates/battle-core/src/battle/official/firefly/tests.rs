@@ -365,3 +365,59 @@ fn firefly_fixed_dpr_replays_separate_break_and_super_break_for_each_variant() {
         assert_eq!(result.characters[0].own_damage, result.total_damage);
     }
 }
+
+#[test]
+fn firefly_combustion_exposes_only_skill_not_duplicate_enhanced_skill() {
+    let prepared = plan(&[firefly(true, 2, [true; 3])], &[120]);
+    let mut battle = Battle::start(&prepared, LogMode::Detailed);
+    transform(&mut battle);
+    let actions: Vec<_> = battle
+        .legal_actions()
+        .into_iter()
+        .filter(|command| command.actor_id == FORM)
+        .map(|command| command.action)
+        .collect();
+    assert!(actions.contains(&Action::Basic));
+    assert!(actions.contains(&Action::Skill));
+    assert!(!actions.contains(&Action::EnhancedSkill));
+    assert!(matches!(
+        battle.check_action(0, Action::EnhancedSkill),
+        Err(BattleError::IllegalTiming)
+    ));
+}
+
+#[test]
+fn firefly_e2_triggers_on_exo_toughness_break_and_super_break_defeat() {
+    let prepared = plan(&[firefly(true, 2, [true; 3])], &[120]);
+    let mut battle = Battle::start(&prepared, LogMode::Detailed);
+    transform(&mut battle);
+    battle.set_toughness(0, 1, 0);
+    battle.grant_extra_toughness(0, 1, 10);
+    act(&mut battle, Action::Skill, Some(LEFT));
+    assert!(battle.in_extra_turn(0));
+
+    static FRAGILE_ENEMY: EnemyKit = EnemyKit {
+        stats: crate::fixture::Stats {
+            level: 80,
+            hp: 10_000,
+            base_hp: 10_000,
+            ..DUMMY_STATS
+        },
+        max_toughness: 120,
+        weakness: [true; Element::COUNT],
+        target: EnemyTarget::FirstLiving,
+        hit_energy_milli: 0,
+    };
+    let mut prepared = plan(&[firefly(true, 2, [true; 3])], &[120; 2]);
+    for enemy in &mut prepared.units[1..] {
+        enemy.kit = Kit::Enemy(&FRAGILE_ENEMY);
+        enemy.stats = FRAGILE_ENEMY.stats;
+    }
+    let mut battle = Battle::start(&prepared, LogMode::Detailed);
+    transform(&mut battle);
+    battle.set_toughness(0, 1, 0);
+    battle.set_toughness(0, 2, 120);
+    act(&mut battle, Action::Skill, Some(LEFT));
+    assert_eq!(battle.units[1].hp, 0);
+    assert!(battle.in_extra_turn(0));
+}
