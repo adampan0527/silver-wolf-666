@@ -18,4 +18,4 @@
 
 当前普攻、强化普攻和终结技均按锁定总倍率合成一次命中。强化普攻击破时按新获得的层数触发天赋，待与客户端逐段结算对照。固定靶场从独立战斗开场，秘技的首次战技植入与独立战斗间保留资源待战前机制接入。有限敌人测试覆盖嘲讽、对手与非对手的攻击、杀敌和同次破韧击杀。[原版游戏技能及资源数据](https://hsr.gachabase.net/characters/1315/boothill/release?lang=en)
 
-运行 `cargo test -p star-rail-battle-core --locked --offline boothill`，可复验对峙时序与指令合法性、植入与延后、队友破韧、溢出叠层、击破计算、暴击转换归因和固定种子回放。[角色回归](../../crates/battle-core/src/battle/official/boothill/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline boothill`，可复验对峙时序与指令合法性、植入与延后、队友破韧、溢出叠层、击破计算、暴击转换归因和固定种子回放。[角色回归](../../crates/battle-core/src/battle/official/boothill/tests.rs)

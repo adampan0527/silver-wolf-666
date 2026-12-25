@@ -1,6 +1,6 @@
-# StarRailSimulator
+# silver-wolf-666
 
-StarRailSimulator 是一款采用 Rust + Tauri 的 Windows《崩坏：星穹铁道》离线战斗模拟器。项目目标是通过全局角色配置管理配装并逐回合模拟战斗，后续将加入打法搜索和全队 DPR（每轮伤害）优化。
+`silver-wolf-666` 是一款采用 Rust + Tauri 的 Windows《崩坏：星穹铁道》离线战斗模拟器。项目目标是通过全局角色配置管理配装并逐回合模拟战斗，后续将加入打法搜索和全队 DPR（每轮伤害）优化。
 
 ## 文档索引
 
@@ -19,7 +19,7 @@ StarRailSimulator 是一款采用 Rust + Tauri 的 Windows《崩坏：星穹铁�
 ## 功能变更提交与打包
 
 - 每次完成新增功能或功能修复后，必须创建 Git 提交，并基于该提交运行 `npm.cmd run desktop:build`，生成新的 Windows x64 Release `.exe`。
-- 确认本次构建产出了 `target/x86_64-pc-windows-msvc/release/star-rail-simulator.exe`，并在交付时提供提交哈希和可执行文件路径。
+- 确认本次构建产出了 `target/x86_64-pc-windows-msvc/release/silver-wolf-666.exe`，并在交付时提供提交哈希和可执行文件路径。
 
 ## HTML 汇报
 

@@ -15,4 +15,4 @@
 
 固定打法优先选择终结技，战技优先交给速度较快的智识或毁灭队友，没有这两种命途时选速度最高的队友，单人队选择翡翠。每次附伤使用翡翠的攻击力、伤害增益与暴击面板，来源计入翡翠，适用的队友增益按逐击伤害差额归因。施放终结技触发的当次追击可以消耗第一层强化。真实客户端中 E4 的插入时点、E6 自动收债的面板细节、波内额外出场及技能动作逐段仍需复核。秘技的探索状态及入场伤害和当品留待战前入口接入。
 
-运行 `cargo test -p star-rail-battle-core --locked --offline 'official::jade'` 可复验收债人与刃的扣血交互、实际命中、充能溢出、伤害与韧性数值及固定种子重复计算。[角色回归](../../crates/battle-core/src/battle/official/jade/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline 'official::jade'` 可复验收债人与刃的扣血交互、实际命中、充能溢出、伤害与韧性数值及固定种子重复计算。[角色回归](../../crates/battle-core/src/battle/official/jade/tests.rs)

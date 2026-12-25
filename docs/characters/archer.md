@@ -17,4 +17,4 @@
 
 连续战技使用共享战技点结算，保留同一回合和行动值。战技实际消耗、星魂恢复、追加攻击和其他角色的战技点恢复结算后，再检查是否有足够点数继续。刻律德菈复制战技时沿用原技能伤害，无额外消耗，主动施放计数保持一次。追击在执行时才扣除充能，控制状态或当前波次已无合法目标时无法执行。多目标攻击缺少主目标时，使用本次攻击首个命中的目标。秘技「千里眼」的开场量子群伤和充能等待战前机制接入。
 
-运行 `cargo test -p star-rail-battle-core --locked --offline battle::official::archer::tests` 可复验连续战技、追击改选、有限敌人波次、行迹、星魂及固定靶场伤害归因。随包冻结目录存在时，运行 `cargo test -p star-rail-simulator --locked --offline saved_archer` 验证保存档案中的低等级、满级和满星魂 Archer。[核心测试](../../crates/battle-core/src/battle/official/archer/tests.rs) · [档案测试](../../src-tauri/src/character_archive_tests/archer.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline battle::official::archer::tests` 可复验连续战技、追击改选、有限敌人波次、行迹、星魂及固定靶场伤害归因。随包冻结目录存在时，运行 `cargo test -p silver-wolf-666 --locked --offline saved_archer` 验证保存档案中的低等级、满级和满星魂 Archer。[核心测试](../../crates/battle-core/src/battle/official/archer/tests.rs) · [档案测试](../../src-tauri/src/character_archive_tests/archer.rs)

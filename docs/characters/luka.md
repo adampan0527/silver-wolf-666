@@ -13,4 +13,4 @@
 
 固定靶场先选择可用的攻击型终结技，其次选择已激活的强化普攻。客户端未逐段复核韧性，基础强化普攻暂按 3／3／3／11 分配 20 点总韧性，A6 追加段暂只计伤害。E6 的引爆顺序按原始技能描述在碎天拳之后模拟，实际客户端细节待对照。抢先者秘技依赖战前指令入口，当前靶场未使用。
 
-运行 `cargo test -p star-rail-battle-core --locked --offline luka` 可复验斗志、技能裂伤刷新和伤害上限、物理弱点条件、先易伤后伤害、A6/E6 顺序、两种裂伤引爆、解除敌方增益和固定靶场决策。[角色测试](../../crates/battle-core/src/battle/official/luka/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline luka` 可复验斗志、技能裂伤刷新和伤害上限、物理弱点条件、先易伤后伤害、A6/E6 顺序、两种裂伤引爆、解除敌方增益和固定靶场决策。[角色测试](../../crates/battle-core/src/battle/official/luka/tests.rs)

@@ -1,6 +1,6 @@
 //! Official enemy integration tests (batch28).
 
-use star_rail_battle_core::{
+use silver_wolf_666_battle_core::{
     Action, Battle, CombatPath, CombatType, DamageKind, Element, EventKind, LogMode,
     OfficialCharacter, OfficialEnemy, OfficialStats, Outcome, PreparedBattle, Snapshot, StatusKind,
     UnitSnapshot, official_enemy_stats, supports_official_enemy,
@@ -197,7 +197,7 @@ fn unit_snapshot<'a>(snapshot: &'a Snapshot, unit_id: &str) -> &'a UnitSnapshot 
         .unwrap_or_else(|| panic!("missing unit {unit_id}"))
 }
 
-fn first_basic_on(battle: &Battle<'_>, target_id: &str) -> star_rail_battle_core::Command {
+fn first_basic_on(battle: &Battle<'_>, target_id: &str) -> silver_wolf_666_battle_core::Command {
     let actions = battle.legal_actions();
     actions
         .iter()

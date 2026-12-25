@@ -15,4 +15,4 @@
 
 固定靶机提供无攻击输出测试，因此克拉拉受击相关的机制通过有限敌人夹具验证。默认固定打法优先普攻与输出战技，终结技用手动指令验证。仇恨加成、秘技入场与敌方全体攻击的逐事件对照等待对应战斗场景。标记何时附着及附伤分段顺序待用 4.7.0 客户端复核。
 
-`cargo test -p star-rail-battle-core --locked --offline clara` 的十项回归覆盖普通反击、标记消费、强化扩散和次数、E2/E4/E6、净化与控制抵抗、反击触发黑塔半血追击、固定 DPR 及确定回放。 [回归夹具](../../crates/battle-core/src/battle/official/clara/tests.rs)
+`cargo test -p silver-wolf-666-battle-core --locked --offline clara` 的十项回归覆盖普通反击、标记消费、强化扩散和次数、E2/E4/E6、净化与控制抵抗、反击触发黑塔半血追击、固定 DPR 及确定回放。 [回归夹具](../../crates/battle-core/src/battle/official/clara/tests.rs)

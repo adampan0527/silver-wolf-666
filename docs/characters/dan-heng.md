@@ -13,4 +13,4 @@ E1 对生命值至少一半的目标提高 12% 暴击率，逐段判定。E3 和
 
 固定靶机始终存活且不会主动攻击。E4 在可击杀的离线夹具内验证，A2 的低生命降仇恨等待真实敌方攻击规则。当前固定 DPR 策略以攻击动作推进，天赋的友方定向技能、冷却和各段抗穿通过离线指令夹具验证。秘技需要战前指令入口，暂不计入。
 
-运行 `cargo test -p star-rail-battle-core --locked --offline dan_heng` 可复验 8 项角色回归，覆盖四段伤害、暴击触发、E1/E6、减速到期、减速增益、加速随机流、天赋触发与 E2 冷却、E4 击杀后的行动值和重复结算。伤害期望值根据测试面板、每段倍率和伤害乘区独立计算。[角色测试](../../crates/battle-core/src/battle/official/dan_heng/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline dan_heng` 可复验 8 项角色回归，覆盖四段伤害、暴击触发、E1/E6、减速到期、减速增益、加速随机流、天赋触发与 E2 冷却、E4 击杀后的行动值和重复结算。伤害期望值根据测试面板、每段倍率和伤害乘区独立计算。[角色测试](../../crates/battle-core/src/battle/official/dan_heng/tests.rs)

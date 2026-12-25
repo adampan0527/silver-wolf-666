@@ -1,7 +1,7 @@
 use std::num::NonZeroU32;
 
 use serde::Serialize;
-use star_rail_battle_core::{
+use silver_wolf_666_battle_core::{
     Battle, Command, LogMode, PreparedBattle, RobustVictorySearch, plan_robust_rotation,
 };
 use tauri::{AppHandle, Manager};
@@ -140,7 +140,7 @@ pub(crate) async fn official_battle_plan(
 
 #[cfg(all(test, bundled_catalog))]
 mod tests {
-    use star_rail_battle_core::Outcome;
+    use silver_wolf_666_battle_core::Outcome;
 
     use super::*;
     use crate::enemy_formations::Slot;

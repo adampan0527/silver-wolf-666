@@ -31,7 +31,7 @@ $env:Path = "$(Join-Path $env:CARGO_HOME 'bin');$env:Path"
 
 ```powershell
 npm.cmd run desktop:build
-& .\target\x86_64-pc-windows-msvc\release\star-rail-simulator.exe
+& .\target\x86_64-pc-windows-msvc\release\silver-wolf-666.exe
 ```
 
 检查桌面连接时，展开窗口底部的「桌面连接诊断」，点击「检测连接」，应显示「连接成功 · 应用版本 0.1.0」。若找不到 `link.exe`，检查 C++ 工作负载和 Windows SDK，再打开新的终端重试。Windows CI 使用相同的检查命令。[战斗输入契约](battle-contract.md) · [M01 基线](m01-baseline.md)
@@ -39,8 +39,8 @@ npm.cmd run desktop:build
 ## 运行离线战斗核心
 
 ```powershell
-cargo run --locked -p star-rail-battle-core --example m02 -- replay
-cargo test --locked -p star-rail-battle-core
+cargo run --locked -p silver-wolf-666-battle-core --example m02 -- replay
+cargo test --locked -p silver-wolf-666-battle-core
 ```
 
 回放输出合成战斗的状态和事件 JSON。[M02 验收记录](m02-core.md) · [战斗机制调研](m02-combat-mechanics.md)
@@ -50,7 +50,7 @@ cargo test --locked -p star-rail-battle-core
 ```powershell
 node scripts/m03/download.mjs
 node scripts/m03/import.mjs
-cargo run --offline --locked -p star-rail-profiles --example m03 -- audit .m03-data/4.7.0/catalog.json
+cargo run --offline --locked -p silver-wolf-666-profiles --example m03 -- audit .m03-data/4.7.0/catalog.json
 ```
 
 首次下载获取固定修订的源表。导入、角色查询和档案操作可离线运行。开发版可读取工作区生成的目录，Release 构建可内置目录。应用优先使用已有手动导入的目录，也可在「角色」或「遗器」页手动选择生成的 `catalog.json`。[M03 实施与验证记录](m03-profiles.md)

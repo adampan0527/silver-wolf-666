@@ -17,4 +17,4 @@
 
 模拟中的战技充能判定使用行动前持有的炉心、当前能量及经回能效率调整的 30 点基础回能。倍率对主目标与相邻目标各加相同的百分点。己方终结技发动时在伤害前给予天赋，普通回合已开始时计入增益剩余回合。重复充满时仍可插入终结技，下一次常规攻击保持为强化普攻。局内实现中的相邻倍率加法、Buff 到期帧、场上只剩一至两人的强化普攻额外伤害分段，以及终结技后各项回能的先后顺序待与正式服逐事件对照。秘技「骑士王的登场」待战前机制接入。
 
-运行 `cargo test -p star-rail-battle-core --locked --offline saber` 可复验低等级战技的判定临界值、终结技逐段伤害、有限敌人的弹射目标、满级强化普攻、星魂和固定靶场的确定性归因。冻结目录随包时，运行 `cargo test -p star-rail-simulator --locked --offline saved_saber` 可复验低等级、满级及满星魂的保存档案。[核心测试](../../crates/battle-core/src/battle/official/saber/tests.rs) · [档案测试](../../src-tauri/src/character_archive_tests/saber.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline saber` 可复验低等级战技的判定临界值、终结技逐段伤害、有限敌人的弹射目标、满级强化普攻、星魂和固定靶场的确定性归因。冻结目录随包时，运行 `cargo test -p silver-wolf-666 --locked --offline saved_saber` 可复验低等级、满级及满星魂的保存档案。[核心测试](../../crates/battle-core/src/battle/official/saber/tests.rs) · [档案测试](../../src-tauri/src/character_archive_tests/saber.rs)

@@ -16,7 +16,7 @@ pub use catalog::{
 pub use loadout::{FrozenCharacter, FrozenTeam, Loadout, RelicSubstatValues};
 pub use panel::{CharacterStats, ScaledStat};
 pub use signature_cones::signature_light_cone_id;
-pub use star_rail_battle_core::{Config, LightCone, Relic, Relics};
+pub use silver_wolf_666_battle_core::{Config, LightCone, Relic, Relics};
 pub use store::{
     AccountImportSummary, AccountInventory, Archive, ImportedLightCone, ImportedRelic,
     InventoryLightCone, InventoryRelic, LightConeEquipment, Profile, RelicImportSummary,
@@ -37,7 +37,7 @@ pub enum Error {
     #[error("invalid JSON: {0}")]
     Json(#[from] serde_json::Error),
     #[error("cannot prepare the fixture battle: {0}")]
-    Battle(#[from] star_rail_battle_core::BattleError),
+    Battle(#[from] silver_wolf_666_battle_core::BattleError),
 }
 
 impl Error {

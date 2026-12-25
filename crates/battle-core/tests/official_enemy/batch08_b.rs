@@ -1,7 +1,7 @@
 //! Official enemy integration tests (batch08_b).
 
 use super::batch08_a::*;
-use star_rail_battle_core::{
+use silver_wolf_666_battle_core::{
     Battle, DamageKind, EventKind, LogMode, Outcome, PreparedBattle, StatusKind,
 };
 

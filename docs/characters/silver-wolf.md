@@ -19,4 +19,4 @@
 
 固定靶场未启用秘技。原表秘技为 80% 攻击力的全体量子伤害并无视弱点削韧 20。普攻、战技和终结技的基础伤害当前分别按每目标一段结算。客户端逐段暴击与削韧、E1 在终结技直接击败目标时的回能、强化版 E2 与自身天赋的相对时序，以及转移到原生同属性弱点目标的细节仍需逐事件核对。
 
-运行 `cargo test -p star-rail-battle-core --locked --offline silver_wolf` 可复跑角色用例。
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline silver_wolf` 可复跑角色用例。

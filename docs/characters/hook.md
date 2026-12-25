@@ -17,4 +17,4 @@
 
 固定靶场范围包括战斗内主动技能及其触发效果。秘技 `110907` 等待战前选择入口。每个直接受击目标以一个伤害事件结算。天赋逐目标回能、E4 扩散与火击破的相对事件顺序仍待 4.7.0 客户端逐帧复核。[数据表技能参数](https://hsr.gachabase.net/characters/1109/hook/release)
 
-`cargo test -p star-rail-battle-core --locked --offline hook` 覆盖主目标灼烧与首次攻击阈值、强化战技的一次消费、E1/E2/E4/E6、火击破、行迹回血与拉条，以及固定 DPR 的可复现性与伤害归属。[回归夹具](../../crates/battle-core/src/battle/official/hook/tests.rs)
+`cargo test -p silver-wolf-666-battle-core --locked --offline hook` 覆盖主目标灼烧与首次攻击阈值、强化战技的一次消费、E1/E2/E4/E6、火击破、行迹回血与拉条，以及固定 DPR 的可复现性与伤害归属。[回归夹具](../../crates/battle-core/src/battle/official/hook/tests.rs)

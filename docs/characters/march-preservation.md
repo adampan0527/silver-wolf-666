@@ -13,4 +13,4 @@ E1 按终结技成功施加的技能冻结目标数额外回复 6 能量。E2 �
 
 固定靶机不会攻击，自动固定打法也不选纯防御战技。盾量、净化、治疗及反击使用手动指令和离线有限敌人测试。战技盾的仇恨倍率与秘技入场未在该场景建模。冰击破与技能冻结同时施加时，共用规则保留最近施加的冻结；优先级、E1 回能倍率、E6 治疗加成和反击时序等待正式服逐事件复核。
 
-用 `cargo test -p star-rail-battle-core --locked --offline march_preservation` 复验普攻资源、净化与盾时长、E2 目标、E6 生效条件、终结技冻结和附伤、E1 回能、E4 反击次数与计算、可复现回放及固定靶场。[回归用例](../../crates/battle-core/src/battle/official/march_preservation/tests.rs)
+用 `cargo test -p silver-wolf-666-battle-core --locked --offline march_preservation` 复验普攻资源、净化与盾时长、E2 目标、E6 生效条件、终结技冻结和附伤、E1 回能、E4 反击次数与计算、可复现回放及固定靶场。[回归用例](../../crates/battle-core/src/battle/official/march_preservation/tests.rs)

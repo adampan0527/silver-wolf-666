@@ -1,7 +1,7 @@
 //! Archive import, migration, relic conflict, and formation persistence tests.
 
-use star_rail_battle_core::Session;
-use star_rail_profiles::{
+use silver_wolf_666_battle_core::Session;
+use silver_wolf_666_profiles::{
     Affix, Archive, LightConeEquipment, Relic, RelicImportSummary, RelicSlot, training_catalog,
 };
 
@@ -22,7 +22,7 @@ fn remove_archiver_schema(db: &rusqlite::Connection) {
     .unwrap();
 }
 
-fn archiver_import_fixture(id: &str) -> (star_rail_profiles::Catalog, serde_json::Value) {
+fn archiver_import_fixture(id: &str) -> (silver_wolf_666_profiles::Catalog, serde_json::Value) {
     let template = Session::from_json(EXAMPLE).unwrap();
     let mut catalog = training_catalog(&template);
     let variant = catalog
@@ -73,7 +73,7 @@ fn imports_archiver_account_over_an_existing_relic_archive() {
 
     let mut archive = CharacterArchive::open(dir.path(), catalog.clone()).unwrap();
     let v1 = serde_json::json!({
-        "format": "star-rail-simulator.relic-export", "version": 1,
+        "format": "silver-wolf-666.relic-export", "version": 1,
         "source": "reliquary_archiver", "source_version": 4, "relics": account["relics"],
     });
     archive.import_relics(&v1.to_string()).unwrap();
@@ -156,7 +156,7 @@ fn imports_archiver_account_over_an_existing_relic_archive() {
     account["metadata"]["uid"] = 456.into();
     assert!(matches!(
         archive.import_account(&account.to_string(), ExportOrigin::File),
-        Err(Error::Profile(star_rail_profiles::Error::Invalid {
+        Err(Error::Profile(silver_wolf_666_profiles::Error::Invalid {
             field: "archiver.uid",
             ..
         }))
@@ -199,7 +199,7 @@ fn imports_snapshot_relics_into_a_migrated_inventory_once() {
         })
     };
     let mut snapshot = serde_json::json!({
-        "format": "star-rail-simulator.relic-export", "version": 1,
+        "format": "silver-wolf-666.relic-export", "version": 1,
         "source": "reliquary_archiver", "source_version": 4,
         "relics": [relic("first", 2.29999995), relic("second", 2.29999995)]
     });
@@ -242,7 +242,7 @@ fn imports_snapshot_relics_into_a_migrated_inventory_once() {
 }
 
 fn v4_backfill_fixture() -> (
-    star_rail_profiles::Catalog,
+    silver_wolf_666_profiles::Catalog,
     serde_json::Value,
     serde_json::Value,
     serde_json::Value,
@@ -461,7 +461,7 @@ fn identical_relics_are_distinct_and_a_conflict_keeps_the_saved_character() {
     conflict.relics.insert(RelicSlot::Feet, id);
     assert!(matches!(
         archive.save(second, conflict.clone()),
-        Err(Error::Profile(star_rail_profiles::Error::Invalid {
+        Err(Error::Profile(silver_wolf_666_profiles::Error::Invalid {
             field: "inventory.occupied",
             ..
         }))
@@ -551,7 +551,7 @@ fn opens_the_legacy_team_and_saves_independent_named_formations() {
 #[cfg(bundled_catalog)]
 #[test]
 fn saved_anaxa_team_replays_extra_skills_and_credits_erudition_bonus() {
-    use star_rail_battle_core::{Action, DamageKind};
+    use silver_wolf_666_battle_core::{Action, DamageKind};
 
     let dir = TestData::new();
     let mut archive = CharacterArchive::installed(dir.path()).unwrap();
@@ -596,10 +596,10 @@ fn saved_anaxa_team_replays_extra_skills_and_credits_erudition_bonus() {
 #[cfg(bundled_catalog)]
 #[test]
 fn saved_cyrene_runs_with_every_frozen_heir_and_preserves_damage_credit() {
-    use star_rail_battle_core::DamageKind;
+    use silver_wolf_666_battle_core::DamageKind;
 
     let dir = TestData::new();
-    let catalog = star_rail_profiles::Catalog::from_json(include_str!(concat!(
+    let catalog = silver_wolf_666_profiles::Catalog::from_json(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../.m03-data/4.7.0/catalog.json"
     )))

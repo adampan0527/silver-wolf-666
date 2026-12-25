@@ -27,6 +27,6 @@
 
 对照了锁定目录及 `AvatarConfig` 的能量、`AvatarSkillConfig` 的 55 行战斗技能与 2 行战前动作、`AvatarSkillTreeConfig` 的 3 项战斗行迹、`AvatarRankConfig` 的 6 项星魂参数及等级加成。[源文件锁](../../scripts/m03/source-lock.json) · [游戏角色资料](https://wiki.hoyolab.com/pc/hsr/entry/1639)
 
-`cargo test -p star-rail-battle-core --locked --offline dr_ratio` 的 10 项回归覆盖独立计算的伤害、削韧及回能、40% 至 100% 的固定概率、演绎命中与到期、烬煨计数、行迹和星魂阈值、多段攻击与队友追击、有限目标退场、固定种子重放及逐击归因守恒。[测试源码](../../crates/battle-core/src/battle/official/dr_ratio/tests.rs)
+`cargo test -p silver-wolf-666-battle-core --locked --offline dr_ratio` 的 10 项回归覆盖独立计算的伤害、削韧及回能、40% 至 100% 的固定概率、演绎命中与到期、烬煨计数、行迹和星魂阈值、多段攻击与队友追击、有限目标退场、固定种子重放及逐击归因守恒。[测试源码](../../crates/battle-core/src/battle/official/dr_ratio/tests.rs)
 
 秘技 `skill.130507` 的战前领域与入场减速待接入。归纳与演绎的同战技时序、追击排队与目标退场的同帧边界、E2 各段独立暴击、E4 回能修正及智者的短见的减益分类，仍待与 4.7.0 客户端的逐事件记录对照。

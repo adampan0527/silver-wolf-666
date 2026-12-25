@@ -19,6 +19,6 @@
 
 ## 验证
 
-运行 `cargo test -p star-rail-battle-core --locked --offline hanya`。回归覆盖承负应用、同目标续计、转移、两次回复消耗、战技点上限、多段群攻、追击及非攻击支援的边界，验证罚恶首段增伤、两种攻击 Buff 的叠加与独立到期、还阳回能、终结技速度快照与目标回合计时、幽府与 E1 多目标击杀，以及固定 DPR 归因守恒和确定性。[测试源码](../../crates/battle-core/src/battle/official/hanya/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline hanya`。回归覆盖承负应用、同目标续计、转移、两次回复消耗、战技点上限、多段群攻、追击及非攻击支援的边界，验证罚恶首段增伤、两种攻击 Buff 的叠加与独立到期、还阳回能、终结技速度快照与目标回合计时、幽府与 E1 多目标击杀，以及固定 DPR 归因守恒和确定性。[测试源码](../../crates/battle-core/src/battle/official/hanya/tests.rs)
 
 普攻与战技目前各合并为一个伤害事件。逐段伤害与削韧、随机弹射目标范围、击杀与第二次常规回复同次发生时的顺序、E1 限制跨回合的边界以及还阳倍率仍待客户端逐事件对照。当前合成验证在死亡时先清除承负并检查幽府。

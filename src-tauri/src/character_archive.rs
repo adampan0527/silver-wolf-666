@@ -7,10 +7,10 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-use star_rail_battle_core::{
+use silver_wolf_666_battle_core::{
     BattleError, DprResult, DprScenario, PreparedBattle, STANDARD_DPR_SCENARIO, calculate_dpr,
 };
-use star_rail_profiles::{
+use silver_wolf_666_profiles::{
     AccountImportSummary, Archive, Catalog, CharacterStats, Eidolon, InventoryLightCone,
     InventoryRelic, LightCone, LightConeEquipment, Relic, RelicImportSummary, RelicSlot, SavedTeam,
     TeamSlots,
@@ -27,11 +27,11 @@ pub enum Error {
     #[error("no installed data pack")]
     MissingCatalog,
     #[error("invalid data pack: {0}")]
-    Catalog(#[source] star_rail_profiles::Error),
+    Catalog(#[source] silver_wolf_666_profiles::Error),
     #[error("data pack exceeds its size limit")]
     CatalogSize,
     #[error("character archive: {0}")]
-    Profile(#[from] star_rail_profiles::Error),
+    Profile(#[from] silver_wolf_666_profiles::Error),
     #[error("character archive filesystem: {0}")]
     Io(#[from] io::Error),
     #[error("invalid team name")]
@@ -127,8 +127,8 @@ pub struct CharacterProfile {
 pub struct CharacterArchive(Archive);
 
 pub struct ResolvedOfficialTeam {
-    pub characters: Vec<star_rail_battle_core::OfficialCharacter>,
-    pub equipment: Vec<star_rail_battle_core::OfficialEquipment>,
+    pub characters: Vec<silver_wolf_666_battle_core::OfficialCharacter>,
+    pub equipment: Vec<silver_wolf_666_battle_core::OfficialEquipment>,
     pub unsupported_characters: Vec<String>,
     pub names: Vec<crate::workbench::Name>,
 }
@@ -152,8 +152,8 @@ pub struct TeamDprReadiness {
 }
 
 pub(crate) fn run_dpr_scenarios(
-    characters: &[star_rail_battle_core::OfficialCharacter],
-    equipment: &[star_rail_battle_core::OfficialEquipment],
+    characters: &[silver_wolf_666_battle_core::OfficialCharacter],
+    equipment: &[silver_wolf_666_battle_core::OfficialEquipment],
     seed: u32,
 ) -> Result<Vec<TeamDprScenarioResult>, Error> {
     let scenario = STANDARD_DPR_SCENARIO;
@@ -325,7 +325,7 @@ impl CharacterArchive {
                         default: catalog.default_light_cone(id)?,
                     })
                 })
-                .collect::<Result<_, star_rail_profiles::Error>>()?,
+                .collect::<Result<_, silver_wolf_666_profiles::Error>>()?,
             relics: catalog
                 .relics
                 .iter()
@@ -394,7 +394,7 @@ impl CharacterArchive {
                     catalog.relic_main_value(id, property, level)?,
                 ))
             })
-            .collect::<Result<_, star_rail_profiles::Error>>()?;
+            .collect::<Result<_, silver_wolf_666_profiles::Error>>()?;
         Ok(RelicOptions {
             main_stats,
             substats: substats.values,

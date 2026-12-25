@@ -16,4 +16,4 @@
 
 秘技的领域与入场火易伤需要战前指令入口，暂不计入固定 DPR。正式服逐段倍率、超额充能及特殊敌人状态插队仍待客户端验证。会击杀敌方的机制使用有限敌人夹具核对，固定靶机不会被击杀。
 
-运行 `cargo test -p star-rail-battle-core --locked --offline himeko` 可验证资源、扩散、普通及精英击破、队友触发、两次追击之间的充能、生命阈值、灼烧条件、终结技击杀回能、E6 随机重放和固定 DPR 伤害归因。 [测试源码](../../crates/battle-core/src/battle/official/himeko/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline himeko` 可验证资源、扩散、普通及精英击破、队友触发、两次追击之间的充能、生命阈值、灼烧条件、终结技击杀回能、E6 随机重放和固定 DPR 伤害归因。 [测试源码](../../crates/battle-core/src/battle/official/himeko/tests.rs)

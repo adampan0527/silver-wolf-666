@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use star_rail_profiles::{AccountInventory, Catalog, ImportedLightCone, LightCone, Loadout};
+use silver_wolf_666_profiles::{AccountInventory, Catalog, ImportedLightCone, LightCone, Loadout};
 
 use crate::character_archive::Error;
 
@@ -201,7 +201,7 @@ fn character_loadout(
     catalog: &Catalog,
     id: &str,
     source: Character,
-) -> Result<Option<Loadout>, star_rail_profiles::Error> {
+) -> Result<Option<Loadout>, silver_wolf_666_profiles::Error> {
     let character = catalog.character(id)?;
     let variant_id = match source.ability_version {
         None => &character.default_variant,

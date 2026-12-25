@@ -19,4 +19,4 @@
 
 ## 验证
 
-运行 `cargo test -p star-rail-battle-core --locked --offline huohuo`。回归覆盖普攻生命倍率及削韧、邻接治疗、净化与冻结回合、原版和强化治疗阶段、群体回能门槛和非能量资源、有限敌人的致命救援、星魂和固定 DPR 归因守恒。 [测试源码](../../crates/battle-core/src/battle/official/huohuo/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline huohuo`。回归覆盖普攻生命倍率及削韧、邻接治疗、净化与冻结回合、原版和强化治疗阶段、群体回能门槛和非能量资源、有限敌人的致命救援、星魂和固定 DPR 归因守恒。 [测试源码](../../crates/battle-core/src/battle/official/huohuo/tests.rs)

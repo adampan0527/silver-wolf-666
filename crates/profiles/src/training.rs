@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use star_rail_battle_core::Session;
+use silver_wolf_666_battle_core::Session;
 
 use crate::{
     Affix, Catalog, Character, CharacterVariant, Eidolon, Growth, LightConeData, RelicData,

@@ -17,4 +17,4 @@
 
 额外伤害来源在真实客户端中的队列顺序、E1 对重触发持续伤害的纳入范围、A2 当次追击后附伤的插入点和结界跨波次对新入场敌人的黄泉计数，都需要客户端录像复核。秘技提供三回合神启，随战前入口接入。
 
-运行 `cargo test -p star-rail-battle-core --locked --offline 'official::tribbie'` 可复验普攻与终结技倍率、附伤选敌、真伤、追击次数、跨波次结算、黄泉计数、伤害归因与固定种子回放。[角色回归](../../crates/battle-core/src/battle/official/tribbie/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline 'official::tribbie'` 可复验普攻与终结技倍率、附伤选敌、真伤、追击次数、跨波次结算、黄泉计数、伤害归因与固定种子回放。[角色回归](../../crates/battle-core/src/battle/official/tribbie/tests.rs)

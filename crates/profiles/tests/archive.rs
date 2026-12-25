@@ -6,8 +6,8 @@ use std::{
 };
 
 use rusqlite::Connection;
-use star_rail_battle_core::{Battle, LogMode, PreparedBattle, Session};
-use star_rail_profiles::{
+use silver_wolf_666_battle_core::{Battle, LogMode, PreparedBattle, Session};
+use silver_wolf_666_profiles::{
     Archive, Catalog, Error, FrozenTeam, LightConeEquipment, Loadout, PropertyBonus, RelicSlot,
     Team, training_catalog,
 };
@@ -220,7 +220,7 @@ fn sheet_combines_static_bonuses_for_only_the_characters_element() {
     assert_eq!(single.energy_regeneration, Some(1.0));
     assert_eq!(single.attack.unwrap().base, 200.0);
 
-    loadout.config.relics.hands = Some(star_rail_profiles::Relic {
+    loadout.config.relics.hands = Some(silver_wolf_666_profiles::Relic {
         data_id: "fixture.hands".into(),
         ..boots
     });

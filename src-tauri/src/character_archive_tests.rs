@@ -1,7 +1,7 @@
 //! Character archive integration tests and module registry.
 
-use star_rail_battle_core::Session;
-use star_rail_profiles::{Archive, training_catalog};
+use silver_wolf_666_battle_core::Session;
+use silver_wolf_666_profiles::{Archive, training_catalog};
 
 use crate::{character_archive::CharacterArchive, workbench_tests::TestData};
 
@@ -150,10 +150,10 @@ fn official_saved_team_runs_fixed_dpr_with_resolved_loadouts() {
 #[cfg(bundled_catalog)]
 #[test]
 fn every_frozen_official_variant_runs_from_a_saved_loadout() {
-    use star_rail_battle_core::supports_official_dpr_variant;
+    use silver_wolf_666_battle_core::supports_official_dpr_variant;
 
     let dir = TestData::new();
-    let catalog = star_rail_profiles::Catalog::from_json(include_str!(concat!(
+    let catalog = silver_wolf_666_profiles::Catalog::from_json(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../.m03-data/4.7.0/catalog.json"
     )))
@@ -203,7 +203,7 @@ fn every_frozen_official_variant_runs_from_a_saved_loadout() {
 #[test]
 fn saved_aglaea_accepts_fractional_flat_hp_at_lower_talent_levels() {
     let dir = TestData::new();
-    let catalog = star_rail_profiles::Catalog::from_json(include_str!(concat!(
+    let catalog = silver_wolf_666_profiles::Catalog::from_json(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../.m03-data/4.7.0/catalog.json"
     )))
@@ -245,10 +245,10 @@ fn saved_aglaea_accepts_fractional_flat_hp_at_lower_talent_levels() {
 #[cfg(bundled_catalog)]
 #[test]
 fn saved_yao_guang_runs_elation_from_low_skill_levels() {
-    use star_rail_battle_core::{Action, DamageKind};
+    use silver_wolf_666_battle_core::{Action, DamageKind};
 
     let dir = TestData::new();
-    let catalog = star_rail_profiles::Catalog::from_json(include_str!(concat!(
+    let catalog = silver_wolf_666_profiles::Catalog::from_json(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../.m03-data/4.7.0/catalog.json"
     )))
@@ -297,7 +297,7 @@ fn saved_yao_guang_runs_elation_from_low_skill_levels() {
 #[test]
 fn saved_hyacine_runs_fractional_skill_and_sprite_healing_coefficients() {
     let dir = TestData::new();
-    let catalog = star_rail_profiles::Catalog::from_json(include_str!(concat!(
+    let catalog = silver_wolf_666_profiles::Catalog::from_json(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../.m03-data/4.7.0/catalog.json"
     )))
@@ -341,10 +341,10 @@ fn saved_hyacine_runs_fractional_skill_and_sprite_healing_coefficients() {
 #[cfg(bundled_catalog)]
 #[test]
 fn saved_sparxie_and_yao_guang_share_aha_from_low_skill_levels() {
-    use star_rail_battle_core::{Action, DamageKind};
+    use silver_wolf_666_battle_core::{Action, DamageKind};
 
     let dir = TestData::new();
-    let catalog = star_rail_profiles::Catalog::from_json(include_str!(concat!(
+    let catalog = silver_wolf_666_profiles::Catalog::from_json(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../.m03-data/4.7.0/catalog.json"
     )))
@@ -403,10 +403,10 @@ fn saved_sparxie_and_yao_guang_share_aha_from_low_skill_levels() {
 #[cfg(bundled_catalog)]
 #[test]
 fn saved_aeon_aha_ascends_elation_and_replays_true_damage_at_low_skill_levels() {
-    use star_rail_battle_core::{Action, DamageKind};
+    use silver_wolf_666_battle_core::{Action, DamageKind};
 
     let dir = TestData::new();
-    let catalog = star_rail_profiles::Catalog::from_json(include_str!(concat!(
+    let catalog = silver_wolf_666_profiles::Catalog::from_json(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../.m03-data/4.7.0/catalog.json"
     )))
@@ -470,7 +470,7 @@ fn saved_aeon_aha_ascends_elation_and_replays_true_damage_at_low_skill_levels() 
 #[test]
 fn saved_evernight_and_remembrance_replay_two_real_memosprites() {
     let dir = TestData::new();
-    let catalog = star_rail_profiles::Catalog::from_json(include_str!(concat!(
+    let catalog = silver_wolf_666_profiles::Catalog::from_json(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../.m03-data/4.7.0/catalog.json"
     )))
@@ -525,10 +525,10 @@ fn saved_evernight_and_remembrance_replay_two_real_memosprites() {
 #[cfg(bundled_catalog)]
 #[test]
 fn saved_permansor_uses_fractional_shields_and_keeps_bondmate_provenance() {
-    use star_rail_battle_core::{Action, DamageKind};
+    use silver_wolf_666_battle_core::{Action, DamageKind};
 
     let dir = TestData::new();
-    let catalog = star_rail_profiles::Catalog::from_json(include_str!(concat!(
+    let catalog = silver_wolf_666_profiles::Catalog::from_json(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../.m03-data/4.7.0/catalog.json"
     )))

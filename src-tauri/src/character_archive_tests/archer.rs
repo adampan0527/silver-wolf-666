@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
-use star_rail_battle_core::{Action, DamageKind};
-use star_rail_profiles::Catalog;
+use silver_wolf_666_battle_core::{Action, DamageKind};
+use silver_wolf_666_profiles::Catalog;
 
 use super::{Archive, CharacterArchive, TestData};
 

@@ -1,7 +1,7 @@
 //! Official enemy integration tests (batch06_b).
 
 use super::batch06_a::*;
-use star_rail_battle_core::{
+use silver_wolf_666_battle_core::{
     Action, Battle, Command, DamageKind, EventKind, LogMode, PreparedBattle, StatusKind,
 };
 
@@ -166,7 +166,7 @@ fn eliminator_part1_solo() {
     eliminator_part1_turn3(&battle.events()[attacks[1]..], direct_total);
 }
 
-fn eliminator_part1_turn1(t1: &[star_rail_battle_core::Event]) -> u32 {
+fn eliminator_part1_turn1(t1: &[silver_wolf_666_battle_core::Event]) -> u32 {
     // Turn 1: 3 direct hits, 15_000 energy, 0 additional damage, applies DetonateMark.
     let t1_direct: Vec<_> = t1
         .iter()
@@ -217,7 +217,7 @@ fn eliminator_part1_turn1(t1: &[star_rail_battle_core::Event]) -> u32 {
     t1_direct.iter().sum()
 }
 
-fn eliminator_part1_turn3(t3: &[star_rail_battle_core::Event], direct_total: u32) {
+fn eliminator_part1_turn3(t3: &[silver_wolf_666_battle_core::Event], direct_total: u32) {
     // Turn 3: triggers 1 Imaginary Additional DMG (75% ATK) from existing 起爆!
     let t3_add: Vec<_> = t3
         .iter()

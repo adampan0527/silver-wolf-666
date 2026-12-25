@@ -17,4 +17,4 @@
 
 固定靶场从半能量开场，未启用秘技。天赋附伤跨破韧时的逐伤害顺序、襄尺在同回合受到连续效果时的冷却边界、E2 回能的事件级顺序和禁锢参数仍待 4.7.0 客户端对照。
 
-运行 `cargo test -p star-rail-battle-core --locked --offline yukong` 可复验 8 项回归，覆盖号令扣层及气壮回能、天赋的伤害与削韧、终结技双暴归因和到期、E1/E2/E4/E6、迟彝、襄尺、虚数击破与固定 DPR 的逐击守恒。[回归测试](../../crates/battle-core/src/battle/official/yukong/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline yukong` 可复验 8 项回归，覆盖号令扣层及气壮回能、天赋的伤害与削韧、终结技双暴归因和到期、E1/E2/E4/E6、迟彝、襄尺、虚数击破与固定 DPR 的逐击守恒。[回归测试](../../crates/battle-core/src/battle/official/yukong/tests.rs)

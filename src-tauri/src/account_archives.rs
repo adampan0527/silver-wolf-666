@@ -7,7 +7,7 @@ use std::{
 
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::Serialize;
-use star_rail_profiles::AccountImportSummary;
+use silver_wolf_666_profiles::AccountImportSummary;
 
 use crate::{
     character_archive::{CharacterArchive, Error, Index},
@@ -227,7 +227,7 @@ fn open_preferences(root: &Path) -> Result<Connection, Error> {
              PRAGMA user_version = 1;",
         )?,
         1 => {},
-        version => return Err(star_rail_profiles::Error::Version {
+        version => return Err(silver_wolf_666_profiles::Error::Version {
             kind: "account settings schema",
             version: version.to_string(),
         }.into()),
@@ -240,8 +240,8 @@ fn open_preferences(root: &Path) -> Result<Connection, Error> {
 mod tests {
     use serde_json::{Value, json};
     use sha2::{Digest, Sha256};
-    use star_rail_battle_core::Session;
-    use star_rail_profiles::training_catalog;
+    use silver_wolf_666_battle_core::Session;
+    use silver_wolf_666_profiles::training_catalog;
 
     use super::*;
     use crate::workbench_tests::TestData;

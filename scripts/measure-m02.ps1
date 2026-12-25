@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 Push-Location -LiteralPath $projectRoot
 try {
-    cargo build -p star-rail-battle-core --example m02 --release --locked --target x86_64-pc-windows-msvc
+    cargo build -p silver-wolf-666-battle-core --example m02 --release --locked --target x86_64-pc-windows-msvc
     if ($LASTEXITCODE -ne 0) { throw 'The M02 Release build failed.' }
     $binary = (Resolve-Path -LiteralPath './target/x86_64-pc-windows-msvc/release/examples/m02.exe').Path
 

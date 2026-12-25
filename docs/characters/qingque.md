@@ -15,4 +15,4 @@
 
 固定打法在青雀回合优先摸牌，直到凑齐、花完战技点，或已有四层增伤且终结技可用。满能量等到青雀自己的回合使用，随后释放普攻或强化普攻。首波从空手开始。探索秘技、完成牌组后终结技插入的客户端动画时序、同数花色取舍顺序与随机流仍待正式服逐事件对照。
 
-运行 `cargo test -p star-rail-battle-core --locked --offline qingque`，可复验连续战技、暗杠、追击与扩散削韧、跨波返还限制、花火助攻和固定种子回放。[角色回归](../../crates/battle-core/src/battle/official/qingque/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline qingque`，可复验连续战技、暗杠、追击与扩散削韧、跨波返还限制、花火助攻和固定种子回放。[角色回归](../../crates/battle-core/src/battle/official/qingque/tests.rs)

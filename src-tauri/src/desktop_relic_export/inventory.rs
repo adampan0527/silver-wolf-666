@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use star_rail_profiles::{
+use silver_wolf_666_profiles::{
     Affix, Catalog, Error, ImportedRelic, Relic as InventoryRelic, RelicRolls, RelicSlot,
     RelicSource,
 };

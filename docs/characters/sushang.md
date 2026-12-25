@@ -15,4 +15,4 @@
 
 战技直接伤害采用 30%／70% 两段、6／14 削韧。逐段削韧、剑势新层生效时序及六魂两层各自到期仍待 4.7.0 客户端逐帧对照。战斗外秘技和 `1206101` 的低生命仇恨需要相应场景，固定靶场暂未覆盖。固定靶场沿用共用的终结技插入与增益计时规则。当前普通回合已经开始时插入终结技，增益可作用于该回合，计时从之后的自身回合开始。[终结技和额外剑势实战](https://www.youtube.com/watch?v=p-8l1MHIEjk)
 
-运行 `cargo test -p star-rail-battle-core --locked --offline sushang`，复验伤害和资源、剑势两条判定路径、一魂返战技点、二魂减伤、四魂裂伤、六魂跨队友叠速及固定种子结果。[角色回归](../../crates/battle-core/src/battle/official/sushang/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline sushang`，复验伤害和资源、剑势两条判定路径、一魂返战技点、二魂减伤、四魂裂伤、六魂跨队友叠速及固定种子结果。[角色回归](../../crates/battle-core/src/battle/official/sushang/tests.rs)

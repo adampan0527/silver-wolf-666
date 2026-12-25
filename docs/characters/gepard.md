@@ -15,4 +15,4 @@
 
 固定靶机不主动攻击，致命攻击、复苏、护盾防护和效果抵抗依赖有限敌人与状态夹具验证。行迹 `trace.1104101` 的仇恨权重等待真实敌方选敌规则。秘技 `skill.110407` 的开战群盾需要战前指令。技能冻结采用可暴击的附加伤害，依据实战观测。伤害分段和技能冻结、击破冻结在客户端的交互先后仍待 4.7.0 复核。[实战录像](https://www.youtube.com/watch?v=o_Kn8t9o-HY)
 
-运行 `cargo test -p star-rail-battle-core --locked --offline gepard` 可复验逐次伤害、资源、冻结状态和慢速到期、护盾持续、复苏和星魂六插入行动、效果抵抗光环及固定种子归因。[角色回归](../../crates/battle-core/src/battle/official/gepard/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline gepard` 可复验逐次伤害、资源、冻结状态和慢速到期、护盾持续、复苏和星魂六插入行动、效果抵抗光环及固定种子归因。[角色回归](../../crates/battle-core/src/battle/official/gepard/tests.rs)

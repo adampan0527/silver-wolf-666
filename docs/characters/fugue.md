@@ -17,4 +17,4 @@
 
 固定打法在狐祈需要补充时优先为当前击破特攻最高的存活角色施加，终结技能量就绪时优先施放。云火昭的逐段溢出、二次击破的行动延后和状态覆盖、降防掷点顺序、A6 刷新及退场后复活均待 4.7.0 客户端逐事件复核。秘技的入战提前与群体降防留待战前机制接入。
 
-运行 `cargo test -p star-rail-battle-core --locked --offline fugue` 可复验云火昭连续击破、非弱点削韧、狐祈覆盖、星魂、两种超击破叠加及固定种子回放。30 韧性靶机使用 50 削韧的火属性单段依次击破两条韧性，各造成 6,279 点普通击破伤害。[角色回归](../../crates/battle-core/src/battle/official/fugue/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline fugue` 可复验云火昭连续击破、非弱点削韧、狐祈覆盖、星魂、两种超击破叠加及固定种子回放。30 韧性靶机使用 50 削韧的火属性单段依次击破两条韧性，各造成 6,279 点普通击破伤害。[角色回归](../../crates/battle-core/src/battle/official/fugue/tests.rs)

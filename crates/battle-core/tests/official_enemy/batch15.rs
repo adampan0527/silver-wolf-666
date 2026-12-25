@@ -1,6 +1,6 @@
 //! Official enemy integration tests (batch15).
 
-use star_rail_battle_core::{
+use silver_wolf_666_battle_core::{
     Action, Battle, CombatPath, CombatType, Command, DamageKind, Element, EventKind, LogMode,
     OfficialCharacter, OfficialEnemy, OfficialStats, Outcome, PreparedBattle, Snapshot, StatusKind,
     UnitSnapshot, official_enemy_stats, supports_official_enemy,

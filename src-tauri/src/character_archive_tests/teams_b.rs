@@ -1,13 +1,13 @@
 //! Bundled-catalog team replay and damage-credit tests (part B).
 
 use crate::{character_archive::CharacterArchive, workbench_tests::TestData};
-use star_rail_profiles::{Archive, LightConeEquipment};
+use silver_wolf_666_profiles::{Archive, LightConeEquipment};
 
 #[cfg(bundled_catalog)]
 #[test]
 fn saved_quantum_team_credits_matrix_and_defense_debuffs() {
     let dir = TestData::new();
-    let catalog = star_rail_profiles::Catalog::from_json(include_str!(
+    let catalog = silver_wolf_666_profiles::Catalog::from_json(include_str!(
         "../../../.m03-data/4.7.0/catalog.json"
     ))
     .unwrap();
@@ -77,7 +77,7 @@ fn saved_quantum_team_credits_matrix_and_defense_debuffs() {
 #[cfg(bundled_catalog)]
 #[test]
 fn saved_team_replays_slashed_dream_and_sparkles_assists() {
-    use star_rail_battle_core::{Action, DamageKind};
+    use silver_wolf_666_battle_core::{Action, DamageKind};
 
     let dir = TestData::new();
     let mut archive = CharacterArchive::installed(dir.path()).unwrap();
@@ -136,7 +136,7 @@ fn saved_team_replays_slashed_dream_and_sparkles_assists() {
 #[cfg(bundled_catalog)]
 #[test]
 fn saved_team_replays_tile_attacks_with_energy_and_skill_point_support() {
-    use star_rail_battle_core::{Action, DamageKind};
+    use silver_wolf_666_battle_core::{Action, DamageKind};
 
     let dir = TestData::new();
     let mut archive = CharacterArchive::installed(dir.path()).unwrap();
@@ -190,7 +190,7 @@ fn saved_team_replays_tile_attacks_with_energy_and_skill_point_support() {
 #[cfg(bundled_catalog)]
 #[test]
 fn saved_team_replays_lightning_lord_with_three_harmony_supports() {
-    use star_rail_battle_core::DamageKind;
+    use silver_wolf_666_battle_core::DamageKind;
 
     let dir = TestData::new();
     let mut archive = CharacterArchive::installed(dir.path()).unwrap();
@@ -241,7 +241,7 @@ fn saved_team_replays_lightning_lord_with_three_harmony_supports() {
 #[cfg(bundled_catalog)]
 #[test]
 fn saved_team_replays_hp_consumption_and_boothills_breaks() {
-    use star_rail_battle_core::DamageKind;
+    use silver_wolf_666_battle_core::DamageKind;
 
     let dir = TestData::new();
     let mut archive = CharacterArchive::installed(dir.path()).unwrap();
@@ -292,7 +292,7 @@ fn saved_team_replays_hp_consumption_and_boothills_breaks() {
 #[cfg(bundled_catalog)]
 #[test]
 fn saved_team_replays_super_break_and_lingshas_summon() {
-    use star_rail_battle_core::{Action, DamageKind};
+    use silver_wolf_666_battle_core::{Action, DamageKind};
 
     let dir = TestData::new();
     let mut archive = CharacterArchive::installed(dir.path()).unwrap();
@@ -350,7 +350,7 @@ fn saved_team_replays_super_break_and_lingshas_summon() {
 #[cfg(bundled_catalog)]
 #[test]
 fn saved_team_tracks_super_break_providers_alongside_jades_follow_up() {
-    use star_rail_battle_core::DamageKind;
+    use silver_wolf_666_battle_core::DamageKind;
 
     let dir = TestData::new();
     let mut archive = CharacterArchive::installed(dir.path()).unwrap();
@@ -399,7 +399,7 @@ fn saved_team_tracks_super_break_providers_alongside_jades_follow_up() {
 #[cfg(bundled_catalog)]
 #[test]
 fn saved_team_replays_parry_counters_and_erudition_damage() {
-    use star_rail_battle_core::{Action, DamageKind};
+    use silver_wolf_666_battle_core::{Action, DamageKind};
 
     let dir = TestData::new();
     let mut archive = CharacterArchive::installed(dir.path()).unwrap();
@@ -447,7 +447,7 @@ fn saved_team_replays_parry_counters_and_erudition_damage() {
 #[cfg(bundled_catalog)]
 #[test]
 fn saved_team_replays_memosprite_and_true_damage_providers() {
-    use star_rail_battle_core::DamageKind;
+    use silver_wolf_666_battle_core::DamageKind;
 
     let dir = TestData::new();
     let mut archive = CharacterArchive::installed(dir.path()).unwrap();
@@ -503,7 +503,7 @@ fn saved_team_replays_memosprite_and_true_damage_providers() {
 #[cfg(bundled_catalog)]
 #[test]
 fn saved_team_replays_two_memosprites_vendetta_and_recorded_damage() {
-    use star_rail_battle_core::DamageKind;
+    use silver_wolf_666_battle_core::DamageKind;
 
     let dir = TestData::new();
     let mut archive = CharacterArchive::installed(dir.path()).unwrap();
@@ -539,7 +539,7 @@ fn saved_team_replays_two_memosprites_vendetta_and_recorded_damage() {
     }
     assert!(hits().any(|hit| {
         hit.source_id == mydei
-            && hit.action == star_rail_battle_core::Action::Skill
+            && hit.action == silver_wolf_666_battle_core::Action::Skill
             && hit.kind == DamageKind::Direct
     }));
     assert!(hits().any(|hit| hit.source_id == cipher && hit.kind == DamageKind::TrueDamage));
@@ -574,7 +574,7 @@ fn saved_team_replays_netherwing_and_little_ica_with_hp_consumption() {
         let mut edit = archive.profile(id).unwrap().edit;
         edit.eidolon = eidolon;
         edit.light_cone = Some(LightConeEquipment::Custom(
-            star_rail_battle_core::LightCone {
+            silver_wolf_666_battle_core::LightCone {
                 data_id: cone.into(),
                 level: 80,
                 ascension: 6,
@@ -623,10 +623,10 @@ fn saved_team_replays_netherwing_and_little_ica_with_hp_consumption() {
 #[cfg(bundled_catalog)]
 #[test]
 fn saved_cerydra_gives_low_level_peerage_to_anaxa() {
-    use star_rail_battle_core::{Action, DamageKind};
+    use silver_wolf_666_battle_core::{Action, DamageKind};
 
     let dir = TestData::new();
-    let catalog = star_rail_profiles::Catalog::from_json(include_str!(concat!(
+    let catalog = silver_wolf_666_profiles::Catalog::from_json(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../.m03-data/4.7.0/catalog.json"
     )))
@@ -681,7 +681,7 @@ fn saved_cerydra_gives_low_level_peerage_to_anaxa() {
 #[cfg(bundled_catalog)]
 #[test]
 fn saved_hysilens_team_replays_zone_detonations_and_keeps_dot_sources() {
-    use star_rail_battle_core::{Action, DamageKind};
+    use silver_wolf_666_battle_core::{Action, DamageKind};
 
     let dir = TestData::new();
     let mut archive = CharacterArchive::installed(dir.path()).unwrap();

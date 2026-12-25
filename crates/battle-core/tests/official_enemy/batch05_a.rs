@@ -1,6 +1,6 @@
 //! Official enemy integration tests (batch05_a).
 
-use star_rail_battle_core::{
+use silver_wolf_666_battle_core::{
     Action, Battle, CombatPath, CombatType, Command, DamageKind, Element, EventKind, LogMode,
     OfficialCharacter, OfficialEnemy, OfficialStats, Outcome, PreparedBattle, StatusKind,
     official_enemy_stats, supports_official_enemy,
@@ -403,9 +403,9 @@ pub(super) fn enemy(unit_id: &str, enemy_id: &str, level: u16) -> OfficialEnemy 
 }
 
 pub(super) fn unit<'a>(
-    snapshot: &'a star_rail_battle_core::Snapshot,
+    snapshot: &'a silver_wolf_666_battle_core::Snapshot,
     id: &str,
-) -> &'a star_rail_battle_core::UnitSnapshot {
+) -> &'a silver_wolf_666_battle_core::UnitSnapshot {
     snapshot
         .units
         .iter()
@@ -760,7 +760,7 @@ fn past_confined_and_caged_splits_evangelism_across_locked_targets_and_break_int
     past_confined_and_caged_part2_break();
 }
 
-fn collect_evangelism_hits(events: &[star_rail_battle_core::Event]) -> Vec<u32> {
+fn collect_evangelism_hits(events: &[silver_wolf_666_battle_core::Event]) -> Vec<u32> {
     let mut hits = Vec::new();
     for event in events {
         if event.target_id.as_deref() == Some("enemy.cage")

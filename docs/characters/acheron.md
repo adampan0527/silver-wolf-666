@@ -17,4 +17,4 @@
 
 固定打法以集真赤最多的敌人为终结技首段目标，同层优先中央靶机。后两次斩击逐段重选当前标记最多的敌人，同层优先继续攻击首段指定目标，然后按站位。有限敌人中视本段预扣的集真赤为已消耗，死亡时只转移未消耗部分。当前指令仅接受首段选敌，客户端的后两段手动选敌、层数相同的选敌顺序、击杀与雷心的逐事件时序及终结技后的溢出标记分配待对照。秘技「四相断我」的入场攻击、每波伤害及额外储层随入场机制补齐。
 
-运行 `cargo test -p star-rail-battle-core --locked --offline acheron` 复验残梦上限、成功负面效果归组、多段终结技、雷心、有限敌人层数转移、跨属性击破和确定性 DPR 归因。[回归测试](../../crates/battle-core/src/battle/official/acheron/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline acheron` 复验残梦上限、成功负面效果归组、多段终结技、雷心、有限敌人层数转移、跨属性击破和确定性 DPR 归因。[回归测试](../../crates/battle-core/src/battle/official/acheron/tests.rs)

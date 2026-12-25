@@ -20,4 +20,4 @@
 
 ## 验证
 
-`cargo test --locked --offline -p star-rail-battle-core` 覆盖六项黑塔回归。固定靶场核对两段战技伤害、伤害归属和重复运行；有限敌人核对逐段生命判定、恰好半血、连锁追击、逐转削韧与回能、冻结目标伤害和 E1、E2、E4、E6。[回归用例](../../crates/battle-core/src/battle/official/herta/tests.rs)
+`cargo test --locked --offline -p silver-wolf-666-battle-core` 覆盖六项黑塔回归。固定靶场核对两段战技伤害、伤害归属和重复运行；有限敌人核对逐段生命判定、恰好半血、连锁追击、逐转削韧与回能、冻结目标伤害和 E1、E2、E4、E6。[回归用例](../../crates/battle-core/src/battle/official/herta/tests.rs)

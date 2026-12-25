@@ -14,4 +14,4 @@
 - 点燃在艾丝妲存活时使我方火属性增伤 18%。星座使艾丝妲每层蓄能额外获得相当于基础防御 6% 的防御。队友从蓄能攻击力和点燃获得的实际伤害增量归艾丝妲，速度通过行动顺序影响整队结果。
 - E3、E5 的技能等级提升由角色档案解析。秘技需要战前指令，固定靶场未使用。
 
-运行 `cargo test -p star-rail-battle-core --locked --offline asta` 可复验 7 项回归，覆盖重复弹射、火弱点蓄能与封顶、逐击回能、E2/E6 扣层、E4 回能、三跳灼烧、A6 防御、终结技加速与 DPR 归因重放。[回归测试](../../crates/battle-core/src/battle/official/asta/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline asta` 可复验 7 项回归，覆盖重复弹射、火弱点蓄能与封顶、逐击回能、E2/E6 扣层、E4 回能、三跳灼烧、A6 防御、终结技加速与 DPR 归因重放。[回归测试](../../crates/battle-core/src/battle/official/asta/tests.rs)

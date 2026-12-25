@@ -5,7 +5,7 @@ use std::{
     path::Path,
 };
 
-use star_rail_profiles::{Archive, Catalog, FrozenTeam, Team};
+use silver_wolf_666_profiles::{Archive, Catalog, FrozenTeam, Team};
 
 const ACHERON: &str = "character.1308";
 const AHA: &str = "character.1511";

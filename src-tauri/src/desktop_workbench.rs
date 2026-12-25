@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use serde::Serialize;
-use star_rail_battle_core::BattleError;
+use silver_wolf_666_battle_core::BattleError;
 use tauri::{AppHandle, Manager};
 
 use crate::workbench::{BattleView, Error, ReplaySummary, archived_battles, archived_replay};

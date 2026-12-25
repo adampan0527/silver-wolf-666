@@ -15,4 +15,4 @@
 
 E4 按官方说明中的灼烧施加者判定，当前据此计入桂乃芬自己的火击破灼烧。是否计入独立击破灼烧仍待客户端实测。E4 的 2 点基础回能乘以能量恢复效率，与公开的回能计算口径一致。[官方技能说明](https://wiki.hoyolab.com/pc/hsr/entry/1392) [回能计算](https://mrpokke.wordpress.com/2023/11/02/guinaifen-unit-analysis/#energy-thresholds)
 
-当前实现允许 E2 和终结技读取同次行动刚产生的击破灼烧。这一触发细节及 E1 生效与战技灼烧的先后顺序待客户端复核。固定靶场从开战时开始结算，秘技 `skill.121007` 属于入场前动作。运行 `cargo test -p star-rail-battle-core --locked --offline guinaifen` 可复验火伤范围、削韧、行迹、星魂、吞火时序及逐击归因。[测试源码](../../crates/battle-core/src/battle/official/guinaifen/tests.rs)
+当前实现允许 E2 和终结技读取同次行动刚产生的击破灼烧。这一触发细节及 E1 生效与战技灼烧的先后顺序待客户端复核。固定靶场从开战时开始结算，秘技 `skill.121007` 属于入场前动作。运行 `cargo test -p silver-wolf-666-battle-core --locked --offline guinaifen` 可复验火伤范围、削韧、行迹、星魂、吞火时序及逐击归因。[测试源码](../../crates/battle-core/src/battle/official/guinaifen/tests.rs)

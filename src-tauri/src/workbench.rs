@@ -7,17 +7,17 @@ use std::{collections::BTreeSet, fs, num::NonZeroU32};
 #[cfg(test)]
 use serde::Deserialize;
 use serde::Serialize;
-use star_rail_battle_core::{
+use silver_wolf_666_battle_core::{
     ActionOrderEntry, Battle, BattleError, Event, LogMode, PreparedBattle, Session, Snapshot,
 };
 #[cfg(test)]
-use star_rail_battle_core::{
+use silver_wolf_666_battle_core::{
     Command, DprResult, STANDARD_DPR_SCENARIO, VictorySearch, calculate_dpr,
     search_fastest_victory, training_attributes,
 };
 #[cfg(test)]
-use star_rail_profiles::{Archive, CharacterStats, Loadout, Profile, Relic, Team, TeamSlots};
-use star_rail_profiles::{Catalog, training_catalog};
+use silver_wolf_666_profiles::{Archive, CharacterStats, Loadout, Profile, Relic, Team, TeamSlots};
+use silver_wolf_666_profiles::{Catalog, training_catalog};
 
 use replays::ReplayStore;
 pub use replays::ReplaySummary;
@@ -37,7 +37,7 @@ const REPLAYS_FILE: &str = "training-replays.sqlite";
 pub enum Error {
     #[cfg(test)]
     #[error("profile archive: {0}")]
-    Archive(#[from] star_rail_profiles::Error),
+    Archive(#[from] silver_wolf_666_profiles::Error),
     #[error("battle session: {0}")]
     Battle(#[from] BattleError),
     #[error("filesystem: {0}")]

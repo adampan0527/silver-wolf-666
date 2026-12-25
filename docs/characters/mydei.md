@@ -20,4 +20,4 @@
 
 自动选敌权重、E6 开场血仇的行动条、进入和退出血仇时生命上限与治疗的先后、A2 免死后的充能、E2 过量治疗和触发排序仍待正式服逐事件对照。当前 E6 开场采用原行动条。治疗转换以实回生命为准。秘技「折戟臣服的监牢」需要战前动作入口，当前记录保留在冻结目录中。
 
-运行 `cargo test -p star-rail-battle-core --locked --offline battle::official::mydei::tests` 可验证伤害与削韧、充能、强制与额外行动、免死、控免、嘲讽期限、星魂、队友生命增益归因，以及固定种子下有限敌人的胜利回放和 DPR。[角色回归](../../crates/battle-core/src/battle/official/mydei/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline battle::official::mydei::tests` 可验证伤害与削韧、充能、强制与额外行动、免死、控免、嘲讽期限、星魂、队友生命增益归因，以及固定种子下有限敌人的胜利回放和 DPR。[角色回归](../../crates/battle-core/src/battle/official/mydei/tests.rs)

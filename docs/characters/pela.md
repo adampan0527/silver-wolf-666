@@ -17,4 +17,4 @@ A2 对带负面效果的目标提高 20% 伤害。A4 在佩拉存活时给全队
 
 对账覆盖 `AvatarSkillConfig` 的 57 行技能参数、`AvatarSkillTreeConfig` 的 3 项战斗行迹参数和 `AvatarRankConfig` 的 6 项星魂参数。能量、战技点和削韧逐项核对 `AvatarConfig.SPNeed` 与 `AvatarSkillConfig` 的 `SPNeed`、`SPBase`、`BPNeed`、`BPAdd`、`ShowStanceList` 和 `StanceDamageDisplay`。[数据文件锁](../../scripts/m03/source-lock.json)
 
-运行 `cargo test -p star-rail-battle-core --locked --offline pela`。十项回归覆盖资源、减防先后与持续时间、天赋每次攻击只回能一次、E4 冰抗降低、E6 附伤、A4 在场光环、成功解增益后的 A6 和 E2、队友击杀触发 E1、固定指令回放，以及同固定种子下的 DPR 归因与伤害守恒。[测试源码](../../crates/battle-core/src/battle/official/pela/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline pela`。十项回归覆盖资源、减防先后与持续时间、天赋每次攻击只回能一次、E4 冰抗降低、E6 附伤、A4 在场光环、成功解增益后的 A6 和 E2、队友击杀触发 E1、固定指令回放，以及同固定种子下的 DPR 归因与伤害守恒。[测试源码](../../crates/battle-core/src/battle/official/pela/tests.rs)

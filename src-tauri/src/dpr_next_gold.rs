@@ -1,8 +1,8 @@
 //! Evaluates "+1 gold" upgrades (eidolon +1 or signature light cone) for a saved team's DPR.
 
 use serde::Serialize;
-use star_rail_battle_core::{OfficialCharacter, OfficialEquipment};
-use star_rail_profiles::{Catalog, FrozenCharacter, signature_light_cone_id};
+use silver_wolf_666_battle_core::{OfficialCharacter, OfficialEquipment};
+use silver_wolf_666_profiles::{Catalog, FrozenCharacter, signature_light_cone_id};
 
 use crate::character_archive::{CharacterArchive, Error, TeamDprScenarioResult, run_dpr_scenarios};
 

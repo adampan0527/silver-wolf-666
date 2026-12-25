@@ -1,7 +1,7 @@
 use std::sync::Mutex;
 
 use serde::Serialize;
-use star_rail_profiles::{
+use silver_wolf_666_profiles::{
     Error as ProfileError, InventoryLightCone, InventoryRelic, LightCone, Relic,
     RelicImportSummary, SavedTeam, TeamSlots,
 };

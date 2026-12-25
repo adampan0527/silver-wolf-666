@@ -21,6 +21,6 @@
 
 逐项对照了锁定的 `AvatarSkillConfig` 的 57 行技能参数，其中 55 行是战斗技能。另核对 `AvatarConfig` 的能量上限、`AvatarSkillConfig` 的回能与削韧、`AvatarSkillTreeConfig` 的 3 条战斗行迹参数及 `AvatarRankConfig` 的 6 项星魂参数和等级加成。[源文件锁](../../scripts/m03/source-lock.json)
 
-`cargo test -p star-rail-battle-core --locked --offline jiaoqiu` 的 10 项回归覆盖攻击资源和爆炸位置、灼烧倍率与持续、E1 叠层、E2 倍率、E4 到期、E6 退场转移、全抗与同层顺序、结界统计与实际行动前判定、A6 换波及队友增伤归因。固定种子复算逐击检查伤害归因守恒。[测试源码](../../crates/battle-core/src/battle/official/jiaoqiu/tests.rs)
+`cargo test -p silver-wolf-666-battle-core --locked --offline jiaoqiu` 的 10 项回归覆盖攻击资源和爆炸位置、灼烧倍率与持续、E1 叠层、E2 倍率、E4 到期、E6 退场转移、全抗与同层顺序、结界统计与实际行动前判定、A6 换波及队友增伤归因。固定种子复算逐击检查伤害归因守恒。[测试源码](../../crates/battle-core/src/battle/official/jiaoqiu/tests.rs)
 
 靶场以一次聚合命中结算每个受击目标。逐段表现、满层刷新与抵抗顺序、E6 同层选敌及敌方多动的时序仍待通过 4.7.0 客户端事件复核。有限敌人与换波使用合成夹具。秘技 `skill.121807` 属于战前领域，当前固定靶场没有这个操作入口。

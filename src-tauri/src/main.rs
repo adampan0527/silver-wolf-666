@@ -6,6 +6,7 @@ mod archiver_launcher;
 mod character_archive;
 #[cfg(test)]
 mod character_archive_tests;
+mod data_migration;
 mod desktop_characters;
 mod desktop_relic_export;
 mod desktop_status;
@@ -19,9 +20,18 @@ mod workbench;
 mod workbench_tests;
 
 use std::process::ExitCode;
+use tauri::Manager;
 
 fn main() -> ExitCode {
     let builder = tauri::Builder::default()
+        .setup(|app| {
+            if let Ok(dir) = app.path().app_local_data_dir()
+                && let Err(error) = data_migration::migrate_legacy_data_dir(&dir)
+            {
+                eprintln!("旧版数据目录迁移失败：{error}");
+            }
+            Ok(())
+        })
         .manage(desktop_characters::CharacterState::default())
         .manage(official_simulation::OfficialSimulationState::default());
     #[cfg(windows)]

@@ -24,4 +24,4 @@
 
 固定靶场没有战前秘技入口，秘技 `skill.120407`「摄召威灵」可使神君第一次攻击多 3 段。目录另收录奇缘星魂 `affinitive.120401`「万钧入盏，风静灯明」，当前固定 DPR 会拒绝启用该配置的队伍。普通技能暂按每个目标的总倍率结算。神君与其他单位同行动值、受控时重新排程、邻位与击杀的先后、E6 生效时点和行迹及星魂回能的恢复效率待客户端逐事件对照。[档案的固定 DPR 校验](../../crates/profiles/src/dpr.rs)
 
-运行 `cargo test -p star-rail-battle-core --locked --offline jing_yuan`。夹具用 1,000 攻击力、无暴击验证基础行动在 166.666667 AV，100 AV 插入终结技与战技后覆盖余下行动距离并在 136.363637 AV 发动八段追击。单靶机 E6 的五段命中依次为 198、221、245、269、269。另覆盖有限敌人的退场重选、控制、同刻排序、段数回落、战技点和回能，以及固定种子重放和 DPR 伤害归属。[角色回归](../../crates/battle-core/src/battle/official/jing_yuan/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline jing_yuan`。夹具用 1,000 攻击力、无暴击验证基础行动在 166.666667 AV，100 AV 插入终结技与战技后覆盖余下行动距离并在 136.363637 AV 发动八段追击。单靶机 E6 的五段命中依次为 198、221、245、269、269。另覆盖有限敌人的退场重选、控制、同刻排序、段数回落、战技点和回能，以及固定种子重放和 DPR 伤害归属。[角色回归](../../crates/battle-core/src/battle/official/jing_yuan/tests.rs)

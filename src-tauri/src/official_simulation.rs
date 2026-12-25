@@ -2,7 +2,7 @@ use std::path::Path;
 use std::sync::Mutex;
 
 use serde::{Deserialize, Serialize};
-use star_rail_battle_core::{
+use silver_wolf_666_battle_core::{
     ActionOrderEntry, Battle, BattleError, Command, EnemyStatOverride, Event, LogMode,
     OfficialEnemy, PreparedBattle, Snapshot, supports_official_enemy,
 };

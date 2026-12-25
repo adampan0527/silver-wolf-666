@@ -17,4 +17,4 @@ E1 在娜塔莎首次因受到攻击而处于 30% 或以下且存活时自疗 15
 
 ## 验证
 
-运行 `cargo test -p star-rail-battle-core --locked --offline natasha`。回归覆盖技能资源消耗、战技净化与持续治疗时点、天赋的 30% 临界值、E2 两种持续治疗并存与到期、实际敌方回合触发的 E1/E4，以及 E6 生命倍率、暴击、削韧和固定 DPR 重算。[测试源码](../../crates/battle-core/src/battle/official/natasha/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline natasha`。回归覆盖技能资源消耗、战技净化与持续治疗时点、天赋的 30% 临界值、E2 两种持续治疗并存与到期、实际敌方回合触发的 E1/E4，以及 E6 生命倍率、暴击、削韧和固定 DPR 重算。[测试源码](../../crates/battle-core/src/battle/official/natasha/tests.rs)

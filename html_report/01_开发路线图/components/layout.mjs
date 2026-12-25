@@ -8,7 +8,7 @@ export function layout({ title, content, base = './', overview = false }) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>${escapeHtml(title)} · StarRailSimulator</title>
+  <title>${escapeHtml(title)} · silver-wolf-666</title>
   <link rel="icon" href="${base}assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="${base}styles/base.css">
   <link rel="stylesheet" href="${base}styles/roadmap.css">
@@ -19,7 +19,7 @@ export function layout({ title, content, base = './', overview = false }) {
     <div class="shell header-inner">
       <a class="brand" href="${base}index.html">
         <img src="${base}assets/mark.svg" width="36" height="36" alt="">
-        <span>StarRailSimulator</span>
+        <span>silver-wolf-666</span>
       </a>
       <nav aria-label="汇报导航">
         <a href="${base}index.html"${overview ? ' aria-current="page"' : ''}>路线图</a>
@@ -31,7 +31,7 @@ export function layout({ title, content, base = './', overview = false }) {
 ${content}
   </main>
   <footer class="shell site-footer">
-    <span>StarRailSimulator <span aria-hidden="true">/</span> 开发汇报 01</span>
+    <span>silver-wolf-666 <span aria-hidden="true">/</span> 开发汇报 01</span>
     <a href="#top">回到顶部 <span aria-hidden="true">↑</span></a>
   </footer>
 </body>

@@ -5,8 +5,8 @@ use rusqlite::{Connection, OpenFlags, OptionalExtension};
 use rusqlite::{TransactionBehavior, params};
 use serde::Serialize;
 #[cfg(test)]
-use star_rail_battle_core::Outcome;
-use star_rail_battle_core::Session;
+use silver_wolf_666_battle_core::Outcome;
+use silver_wolf_666_battle_core::Session;
 
 use super::Error;
 

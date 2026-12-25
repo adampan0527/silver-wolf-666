@@ -16,4 +16,4 @@
 
 当前按冻结、E2 减防、伤害、削韧的次序结算。冻结共用现有单一冻结槽，同一段发生冰击破时沿用后施加的冻结来源。逐段效果抽样次序、冻结来源覆盖、后续段削韧、冻结附伤的传冲暴伤和 E6 跨回合时点仍待 4.7.0 客户端逐事件对照。秘技生成 15 秒的领域，进入与领域内【梦境监牢】目标的战斗时增加 2 段终结技。固定靶场未执行战前秘技。
 
-`cargo test -p star-rail-battle-core --locked --offline misha` 覆盖实际扣点、整数和小数回能、扩散、E1 剩余目标、首段定向和后续弹射、冻结跳过有限敌人的回合、E2 在命中前生效和到期、E4/E6 与固定种子 DPR 归因。[角色回归](../../crates/battle-core/src/battle/official/misha/tests.rs)
+`cargo test -p silver-wolf-666-battle-core --locked --offline misha` 覆盖实际扣点、整数和小数回能、扩散、E1 剩余目标、首段定向和后续弹射、冻结跳过有限敌人的回合、E2 在命中前生效和到期、E4/E6 与固定种子 DPR 归因。[角色回归](../../crates/battle-core/src/battle/official/misha/tests.rs)

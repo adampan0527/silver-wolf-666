@@ -16,4 +16,4 @@
 
 固定打法在终结技合法时优先施放，静止靶场依靠格挡到期触发反击。战斗引擎当前的有限敌人提供单次主动攻击，E6 的非攻击型技能触发随敌方技能模型扩展。普通反击回能按锁定表的 `SPBase=10`，强化反击回能暂按每次 10 计算。弹射每段 2.5 的参考削韧在同一次反击内按敌人累计，依战斗引擎的整数韧性依次计 2、3。强化反击回能和逐段削韧待客户端实测。探索攻击及秘技「后发先至」的入战强化依赖战前机制。[原版游戏技能及资源字段](https://hsr.gachabase.net/characters/1221/yunli/release?lang=chs)
 
-运行 `cargo test -p star-rail-battle-core --locked --offline yunli` 可复验治疗、能量门槛、格挡时序、嘲讽、反击分组、弹射和伤害归因。[角色回归](../../crates/battle-core/src/battle/official/yunli/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline yunli` 可复验治疗、能量门槛、格挡时序、嘲讽、反击分组、弹射和伤害归因。[角色回归](../../crates/battle-core/src/battle/official/yunli/tests.rs)

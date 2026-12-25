@@ -17,4 +17,4 @@
 
 ## 验证
 
-运行 `cargo test -p star-rail-battle-core --locked --offline arlan`。八项回归覆盖普攻回能及战技点、零战技点战技、扣血与 1 点生命下限、天赋乘区、E1 和 E6 的阈值与相邻站位，以及 A2 的行迹开关和触发阈值。标准靶场自动打法同样能在零战技点时施放战技。[测试源码](../../crates/battle-core/src/battle/official/arlan.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline arlan`。八项回归覆盖普攻回能及战技点、零战技点战技、扣血与 1 点生命下限、天赋乘区、E1 和 E6 的阈值与相邻站位，以及 A2 的行迹开关和触发阈值。标准靶场自动打法同样能在零战技点时施放战技。[测试源码](../../crates/battle-core/src/battle/official/arlan.rs)

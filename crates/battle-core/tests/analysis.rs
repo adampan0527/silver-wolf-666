@@ -1,6 +1,6 @@
 use std::num::NonZeroU32;
 
-use star_rail_battle_core::{
+use silver_wolf_666_battle_core::{
     Action, Battle, Command, DamageKind, LogMode, Outcome, PreparedBattle, Session, calculate_dpr,
     search_fastest_victory,
 };

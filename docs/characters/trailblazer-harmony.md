@@ -14,4 +14,4 @@
 - E1 只在第一次战技结束后返还战技点。E2 在前三个普通回合结束前提供 25% 能量恢复效率。E4 把开拓者实时击破特攻的 15% 提供给其他队友，计算基数包含开拓者自己的伴舞和其他角色增益。E6 添加两次战技弹射。E3 和 E5 由档案层解析技能等级。
 - 固定打法能量就绪即施放终结技，普通回合继续使用共享的输出优先级。伴舞超击破在当次攻击的既有监听效果之后结算。多来源超击破的客户端顺序、攻击中途改变击破效率时的取值和角色退场对伴舞的影响待逐事件对照。秘技的入场击破特攻属于战前流程。
 
-运行 `cargo test -p star-rail-battle-core --locked --offline trailblazer_harmony` 可复验 E6 段数、E2 回能、E4 击破特攻、击破首段和后续段的区别、两靶机分别归集、有限敌人击杀与固定种子逐击归因。单靶机在战技首段击破后由四次后续命中形成 10,448 点超击破。[角色回归](../../crates/battle-core/src/battle/official/trailblazer_harmony/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline trailblazer_harmony` 可复验 E6 段数、E2 回能、E4 击破特攻、击破首段和后续段的区别、两靶机分别归集、有限敌人击杀与固定种子逐击归因。单靶机在战技首段击破后由四次后续命中形成 10,448 点超击破。[角色回归](../../crates/battle-core/src/battle/official/trailblazer_harmony/tests.rs)

@@ -16,4 +16,4 @@
 
 固定打法在战技增益结束时优先补战技，终结技结界结束且能量就绪时优先开结界，其余行动普攻。秘技的战前免费战技与模拟宇宙祝福削韧留待支持战前阶段。A6 步进、E4 同一击的处理先后及受特殊敌方脚本影响的韧性恢复时序待 4.7.0 客户端逐事件对照。
 
-运行 `cargo test -p star-rail-battle-core --locked --offline ruan_mei` 复验。定量夹具核对 10 点基础削韧叠加加拉赫 E6 与阮·梅战技后每击削韧 17 点，120 韧性靶机上击破与天赋分别造成 10,549 和 12,658 点伤害，以及冻结在残梅绽之前消耗、固定种子的伤害归因守恒。[角色回归](../../crates/battle-core/src/battle/official/ruan_mei/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline ruan_mei` 复验。定量夹具核对 10 点基础削韧叠加加拉赫 E6 与阮·梅战技后每击削韧 17 点，120 韧性靶机上击破与天赋分别造成 10,549 和 12,658 点伤害，以及冻结在残梅绽之前消耗、固定种子的伤害归因守恒。[角色回归](../../crates/battle-core/src/battle/official/ruan_mei/tests.rs)

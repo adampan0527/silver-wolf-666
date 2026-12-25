@@ -402,9 +402,9 @@ impl FrozenTeam {
     /// Applies a fixture-only snapshot to the shared M02 session template.
     pub fn fixture_session(
         &self,
-        template: &star_rail_battle_core::Session,
-    ) -> Result<star_rail_battle_core::Session, Error> {
-        use star_rail_battle_core::{PreparedBattle, Session};
+        template: &silver_wolf_666_battle_core::Session,
+    ) -> Result<silver_wolf_666_battle_core::Session, Error> {
+        use silver_wolf_666_battle_core::{PreparedBattle, Session};
         let mut input = template.input.clone();
         if self.data_version != "fixture.data.v1"
             || self.data_version != input.data_version

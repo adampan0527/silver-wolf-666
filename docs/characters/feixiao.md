@@ -16,4 +16,4 @@
 
 固定打法达到终结技条件后优先打中央靶机。每段观察命中前的当前韧性，未击破用「钺贯天冲」，击破后用「闪裂刃舞」。跨属性削韧仍读取敌人的风抗。击破该段按破韧前的韧性乘区结算，随后伤害按真实击破状态计算。有限目标夹具沿用核心流程，指定目标倒下后停止剩余直伤。客户端的手动子招式、途中更换目标、首回合补记、追击增益刷新时点及中途击杀后的逐段时序待对照。秘技「岚身」涉及入场和每波开场，留待入场机制。
 
-运行 `cargo test -p star-rail-battle-core --locked --offline feixiao` 复验飞黄收支、能量隔离、追击次数、跨属性击破、各段伤害及与托帕/账账配队的固定 DPR 归因。[回归测试](../../crates/battle-core/src/battle/official/feixiao/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline feixiao` 复验飞黄收支、能量隔离、追击次数、跨属性击破、各段伤害及与托帕/账账配队的固定 DPR 归因。[回归测试](../../crates/battle-core/src/battle/official/feixiao/tests.rs)

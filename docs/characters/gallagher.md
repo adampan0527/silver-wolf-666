@@ -20,4 +20,4 @@ E1 入场获得 20 基础能量，使用常规能量恢复效率计算，战斗�
 
 ## 验证
 
-运行 `cargo test -p star-rail-battle-core --locked --offline gallagher`。回归覆盖终结技插队与一次性强化、各形态削韧、E2 净化和抵抗到期、有限敌人受击和克拉拉反击、酩酊普通与致死命中的回复、降攻与酩酊独立到期，以及即时击破归因、击破裂伤边界和固定 DPR 确定性。[测试源码](../../crates/battle-core/src/battle/official/gallagher/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline gallagher`。回归覆盖终结技插队与一次性强化、各形态削韧、E2 净化和抵抗到期、有限敌人受击和克拉拉反击、酩酊普通与致死命中的回复、降攻与酩酊独立到期，以及即时击破归因、击破裂伤边界和固定 DPR 确定性。[测试源码](../../crates/battle-core/src/battle/official/gallagher/tests.rs)

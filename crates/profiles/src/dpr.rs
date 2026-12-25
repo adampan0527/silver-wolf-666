@@ -1,4 +1,4 @@
-use star_rail_battle_core::{
+use silver_wolf_666_battle_core::{
     CombatPath, CombatType, Element, OfficialCharacter, OfficialEquipment, OfficialLightCone,
     OfficialStats, supports_official_dpr_variant,
 };

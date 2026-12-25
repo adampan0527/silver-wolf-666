@@ -1,7 +1,7 @@
 use std::{env, error::Error, fs, hint::black_box, io, time::Instant};
 
 use serde_json::json;
-use star_rail_battle_core::{Battle, LogMode, Outcome, PreparedBattle, Session};
+use silver_wolf_666_battle_core::{Battle, LogMode, Outcome, PreparedBattle, Session};
 
 const SHARED: &str = include_str!("../../../contracts/battle-session.v1.example.json");
 const FULL_COMMANDS: &str = include_str!("../fixtures/full-replay.commands.json");

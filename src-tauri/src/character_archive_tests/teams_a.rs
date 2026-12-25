@@ -1,7 +1,7 @@
 //! Bundled-catalog team replay and damage-credit tests (part A).
 
 use crate::{character_archive::CharacterArchive, workbench_tests::TestData};
-use star_rail_profiles::Archive;
+use silver_wolf_666_profiles::Archive;
 
 #[cfg(bundled_catalog)]
 #[test]
@@ -13,7 +13,7 @@ fn welt_fixed_dpr_uses_default_and_saved_base_variant() {
         "/../.m03-data/4.7.0/catalog.json"
     );
     let json = std::fs::read_to_string(catalog_path).unwrap();
-    let catalog = star_rail_profiles::Catalog::from_json(&json).unwrap();
+    let catalog = silver_wolf_666_profiles::Catalog::from_json(&json).unwrap();
     let mut archive = CharacterArchive::open(dir.path(), catalog.clone()).unwrap();
     let team = archive
         .save_team(None, "瓦尔特靶场", &[Some(welt.into()), None, None, None])
@@ -77,7 +77,7 @@ fn fixed_dpr_for_saved_team_credits_pelas_debuff_damage() {
 #[cfg(bundled_catalog)]
 #[test]
 fn saved_team_with_preservation_characters_does_not_counter_idle_dummies() {
-    use star_rail_battle_core::DamageKind;
+    use silver_wolf_666_battle_core::DamageKind;
 
     let dir = TestData::new();
     let mut archive = CharacterArchive::installed(dir.path()).unwrap();
@@ -109,7 +109,7 @@ fn saved_team_with_preservation_characters_does_not_counter_idle_dummies() {
 #[cfg(bundled_catalog)]
 #[test]
 fn saved_periodic_damage_team_keeps_the_source_for_each_character() {
-    use star_rail_battle_core::DamageKind;
+    use silver_wolf_666_battle_core::DamageKind;
 
     let dir = TestData::new();
     let mut archive = CharacterArchive::installed(dir.path()).unwrap();
@@ -150,7 +150,7 @@ fn saved_periodic_damage_team_keeps_the_source_for_each_character() {
 #[cfg(bundled_catalog)]
 #[test]
 fn saved_break_and_follow_up_team_runs_with_the_frozen_catalog() {
-    use star_rail_battle_core::DamageKind;
+    use silver_wolf_666_battle_core::DamageKind;
 
     let dir = TestData::new();
     let mut archive = CharacterArchive::installed(dir.path()).unwrap();
@@ -229,7 +229,7 @@ fn support_team_credits_actual_buff_damage_and_conserves_the_total() {
 #[cfg(bundled_catalog)]
 #[test]
 fn saved_detonation_team_records_the_original_sources_and_support_credits() {
-    use star_rail_battle_core::{Action, DamageKind};
+    use silver_wolf_666_battle_core::{Action, DamageKind};
 
     let dir = TestData::new();
     let mut archive = CharacterArchive::installed(dir.path()).unwrap();
@@ -314,7 +314,7 @@ fn saved_detonation_team_records_the_original_sources_and_support_credits() {
 #[cfg(bundled_catalog)]
 #[test]
 fn saved_break_support_team_runs_enhanced_basic_and_credits_direct_buffs() {
-    use star_rail_battle_core::{Action, DamageKind};
+    use silver_wolf_666_battle_core::{Action, DamageKind};
 
     let dir = TestData::new();
     let mut archive = CharacterArchive::installed(dir.path()).unwrap();
@@ -446,7 +446,7 @@ fn saved_abundance_team_credits_eidolon_damage_bonus_and_resistance_down() {
 #[cfg(bundled_catalog)]
 #[test]
 fn saved_follow_up_team_replays_bounces_and_keeps_each_damage_source() {
-    use star_rail_battle_core::{Action, DamageKind};
+    use silver_wolf_666_battle_core::{Action, DamageKind};
 
     let dir = TestData::new();
     let mut archive = CharacterArchive::installed(dir.path()).unwrap();
@@ -504,7 +504,7 @@ fn saved_follow_up_team_replays_bounces_and_keeps_each_damage_source() {
 #[cfg(bundled_catalog)]
 #[test]
 fn saved_follow_up_team_credits_mozes_prey_on_ratios_talent() {
-    use star_rail_battle_core::DamageKind;
+    use silver_wolf_666_battle_core::DamageKind;
 
     let dir = TestData::new();
     let mut archive = CharacterArchive::installed(dir.path()).unwrap();
@@ -544,7 +544,7 @@ fn saved_follow_up_team_credits_mozes_prey_on_ratios_talent() {
 #[cfg(bundled_catalog)]
 #[test]
 fn saved_follow_up_team_tracks_numby_and_debt_assists() {
-    use star_rail_battle_core::DamageKind;
+    use silver_wolf_666_battle_core::DamageKind;
 
     let dir = TestData::new();
     let mut archive = CharacterArchive::installed(dir.path()).unwrap();
@@ -592,7 +592,7 @@ fn saved_follow_up_team_tracks_numby_and_debt_assists() {
 #[cfg(bundled_catalog)]
 #[test]
 fn saved_team_replays_summons_flying_aureus_and_arcana() {
-    use star_rail_battle_core::{Action, DamageKind};
+    use silver_wolf_666_battle_core::{Action, DamageKind};
 
     let dir = TestData::new();
     let mut archive = CharacterArchive::installed(dir.path()).unwrap();
@@ -639,8 +639,8 @@ fn saved_team_replays_summons_flying_aureus_and_arcana() {
 #[cfg(bundled_catalog)]
 #[test]
 fn black_swan_preserves_arcana_sources_with_both_saved_variants() {
-    use star_rail_battle_core::DamageKind;
-    use star_rail_profiles::Catalog;
+    use silver_wolf_666_battle_core::DamageKind;
+    use silver_wolf_666_profiles::Catalog;
 
     let dir = TestData::new();
     let black_swan = "character.1307";

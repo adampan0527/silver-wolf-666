@@ -24,4 +24,4 @@
 
 终结技按每个目标一段总倍率结算。鉴知快照及取整、同一攻击内治疗与救援顺序、E6 的计数窗口与伤害乘区还需使用 4.7.0 客户端逐事件对照。
 
-`cargo test -p star-rail-battle-core --locked --offline fu_xuan` 验证 E0–E6 的三轮重算一致性、逐击归因守恒，以及双方防抗和护盾、穷观阵刷新与到期、自疗阈值、双目标救援、控制抵抗、星魂回能和 E6 上限与清零。[测试源码](../../crates/battle-core/src/battle/official/fu_xuan/tests.rs)
+`cargo test -p silver-wolf-666-battle-core --locked --offline fu_xuan` 验证 E0–E6 的三轮重算一致性、逐击归因守恒，以及双方防抗和护盾、穷观阵刷新与到期、自疗阈值、双目标救援、控制抵抗、星魂回能和 E6 上限与清零。[测试源码](../../crates/battle-core/src/battle/official/fu_xuan/tests.rs)

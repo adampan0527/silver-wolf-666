@@ -21,4 +21,4 @@
 
 固定打法在能量充足时使用终结技，白露平时用雷属性普攻产点。E4 在面板攻击力最高的其他存活队友增伤未满时优先对其施放战技，实际弹射仍由会话种子决定。E4 的增伤与 A2 提供的生命倍率伤害按来源归因。固定靶机保持待机，受击、减伤和救援由有限敌人夹具验证。秘技 `skill.121107` 的战外施放与入场生息待正式战斗入口接入。
 
-使用 `cargo test -p star-rail-battle-core --locked --offline bailu` 验证弹射数值与重算、生息次数与减伤、终结技延长、E1 定额回能、E2 治疗增益、E6 救援次数及 E4/A2 的逐击助攻。[测试源码](../../crates/battle-core/src/battle/official/bailu/tests.rs)
+使用 `cargo test -p silver-wolf-666-battle-core --locked --offline bailu` 验证弹射数值与重算、生息次数与减伤、终结技延长、E1 定额回能、E2 治疗增益、E6 救援次数及 E4/A2 的逐击助攻。[测试源码](../../crates/battle-core/src/battle/official/bailu/tests.rs)

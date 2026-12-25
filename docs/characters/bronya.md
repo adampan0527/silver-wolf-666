@@ -12,6 +12,6 @@
 
 固定策略在能量充足时使用支持终结技。战技目标优先选存活队友中冻结攻击力最高的一位，同值按队伍槽位打破平局。单人队伍按普攻回能。直接伤害的攻、暴伤及增伤贡献按来源记账。拉条和加速通过行动值调度反映在全队总伤害。
 
-回归验证布洛妮娅的自拉与友方拉条、净化、技能点与能量、增益计时、E1 冷却、E2 的普通行动和插入终结技、E4 风弱点与每回合上限及可回放的 DPR 归因。运行 `cargo test -p star-rail-battle-core --locked --offline bronya`。[测试源码](../../crates/battle-core/src/battle/official/bronya/tests.rs)
+回归验证布洛妮娅的自拉与友方拉条、净化、技能点与能量、增益计时、E1 冷却、E2 的普通行动和插入终结技、E4 风弱点与每回合上限及可回放的 DPR 归因。运行 `cargo test -p silver-wolf-666-battle-core --locked --offline bronya`。[测试源码](../../crates/battle-core/src/battle/official/bronya/tests.rs)
 
 秘技依赖战前指令入口。E1 冷却启动、E2 的客户端动画插入窗口、E4 的多目标普攻判定及重复施放终结技的暴伤取样仍待 4.7.0 客户端逐事件对照。当前模拟在受益者完成动作后启用 E2，E4 使用队友普攻命令的主目标，终结技在更新增益前读取现有效果。[E2 插入终结技的玩家实测记录](https://www.reddit.com/r/HonkaiStarRail/comments/1m4psjw/e2_bronya_speed_tuning/)

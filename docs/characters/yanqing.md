@@ -17,4 +17,4 @@
 
 伤害分段采用普攻 50/25/25%、战技均分与追击 30/70%，每段独立暴击。普攻削韧按 5/2/3 向整数刻度分配。A2、星魂一和追击冻结的同次命中次序，以及星魂六延长条件仍需 4.7.0 客户端逐事件复核。仇恨降低依赖实际选敌规则，秘技 `skill.120907` 需要战前入口。靶机保持待机，护盾、失血与击杀扩展使用有限敌人夹具验证。[玩家逐击记录](https://www.reddit.com/r/HonkaiStarRail/comments/1fl6qft/)
 
-运行 `cargo test -p star-rail-battle-core --locked --offline yanqing` 可复验开局战技的状态与回能顺序、冻结追击、暴击伤害、实际生命损失、行迹和星魂触发、固定靶场重放及伤害归因。[角色回归](../../crates/battle-core/src/battle/official/yanqing/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline yanqing` 可复验开局战技的状态与回能顺序、冻结追击、暴击伤害、实际生命损失、行迹和星魂触发、固定靶场重放及伤害归因。[角色回归](../../crates/battle-core/src/battle/official/yanqing/tests.rs)

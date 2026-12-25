@@ -18,4 +18,4 @@
 
 固定靶场从半能量开场，未启用秘技。当前将终结技总伤害和削韧均分为两段，每段检查命中前的减速状态，终结技本身的禁锢在两段结束后施加。新施加的「失重」在该次终结技结算后生效。A2 每个攻击者每次攻击叠一层并刷新整组期限，「失重」延后按单次攻击命中各目标计数。终结技精确分段、强化版触发时点与增伤叠层粒度仍待 4.7.0 客户端逐事件核对。
 
-运行 `cargo test -p star-rail-battle-core --locked --offline welt` 可复验两版固定三轮 DPR 的确定性、伤害归因守恒、有限敌人击杀后二次选敌、禁锢来源、失重延后上限与星魂。同一合成单体在 1,000 攻击力、500 防御、无暴击且战技必定减速时，分别结算 3／5 段 432 点直伤，首段后的每次命中分别追加 360／600 点天赋伤害。两版完整一发战技均恢复 30 点基础能量。[核心回归](../../crates/battle-core/src/battle/official/welt/tests.rs) · [保存配队回归](../../src-tauri/src/character_archive_tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline welt` 可复验两版固定三轮 DPR 的确定性、伤害归因守恒、有限敌人击杀后二次选敌、禁锢来源、失重延后上限与星魂。同一合成单体在 1,000 攻击力、500 防御、无暴击且战技必定减速时，分别结算 3／5 段 432 点直伤，首段后的每次命中分别追加 360／600 点天赋伤害。两版完整一发战技均恢复 30 点基础能量。[核心回归](../../crates/battle-core/src/battle/official/welt/tests.rs) · [保存配队回归](../../src-tauri/src/character_archive_tests.rs)

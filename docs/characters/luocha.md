@@ -19,4 +19,4 @@ E1 在结界生效时提高全队 20% 攻击力。E2 在战技效果结算前按
 
 ## 验证
 
-运行 `cargo test -p star-rail-battle-core --locked --offline luocha`。回归覆盖手动战技及自动施疗、临界生命与冷却、净化与全体驱散、结界治疗和到期、行迹抗控、星魂护盾与减伤、全属性减抗和固定 DPR 归因守恒。[测试源码](../../crates/battle-core/src/battle/official/luocha/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline luocha`。回归覆盖手动战技及自动施疗、临界生命与冷却、净化与全体驱散、结界治疗和到期、行迹抗控、星魂护盾与减伤、全属性减抗和固定 DPR 归因守恒。[测试源码](../../crates/battle-core/src/battle/official/luocha/tests.rs)

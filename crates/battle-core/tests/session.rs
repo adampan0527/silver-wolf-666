@@ -1,4 +1,4 @@
-use star_rail_battle_core::{
+use silver_wolf_666_battle_core::{
     Action, Battle, BattleError, Command, DamageKind, EventKind, LogMode, Outcome, PreparedBattle,
     Session, StatusKind,
 };

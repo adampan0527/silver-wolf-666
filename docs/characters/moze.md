@@ -22,4 +22,4 @@
 - E1「矢志」战斗开始回能 20，每次天赋附伤回能 2。当前均应用自身能量恢复效率。E2「惩膺」给命中猎物的攻击增加 40 个百分点暴伤，队友受益部分归为貊泽助攻。E4「逐薮」在终结技伤害前施加 30% 自身增伤，持续 2 个自身普通回合。E6「丹心」对天赋追击倍率直接加 25 个百分点，也影响终结技附带的天赋追击。E3 与 E5 的等级变化由档案层解析。 [星魂与行迹对照](https://wiki.hoyolab.com/pc/hsr/entry/2949?lang=zh-cn)
 - 秘技 `skill.122307` 提供 20 秒隐身，使用隐身攻击进入战斗时增伤 30%，持续 2 回合。该效果依赖战前入场指令，固定 DPR 尚无此入口。
 
-运行 `cargo test -p star-rail-battle-core --locked --offline moze`。回归验证技能倍率与资源、目标过滤、猎物充能、追击顺序、波首及回归提前、E1 回能、E2 与 A6 助攻、E4 到期、E6 倍率、终结技击杀重选目标、固定重放和 DPR 归因守恒。 [测试源码](../../crates/battle-core/src/battle/official/moze/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline moze`。回归验证技能倍率与资源、目标过滤、猎物充能、追击顺序、波首及回归提前、E1 回能、E2 与 A6 助攻、E4 到期、E6 倍率、终结技击杀重选目标、固定重放和 DPR 归因守恒。 [测试源码](../../crates/battle-core/src/battle/official/moze/tests.rs)

@@ -23,4 +23,4 @@
 
 当前每段追击对存活目标独立抽取，每次有效命中独立暴击并回复 1 基础能量。按锁定表整数显示使用每段削韧 3，原始逐段削韧 10 折算为 3⅓。普攻与终结技各合为一段。终结技盲注暂按均匀分布。终结技与 E2 负面效果命中条件、额外盾的选取、跨护盾来源和控制的队列优先级，以及客户端逐段伤害与细分韧性仍待 4.7.0 实战复核。秘技 `skill.130407` 的战前防御随机增益和探索普攻 `skill.130406` 需要战前入口。[角色教学](https://www.youtube.com/watch?v=2wMuR2Mrwt0)
 
-`cargo test -p star-rail-battle-core --locked --offline aventurine` 核对伤害、防御转暴击的归因、坚垣筹码叠加和到期、负面状态、受击资源与追击队列、星魂效果及 E0–E6 固定种子重跑。[角色回归](../../crates/battle-core/src/battle/official/aventurine/tests.rs)
+`cargo test -p silver-wolf-666-battle-core --locked --offline aventurine` 核对伤害、防御转暴击的归因、坚垣筹码叠加和到期、负面状态、受击资源与追击队列、星魂效果及 E0–E6 固定种子重跑。[角色回归](../../crates/battle-core/src/battle/official/aventurine/tests.rs)

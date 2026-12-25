@@ -1,6 +1,6 @@
 //! Official enemy integration tests (core_a).
 
-use star_rail_battle_core::{
+use silver_wolf_666_battle_core::{
     Action, Battle, BattleError, CombatPath, CombatType, Command, DamageKind, Element, EventKind,
     LogMode, OfficialCharacter, OfficialEnemy, OfficialStats, Outcome, PreparedBattle, StatusKind,
     official_enemy_stats, supports_official_enemy,
@@ -226,9 +226,9 @@ pub(super) fn enemy(unit_id: &str, enemy_id: &str, level: u16) -> OfficialEnemy 
 }
 
 pub(super) fn unit<'a>(
-    snapshot: &'a star_rail_battle_core::Snapshot,
+    snapshot: &'a silver_wolf_666_battle_core::Snapshot,
     id: &str,
-) -> &'a star_rail_battle_core::UnitSnapshot {
+) -> &'a silver_wolf_666_battle_core::UnitSnapshot {
     snapshot
         .units
         .iter()
@@ -258,18 +258,17 @@ fn verifies_supported_and_unsupported_official_enemies_and_level_stats() {
     }
 
     // Unknown/unsupported enemy IDs must explicitly fail.
-    for unsupported in ["9999999"] {
-        assert!(!supports_official_enemy(unsupported));
-        let err = PreparedBattle::official_encounter(
-            &[arlan("ally.arlan", 100_000_000, 10_000, 100)],
-            &[vec![enemy("enemy.bad", unsupported, 80)]],
-            7,
-            3,
-        )
-        .err()
-        .expect("unsupported enemy must error");
-        assert!(matches!(err, BattleError::UnsupportedData(_)));
-    }
+    let unsupported = "9999999";
+    assert!(!supports_official_enemy(unsupported));
+    let err = PreparedBattle::official_encounter(
+        &[arlan("ally.arlan", 100_000_000, 10_000, 100)],
+        &[vec![enemy("enemy.bad", unsupported, 80)]],
+        7,
+        3,
+    )
+    .err()
+    .expect("unsupported enemy must error");
+    assert!(matches!(err, BattleError::UnsupportedData(_)));
 
     // Verify exact level-100 stats against enemy-preview.json (Silvermane Lieutenant 1003010).
     let lieutenant = official_enemy_stats("1003010", 100).unwrap();

@@ -16,4 +16,4 @@
 
 固定靶场沿用前三轮打法和种子 42。手动指令及有限敌人夹具覆盖跨属性削韧、部分残韧、追击中途击杀和 E2 回复。普攻与战技按单目标合并命中，终结技按单次命中结算。终结技对不足 10 点韧性的线性增伤、多目标残韧合计的取整位置、E4 刷新与到期和客户端逐段时序待对照 4.7.0 客户端。秘技 `skill.121407` 的入场群体伤害和削韧留待入场机制。
 
-运行 `cargo test -p star-rail-battle-core --locked --offline xueyi` 可复验上述数值、与姬子同时追击的排队顺序、随机种子复现及逐击归因守恒。[回归测试](../../crates/battle-core/src/battle/official/xueyi/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline xueyi` 可复验上述数值、与姬子同时追击的排队顺序、随机种子复现及逐击归因守恒。[回归测试](../../crates/battle-core/src/battle/official/xueyi/tests.rs)

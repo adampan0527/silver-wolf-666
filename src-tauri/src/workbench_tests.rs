@@ -9,7 +9,7 @@ use crate::workbench::{
     AnalysisRequest, Error, LoadoutEdit, TrainingAnalysis, Workbench, archived_battles,
     archived_replay,
 };
-use star_rail_battle_core::{Command, Outcome};
+use silver_wolf_666_battle_core::{Command, Outcome};
 
 const SCRIPT: &str = include_str!("../../crates/battle-core/fixtures/full-replay.commands.json");
 static NEXT_TEMP: AtomicU32 = AtomicU32::new(0);

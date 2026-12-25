@@ -17,4 +17,4 @@ A2 战技后停云提速 20% 一回合。A4 普攻直接伤害提高 40%。A6 �
 
 ## 验证
 
-运行 `cargo test -p star-rail-battle-core --locked --offline tingyun`。回归覆盖两段普攻、行迹时点、赐福上限与转移、受益者三回合到期、双来源附伤及雷属性面板、群攻抽目标回放、终结技固定回能与增伤期限、E1 非攻击终结技与加速叠加、E2 多目标击杀与能量恢复倍率和伤害贡献守恒。[测试源码](../../crates/battle-core/src/battle/official/tingyun/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline tingyun`。回归覆盖两段普攻、行迹时点、赐福上限与转移、受益者三回合到期、双来源附伤及雷属性面板、群攻抽目标回放、终结技固定回能与增伤期限、E1 非攻击终结技与加速叠加、E2 多目标击杀与能量恢复倍率和伤害贡献守恒。[测试源码](../../crates/battle-core/src/battle/official/tingyun/tests.rs)

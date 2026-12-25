@@ -16,4 +16,4 @@
 
 固定靶机不会攻击，玲可按输出策略使用量子普攻产点。手动指令配合有限敌人夹具覆盖受击、净化和星魂。秘技 `skill.111007` 等待入场机制。重复给自己施放求生反应时的生命上限基数、受击事件的多段与致死边界、净化选取优先级、纠缠层数与伤害的 4.7.0 客户端对照待补。
 
-运行 `cargo test -p star-rail-battle-core --locked --offline lynx` 可复验量子击破与纠缠伤害及来源、每次攻击叠层、净化、技能资源、持续治疗时序、星魂、有限敌方瞄准和动态生命上限归因。[回归测试](../../crates/battle-core/src/battle/official/lynx/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline lynx` 可复验量子击破与纠缠伤害及来源、每次攻击叠层、净化、技能资源、持续治疗时序、星魂、有限敌方瞄准和动态生命上限归因。[回归测试](../../crates/battle-core/src/battle/official/lynx/tests.rs)

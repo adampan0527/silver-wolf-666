@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
 use serde::Serialize;
-use star_rail_battle_core::{Element, TrainingAttributes};
+use silver_wolf_666_battle_core::{Element, TrainingAttributes};
 
 use crate::{Catalog, Error, Loadout, PropertyBonus};
 

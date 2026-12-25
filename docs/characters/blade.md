@@ -19,4 +19,4 @@
 
 当前使用整数生命和伤害口径。受击权重换算、每次攻击只计一层的边界、原版 A4 的破韧判断时点、强化版治疗累计对过量治疗的处理，以及 E4 触发时生命上限与当前生命的更新先后仍待正式服逐事件对照。秘技「业途风」的战前耗血及全体先手伤害随战前动作接入。
 
-运行 `cargo test -p star-rail-battle-core --locked --offline battle::official::blade::tests` 复验两版倍率、同一回合的技能与强化普攻、终结技累计、星魂、生命上限归因和固定种子回放。[角色回归](../../crates/battle-core/src/battle/official/blade/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline battle::official::blade::tests` 复验两版倍率、同一回合的技能与强化普攻、终结技累计、星魂、生命上限归因和固定种子回放。[角色回归](../../crates/battle-core/src/battle/official/blade/tests.rs)

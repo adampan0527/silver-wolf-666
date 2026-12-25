@@ -23,4 +23,4 @@
 - 当前普通普攻和终结技使用合并命中。强化普攻在目标退场后停段，固定概率续段在已出段结算后抽取。支持命途的 E2 追击削韧增幅应用于各段，输出命途在追击结束时追加一次附伤。E2 按三月七自己的普通回合限一次。跨角色追击同时入队的先后、师父处于离场时的状态边界、普通普攻与终结技的逐段倍率、E2 回合限次范围及 E6 与附伤的交互，均待 4.7.0 客户端逐事件对照。
 - 秘技 `122407` 在队友使用秘技后为下一场战斗储存充能，上限 3 点。三月七自己使用秘技会在下一场战斗开始时恢复 30 能量。这两项效果需要战前指令，当前固定 DPR 从既定战斗初始状态开始。
 
-运行 `cargo test -p star-rail-battle-core --locked --offline march_hunt` 复验师父选择、命途分流、充能与立即行动、E2 追击回退目标、强化普攻各段的伤害与资源、虚数击破、受益角色的两回合计时，以及固定 DPR 和回放复现。[定量回归](../../crates/battle-core/src/battle/official/march_hunt/tests.rs)
+运行 `cargo test -p silver-wolf-666-battle-core --locked --offline march_hunt` 复验师父选择、命途分流、充能与立即行动、E2 追击回退目标、强化普攻各段的伤害与资源、虚数击破、受益角色的两回合计时，以及固定 DPR 和回放复现。[定量回归](../../crates/battle-core/src/battle/official/march_hunt/tests.rs)
