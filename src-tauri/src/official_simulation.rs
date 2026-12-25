@@ -47,6 +47,7 @@ pub(crate) struct OfficialBattleView {
     pub snapshot: Snapshot,
     pub order: Vec<ActionOrderEntry>,
     pub legal_actions: Vec<Command>,
+    pub enhanced_legal_actions: Vec<bool>,
     pub events: Vec<Event>,
     pub names: Vec<Name>,
 }
@@ -296,13 +297,19 @@ fn build_names(
 }
 
 fn view_from_battle(session: &ActiveSession, battle: &Battle<'_>) -> OfficialBattleView {
+    let legal_actions = battle.legal_actions();
+    let enhanced_legal_actions = legal_actions
+        .iter()
+        .map(|command| battle.is_enhanced_command(command))
+        .collect();
     OfficialBattleView {
         id: session.id,
         seed: session.seed,
         can_undo: !session.commands.is_empty(),
         snapshot: battle.snapshot(),
         order: battle.action_order(),
-        legal_actions: battle.legal_actions(),
+        legal_actions,
+        enhanced_legal_actions,
         events: battle.events().to_vec(),
         names: session
             .names

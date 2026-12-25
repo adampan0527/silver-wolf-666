@@ -314,3 +314,16 @@ fn fixed_dpr_replays_bowstring_assists_and_conserves_every_hits_damage() {
             .sum::<u64>()
     );
 }
+
+#[test]
+fn yukong_talent_basic_is_not_labeled_enhanced() {
+    let plan = PreparedBattle::official_dpr(&[yukong(0, &[])], 42, 3).unwrap();
+    let battle = Battle::start(&plan, LogMode::Detailed);
+    let command = crate::Command {
+        decision_index: battle.decision_index,
+        actor_id: YUKONG.into(),
+        action: Action::Basic,
+        target_id: Some(MIDDLE.into()),
+    };
+    assert!(!battle.is_enhanced_command(&command));
+}

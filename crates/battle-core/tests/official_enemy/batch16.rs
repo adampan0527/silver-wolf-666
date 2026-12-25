@@ -432,6 +432,7 @@ fn claymore_verify_taunt_and_dr(
                             | EventKind::StatusApplied(StatusKind::TargetLock)
                             | EventKind::StatusExpired(StatusKind::TargetLock)
                             | EventKind::Action(_)
+                            | EventKind::EnhancedAction(_)
                     ))
                     .collect::<Vec<_>>()
             );

@@ -143,7 +143,7 @@ type EventKind =
         | 'status_cleared'
         | 'unit_defeated';
     }
-  | { event: 'action'; detail: Action }
+  | { event: 'action' | 'enhanced_action'; detail: Action }
   | { event: 'aha_instant'; detail: { punchline: number; extra: boolean } }
   | { event: 'ascended_aha_instant'; detail: { bliss: number; extra: boolean } }
   | {
@@ -300,6 +300,7 @@ type DprHit = {
   av_micros: number;
   source_id: string;
   action: Action;
+  enhanced?: boolean;
   kind: DamageKind;
   critical: boolean;
   amount: number;

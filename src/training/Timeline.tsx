@@ -14,6 +14,7 @@ export {
 const keyEvents = new Set([
   'wave_started',
   'action',
+  'enhanced_action',
   'weakness_broken',
   'unit_defeated',
   'battle_ended',

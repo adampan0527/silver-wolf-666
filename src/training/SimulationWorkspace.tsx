@@ -229,6 +229,7 @@ function MatchSelection({
         battle={battle}
         title="正式服战斗模拟"
         legalActions={battle.legal_actions}
+        enhancedLegalActions={battle.enhanced_legal_actions}
         busy={busy}
         actionError={actionError}
         canUndo={battle.can_undo}

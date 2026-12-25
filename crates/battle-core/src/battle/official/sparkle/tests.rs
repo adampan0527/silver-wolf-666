@@ -336,3 +336,17 @@ fn sparkle_fixed_dpr_runs_both_variants_and_conserves_attribution() {
         );
     }
 }
+
+#[test]
+fn sparkle_free_skill_is_not_labeled_enhanced() {
+    let plan = PreparedBattle::official_dpr(&[sparkle(true, 0, &[])], 42, 3).unwrap();
+    let mut battle = Battle::start(&plan, LogMode::Detailed);
+    battle.units[0].sparkle_state.free_skill = true;
+    let command = crate::Command {
+        decision_index: battle.decision_index,
+        actor_id: SPARKLE.into(),
+        action: Action::Skill,
+        target_id: Some(SPARKLE.into()),
+    };
+    assert!(!battle.is_enhanced_command(&command));
+}

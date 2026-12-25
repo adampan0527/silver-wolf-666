@@ -421,3 +421,58 @@ fn firefly_e2_triggers_on_exo_toughness_break_and_super_break_defeat() {
     assert_eq!(battle.units[1].hp, 0);
     assert!(battle.in_extra_turn(0));
 }
+
+#[test]
+fn firefly_marks_enhanced_commands_events_and_dpr_hits() {
+    let prepared = plan(&[firefly(true, 2, [true; 3])], &[120]);
+    let mut battle = Battle::start(&prepared, LogMode::Detailed);
+    let basic_cmd = Command {
+        decision_index: battle.decision_index,
+        actor_id: FORM.into(),
+        action: Action::Basic,
+        target_id: Some(LEFT.into()),
+    };
+    let skill_cmd = Command {
+        action: Action::Skill,
+        ..basic_cmd.clone()
+    };
+    assert!(!battle.is_enhanced_command(&basic_cmd));
+    assert!(!battle.is_enhanced_command(&skill_cmd));
+    act(&mut battle, Action::Basic, Some(LEFT));
+    assert!(
+        battle
+            .events()
+            .iter()
+            .any(|event| event.kind == EventKind::Action(Action::Basic))
+    );
+
+    transform(&mut battle);
+    let enhanced_basic_cmd = Command {
+        decision_index: battle.decision_index,
+        actor_id: FORM.into(),
+        action: Action::Basic,
+        target_id: Some(LEFT.into()),
+    };
+    let enhanced_skill_cmd = Command {
+        action: Action::Skill,
+        ..enhanced_basic_cmd.clone()
+    };
+    assert!(battle.is_enhanced_command(&enhanced_basic_cmd));
+    assert!(battle.is_enhanced_command(&enhanced_skill_cmd));
+    act(&mut battle, Action::Skill, Some(LEFT));
+    assert!(
+        battle
+            .events()
+            .iter()
+            .any(|event| event.kind == EventKind::EnhancedAction(Action::Skill))
+    );
+
+    let dpr = calculate_dpr(&prepared, &[30, 120, 30], STANDARD_DPR_SCENARIO.cycles).unwrap();
+    let hits: Vec<_> = dpr.targets.iter().flat_map(|t| &t.hits).collect();
+    assert!(hits.iter().any(|hit| {
+        hit.action == Action::Skill && hit.kind == DamageKind::Direct && hit.enhanced
+    }));
+    assert!(hits.iter().any(|hit| {
+        hit.action == Action::Skill && hit.kind == DamageKind::Direct && !hit.enhanced
+    }));
+}

@@ -132,6 +132,10 @@ impl Mechanics for Yukong {
             .then_some(&self.enhanced_basic)
     }
 
+    fn is_enhanced_action(&self, _battle: &Battle<'_>, _actor: usize, _action: Action) -> bool {
+        false
+    }
+
     fn on_battle_start(&self, battle: &mut Battle<'_>, actor: usize) {
         if self.eidolon >= 1 {
             for ally in battle.allies() {

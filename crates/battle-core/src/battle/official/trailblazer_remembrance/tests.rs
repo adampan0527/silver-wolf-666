@@ -392,7 +392,7 @@ fn epic_basic_triggers_tribbies_field_once_for_each_attack() {
         .log
         .iter()
         .flatten()
-        .filter(|event| matches!(event.kind, crate::EventKind::Action(Action::Basic)))
+        .filter(|event| matches!(event.kind, crate::EventKind::EnhancedAction(Action::Basic)))
         .count();
     assert_eq!(basic_commands, 1);
     assert_eq!(battle.skill_points, 4);

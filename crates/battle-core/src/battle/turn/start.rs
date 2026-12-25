@@ -69,6 +69,7 @@ impl<'a> Battle<'a> {
             dummy_damage: Vec::new(),
             crossed_half: Vec::new(),
             action: None,
+            action_enhanced_actor: None,
             action_target: None,
             nested_skill: None,
             aha: None,

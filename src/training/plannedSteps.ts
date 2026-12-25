@@ -6,6 +6,7 @@ export type PlannedStepGroup = {
   key: string;
   actor_id: string;
   action: Command['action'];
+  enhanced: boolean;
   target_id: string | null;
   av_micros: number;
   startIndex: number;
@@ -43,14 +44,25 @@ export type PlannedOrderItem =
 export function groupPlannedCommands(
   commands: Command[],
   frames: PlannedReplay['frames'],
+  events: BattleEvent[],
   byId: Map<string, Name>,
 ): PlannedStepGroup[] {
   const groups: PlannedStepGroup[] = [];
   for (let index = 0; index < commands.length; index++) {
     const command = commands[index];
     const avMicros = frames[index]?.snapshot.av_micros ?? 0;
+    const startEvents = frames[index]?.event_count ?? 0;
+    const endEvents = frames[index + 1]?.event_count ?? startEvents;
+    const enhanced = events
+      .slice(startEvents, endEvents)
+      .some(
+        (event) =>
+          event.kind.event === 'enhanced_action' &&
+          event.source_id === command.actor_id,
+      );
     const isSparxieSkill =
       command.action === 'skill' &&
+      !enhanced &&
       byId.get(command.actor_id)?.character_id === SPARXIE_CHARACTER_ID;
     const previous = groups[groups.length - 1];
     if (
@@ -58,6 +70,7 @@ export function groupPlannedCommands(
       previous &&
       previous.actor_id === command.actor_id &&
       previous.action === 'skill' &&
+      !previous.enhanced &&
       previous.av_micros === avMicros
     ) {
       previous.endIndex = index + 1;
@@ -68,6 +81,7 @@ export function groupPlannedCommands(
       key: `${command.decision_index}`,
       actor_id: command.actor_id,
       action: command.action,
+      enhanced,
       target_id: command.target_id,
       av_micros: avMicros,
       startIndex: index,

@@ -10,6 +10,17 @@ use super::{
 };
 
 impl<'a> Battle<'a> {
+    pub fn is_enhanced_command(&self, command: &Command) -> bool {
+        self.allies()
+            .find(|&unit| self.plan.units[unit].id == command.actor_id)
+            .is_some_and(|actor| self.is_enhanced_action(actor, command.action))
+    }
+
+    pub(in crate::battle) fn is_enhanced_action(&self, actor: usize, action: Action) -> bool {
+        self.mechanics(actor)
+            .is_some_and(|rules| rules.is_enhanced_action(self, actor, action))
+    }
+
     pub(in crate::battle) fn check_action(
         &self,
         actor: usize,

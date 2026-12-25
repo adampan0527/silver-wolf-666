@@ -371,6 +371,7 @@ pub struct Battle<'a> {
     dummy_damage: Vec<DummyDamage>,
     crossed_half: Vec<usize>,
     action: Option<Action>,
+    action_enhanced_actor: Option<usize>,
     action_target: Option<usize>,
     nested_skill: Option<NestedSkill>,
     aha: Option<AhaState>,

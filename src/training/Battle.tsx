@@ -7,6 +7,7 @@ export function BattlePanel({
   title = '战斗回放',
   seed,
   legalActions,
+  enhancedLegalActions,
   busy = false,
   actionError,
   canUndo = false,
@@ -18,6 +19,7 @@ export function BattlePanel({
   title?: string;
   seed?: number;
   legalActions?: Command[];
+  enhancedLegalActions?: boolean[];
   busy?: boolean;
   actionError?: string;
   canUndo?: boolean;
@@ -40,14 +42,19 @@ export function BattlePanel({
       ? `${activeName}的回合`
       : outcomeNames[snapshot.outcome];
 
-  const ordinaryActions =
-    legalActions?.filter(
-      (cmd) => cmd.action !== 'ultimate' && cmd.action !== 'enhanced_ultimate',
-    ) ?? [];
-  const ultimateActions =
-    legalActions?.filter(
-      (cmd) => cmd.action === 'ultimate' || cmd.action === 'enhanced_ultimate',
-    ) ?? [];
+  const taggedActions =
+    legalActions?.map((cmd, index) => ({
+      cmd,
+      enhanced: enhancedLegalActions?.[index] ?? false,
+    })) ?? [];
+  const ordinaryActions = taggedActions.filter(
+    ({ cmd }) =>
+      cmd.action !== 'ultimate' && cmd.action !== 'enhanced_ultimate',
+  );
+  const ultimateActions = taggedActions.filter(
+    ({ cmd }) =>
+      cmd.action === 'ultimate' || cmd.action === 'enhanced_ultimate',
+  );
 
   return (
     <div className="battle-layout">
@@ -132,17 +139,24 @@ export function BattlePanel({
               <div className="action-group">
                 <h4>当前回合行动</h4>
                 <div className="action-buttons">
-                  {ordinaryActions.map((cmd, index) => (
+                  {ordinaryActions.map(({ cmd, enhanced }, index) => (
                     <button
                       key={`${cmd.actor_id}:${cmd.action}:${cmd.target_id ?? 'none'}:${index}`}
                       type="button"
                       className={
-                        cmd.action === 'basic' ? 'secondary' : undefined
+                        cmd.action === 'basic' && !enhanced
+                          ? 'secondary'
+                          : undefined
                       }
                       disabled={busy}
                       onClick={() => onCommand(cmd)}
                     >
-                      {formatCommandLabel(cmd, unitName, characterFormId)}
+                      {formatCommandLabel(
+                        cmd,
+                        enhanced,
+                        unitName,
+                        characterFormId,
+                      )}
                     </button>
                   ))}
                 </div>
@@ -152,14 +166,14 @@ export function BattlePanel({
               <div className="action-group">
                 <h4>可插入终结技</h4>
                 <div className="action-buttons">
-                  {ultimateActions.map((cmd, index) => (
+                  {ultimateActions.map(({ cmd, enhanced }, index) => (
                     <button
                       key={`${cmd.actor_id}:${cmd.action}:${cmd.target_id ?? 'none'}:${index}`}
                       type="button"
                       disabled={busy}
                       onClick={() => onCommand(cmd)}
                     >
-                      {`${unitName(cmd.actor_id)} · ${formatCommandLabel(cmd, unitName, characterFormId)}`}
+                      {`${unitName(cmd.actor_id)} · ${formatCommandLabel(cmd, enhanced, unitName, characterFormId)}`}
                     </button>
                   ))}
                 </div>
@@ -187,10 +201,11 @@ export function BattlePanel({
 
 function formatCommandLabel(
   cmd: Command,
+  enhanced: boolean,
   unitName: (unitId: string) => string,
   characterFormId: (unitId: string) => string | null,
 ) {
-  const label = actionName(cmd.action, characterFormId(cmd.actor_id));
+  const label = actionName(cmd.action, characterFormId(cmd.actor_id), enhanced);
   return cmd.target_id ? `${label} → ${unitName(cmd.target_id)}` : label;
 }
 

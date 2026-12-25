@@ -63,11 +63,21 @@ impl Battle<'_> {
         {
             return Ok(());
         }
+        let enhanced = self.is_enhanced_action(actor, command.action);
         self.action = Some(command.action);
+        self.action_enhanced_actor = enhanced.then_some(actor);
         self.action_target = target;
         let parent_debuff_targets = self.begin_debuff_action();
         self.begin_attack();
-        self.emit(EventKind::Action(command.action), Some(actor), target);
+        self.emit(
+            if enhanced {
+                EventKind::EnhancedAction(command.action)
+            } else {
+                EventKind::Action(command.action)
+            },
+            Some(actor),
+            target,
+        );
         self.clear_moon_mark_on_ultimate(actor, command.action);
         self.apply_command_costs(actor, skill_points, ultimate_cost_milli, ends_turn);
         let extra_turn = ends_turn && self.in_extra_turn(actor);
@@ -309,6 +319,7 @@ impl Battle<'_> {
         self.units[actor].active_attack_bonus_bp = 0;
         self.units[actor].active_penetration_bp = 0;
         self.action = None;
+        self.action_enhanced_actor = None;
         self.action_target = None;
         if extra_turn {
             self.finish_extra_turn();

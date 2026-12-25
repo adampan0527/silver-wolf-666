@@ -51,6 +51,8 @@ pub struct DprHit {
     pub av_micros: u64,
     pub source_id: String,
     pub action: Action,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub enhanced: bool,
     pub kind: DamageKind,
     pub critical: bool,
     pub amount: u32,
@@ -73,6 +75,7 @@ pub(super) struct DummyDamage {
     pub amount: u32,
     pub assists: Vec<(usize, u32)>,
     pub action: Action,
+    pub enhanced: bool,
 }
 
 #[derive(Serialize)]
@@ -154,6 +157,7 @@ pub fn calculate_dpr(
                 av_micros: hit.av_micros,
                 source_id: plan.units[hit.actor].id.clone(),
                 action: hit.action,
+                enhanced: hit.enhanced,
                 kind: hit.kind,
                 critical: hit.critical,
                 amount: hit.amount,

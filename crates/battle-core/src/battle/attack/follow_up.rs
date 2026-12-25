@@ -238,7 +238,10 @@ impl Battle<'_> {
         action: Action,
         copy_source: Option<usize>,
     ) {
+        let enhanced_actor = self.is_enhanced_action(actor, action).then_some(actor);
         let previous_action = self.action.replace(action);
+        let previous_enhanced_actor =
+            std::mem::replace(&mut self.action_enhanced_actor, enhanced_actor);
         let previous_target = std::mem::replace(&mut self.action_target, target);
         let previous_nested = self.nested_skill.replace(NestedSkill {
             actor,
@@ -275,6 +278,7 @@ impl Battle<'_> {
         self.resolving_follow_up = previous_follow_up;
         self.nested_skill = previous_nested;
         self.action_target = previous_target;
+        self.action_enhanced_actor = previous_enhanced_actor;
         self.action = previous_action;
     }
 

@@ -235,7 +235,7 @@ fn joint_attack_uses_two_blasts_one_action_and_neither_gains_nor_spends_sp() {
     assert_eq!(
         battle.events()[events_before..]
             .iter()
-            .filter(|event| event.kind == EventKind::Action(Action::Basic))
+            .filter(|event| event.kind == EventKind::EnhancedAction(Action::Basic))
             .count(),
         1
     );

@@ -14,6 +14,7 @@ export type OfficialBattleView = BattleView & {
   seed: number;
   can_undo: boolean;
   legal_actions: Command[];
+  enhanced_legal_actions?: boolean[];
 };
 
 export type VictorySolution = {

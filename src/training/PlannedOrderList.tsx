@@ -123,7 +123,7 @@ export function PlannedOrderList({
                     </span>
                   </div>
                   <div>
-                    {actionName(group.action, group.actor_id)}
+                    {actionName(group.action, group.actor_id, group.enhanced)}
                     {group.count > 1 && ` ×${group.count}`}
                     {group.target_id && ` → ${unitName(group.target_id)}`}
                   </div>

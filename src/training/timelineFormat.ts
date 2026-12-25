@@ -11,10 +11,24 @@ export const actionNames: Record<Action, string> = {
   elation_skill: '欢愉技',
 };
 
-export function actionName(action: Action, actorId: string | null): string {
-  return action === 'enhanced_skill' && actorId === 'character.1015'
-    ? '结束回路连接'
-    : actionNames[action];
+export function actionName(
+  action: Action,
+  actorId: string | null,
+  enhanced = false,
+): string {
+  if (action === 'enhanced_skill') {
+    if (actorId === 'character.1015') return '结束回路连接';
+    if (actorId === 'character.1408') return '强化战技·支柱';
+    return '强化战技';
+  }
+  if (enhanced) {
+    if (action === 'basic') return '强化普攻';
+    if (action === 'skill') {
+      return actorId === 'character.1408' ? '强化战技·灾厄' : '强化战技';
+    }
+    if (action === 'ultimate') return '强化终结技';
+  }
+  return actionNames[action];
 }
 
 export const damageNames: Record<DamageKind, string> = {
@@ -143,6 +157,8 @@ export function eventTitle({ kind, source_id }: BattleEvent): string {
       return '欢愉负债变化';
     case 'action':
       return actionName(kind.detail, source_id);
+    case 'enhanced_action':
+      return actionName(kind.detail, source_id, true);
     case 'complete_combustion':
       return kind.detail.active ? '进入完全燃烧' : '结束完全燃烧';
     case 'enemy_attack':

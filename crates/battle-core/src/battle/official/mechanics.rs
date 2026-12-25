@@ -202,6 +202,11 @@ pub(in crate::battle) trait Mechanics: MechanicsStats + Send + Sync {
         None
     }
 
+    fn is_enhanced_action(&self, battle: &Battle<'_>, actor: usize, action: Action) -> bool {
+        matches!(action, Action::Basic | Action::Skill | Action::Ultimate)
+            && self.ability_override(battle, actor, action).is_some()
+    }
+
     fn resolve_special_attack(&self, _battle: &mut Battle<'_>, _actor: usize, _target: usize) {}
 
     fn attack_source(

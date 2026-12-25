@@ -382,6 +382,10 @@ impl Mechanics for Sparkle {
             .then_some(&self.free_skill)
     }
 
+    fn is_enhanced_action(&self, _battle: &Battle<'_>, _actor: usize, _action: Action) -> bool {
+        false
+    }
+
     fn on_ally_skill_points_spent(
         &self,
         battle: &mut Battle<'_>,

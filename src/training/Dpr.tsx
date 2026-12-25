@@ -1,4 +1,4 @@
-import { actionNames, av, damageNames } from './Timeline';
+import { actionName, av, damageNames } from './Timeline';
 import type { DprResult } from './client';
 import './dpr.css';
 
@@ -161,7 +161,12 @@ export function DprResults({
                     <span className="muted">{av(hit.av_micros)} AV</span> ·{' '}
                     {memospriteNames.get(hit.source_id) ??
                       unitName(hit.source_id)}{' '}
-                    · {actionNames[hit.action]}
+                    ·{' '}
+                    {actionName(
+                      hit.action,
+                      hit.source_id.split(':')[0],
+                      hit.enhanced,
+                    )}
                     {hit.kind !== 'direct' && ` · ${damageNames[hit.kind]}`}
                     {hit.critical && ' · 暴击'} ·{' '}
                     <strong>{format.format(hit.amount)}</strong>

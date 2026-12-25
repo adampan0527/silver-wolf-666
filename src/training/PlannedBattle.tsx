@@ -49,8 +49,8 @@ export function PlannedBattle({
     [names],
   );
   const groups = useMemo(
-    () => groupPlannedCommands(commands, frames, byId),
-    [commands, frames, byId],
+    () => groupPlannedCommands(commands, frames, events, byId),
+    [commands, frames, events, byId],
   );
   const orderItems = useMemo(
     () => buildPlannedOrderItems(groups, frames, events, byId),

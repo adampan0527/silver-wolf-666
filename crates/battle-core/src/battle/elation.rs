@@ -538,6 +538,7 @@ impl Battle<'_> {
         };
         self.cleanse_beast_venom_on_elation(actor);
         let previous_action = self.action.replace(Action::ElationSkill);
+        let previous_enhanced_actor = self.action_enhanced_actor.take();
         let previous_follow_up = self.resolving_follow_up;
         if rules.primary_attack_counts_as_follow_up(self, actor, Action::ElationSkill) {
             self.resolving_follow_up = true;
@@ -557,6 +558,7 @@ impl Battle<'_> {
         }
         self.notify_ally_action_finished(actor, Action::ElationSkill);
         self.notify_unit_action_finished(actor);
+        self.action_enhanced_actor = previous_enhanced_actor;
         self.action = previous_action;
     }
 

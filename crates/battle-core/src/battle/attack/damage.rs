@@ -302,6 +302,9 @@ impl Battle<'_> {
         }
         self.record_aha_damage(actor, target, kind, amount);
         self.notify_ally_damage(actor, target, kind, amount);
+        let enhanced = !self.in_follow_up()
+            && origin == self.action
+            && self.action_enhanced_actor == Some(self.memosprite_owner(actor).unwrap_or(actor));
         self.dummy_damage.push(DummyDamage {
             av_micros: self.av_micros,
             actor,
@@ -311,6 +314,7 @@ impl Battle<'_> {
             amount,
             assists: credits,
             action: origin.unwrap_or(Action::Basic),
+            enhanced,
         });
     }
 
@@ -509,6 +513,10 @@ impl Battle<'_> {
                     assists.push((owner, remainder));
                 }
             }
+            let enhanced = !self.in_follow_up()
+                && Some(origin) == self.action
+                && self.action_enhanced_actor
+                    == Some(self.memosprite_owner(actor).unwrap_or(actor));
             self.dummy_damage.push(DummyDamage {
                 av_micros: self.av_micros,
                 actor,
@@ -518,6 +526,7 @@ impl Battle<'_> {
                 amount,
                 assists,
                 action: origin,
+                enhanced,
             });
         } else if self.is_targetable(target) {
             let hp_before = self.units[target].hp;

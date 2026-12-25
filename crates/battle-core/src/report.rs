@@ -229,6 +229,7 @@ pub enum EventKind {
         after: u32,
     },
     Action(Action),
+    EnhancedAction(Action),
     FollowUp,
     EnemyAttack,
     SkillPoints {
