@@ -1,0 +1,166 @@
+/* Design tokens for silver-wolf-666 (IPC Strategic Terminal & Porcelain Audit). */
+
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Surface elevation ladder (flat, gradient-free) */
+  --bg-shell: #0d0f14;
+  --bg-canvas: #10131a;
+  --bg-panel: #141821;
+  --bg-elevated: #1c222e;
+  --bg-active: #232b3a;
+
+  /* Text hierarchy */
+  --text-primary: #e6eaf2;
+  --text-secondary: #94a0b4;
+  --text-muted: #5f6b80;
+  --text-inverse: #0d0f14;
+
+  /* 90 / 8 / 2 Chromatic accents */
+  --accent-amber: #e5a93c;
+  --accent-amber-hover: #f0b952;
+  --accent-amber-muted: rgba(229, 169, 60, 0.14);
+  --accent-cyan: #38bdf8;
+  --accent-cyan-hover: #5ccbff;
+  --accent-cyan-muted: rgba(56, 189, 248, 0.14);
+
+  /* Semantic telemetry colors */
+  --positive: #34d399;
+  --positive-muted: rgba(52, 211, 153, 0.14);
+  --negative: #f87171;
+  --negative-muted: rgba(248, 113, 113, 0.14);
+  --warning: #fbbf24;
+  --warning-muted: rgba(251, 191, 36, 0.14);
+  --win-close: #c42b1c;
+
+  /* Hairline borders */
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-default: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.18);
+
+  /* Desaturated combat element pills (14% alpha fill) */
+  --el-imaginary: #e5c158;
+  --el-imaginary-bg: rgba(229, 193, 88, 0.14);
+  --el-quantum: #8b7cf6;
+  --el-quantum-bg: rgba(139, 124, 246, 0.14);
+  --el-fire: #e86a5a;
+  --el-fire-bg: rgba(232, 106, 90, 0.14);
+  --el-ice: #5bc0eb;
+  --el-ice-bg: rgba(91, 192, 235, 0.14);
+  --el-thunder: #c084fc;
+  --el-thunder-bg: rgba(192, 132, 252, 0.14);
+  --el-wind: #4ade80;
+  --el-wind-bg: rgba(74, 222, 128, 0.14);
+  --el-physical: #cbd5e1;
+  --el-physical-bg: rgba(203, 213, 225, 0.14);
+
+  /* Rarity accent bars (flat, no gradients) */
+  --rarity-5: #e5a93c;
+  --rarity-5-border: rgba(229, 169, 60, 0.42);
+  --rarity-4: #a78bfa;
+  --rarity-4-border: rgba(167, 139, 250, 0.38);
+  --rarity-3: #60a5fa;
+  --rarity-3-border: rgba(96, 165, 250, 0.35);
+
+  /* Typography */
+  --font-sans:
+    'Segoe UI Variable', 'Inter', 'HarmonyOS Sans SC', 'Microsoft YaHei UI',
+    sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+
+  /* Border radius scale */
+  --radius-xs: 3px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  /* Floating overlay shadows (never on docked panels) */
+  --shadow-elevated: 0 4px 12px rgba(0, 0, 0, 0.35);
+  --shadow-modal: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --backdrop-scrim: rgba(7, 9, 14, 0.72);
+
+  /* Scrollbar */
+  --scrollbar-thumb: rgba(255, 255, 255, 0.12);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.24);
+
+  /* 6-level semantic z-index ladder */
+  --z-sticky: 10;
+  --z-chrome: 20;
+  --z-dropdown: 30;
+  --z-drawer: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+
+  /* Legacy variable aliases mapped to IPC tokens */
+  --text: var(--text-primary);
+  --muted: var(--text-secondary);
+  --base: var(--bg-canvas);
+  --glass: var(--bg-panel);
+  --surface: var(--bg-elevated);
+  --field: var(--bg-shell);
+  --border: var(--border-strong);
+  --line: var(--border-default);
+  --accent: var(--accent-cyan);
+  --on-accent: var(--text-inverse);
+  --selected: var(--accent-cyan-muted);
+  --warm: var(--accent-amber);
+  --warm-surface: var(--accent-amber-muted);
+  --success: var(--positive);
+  --error: var(--negative);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg-shell: #f1f3f6;
+  --bg-canvas: #f7f8fa;
+  --bg-panel: #ffffff;
+  --bg-elevated: #eef1f6;
+  --bg-active: #e2e7f0;
+
+  --text-primary: #18202c;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-inverse: #ffffff;
+
+  --accent-amber: #b87810;
+  --accent-amber-hover: #9e650c;
+  --accent-amber-muted: rgba(184, 120, 16, 0.13);
+  --accent-cyan: #0284c7;
+  --accent-cyan-hover: #0369a1;
+  --accent-cyan-muted: rgba(2, 132, 199, 0.12);
+
+  --positive: #059669;
+  --positive-muted: rgba(5, 150, 105, 0.12);
+  --negative: #dc2626;
+  --negative-muted: rgba(220, 38, 38, 0.12);
+  --warning: #d97706;
+  --warning-muted: rgba(217, 119, 6, 0.12);
+
+  --border-subtle: rgba(24, 32, 44, 0.08);
+  --border-default: rgba(24, 32, 44, 0.14);
+  --border-strong: rgba(24, 32, 44, 0.24);
+
+  --el-imaginary: #9a7412;
+  --el-quantum: #6049d6;
+  --el-fire: #c24133;
+  --el-ice: #027aa8;
+  --el-thunder: #8a3fd1;
+  --el-wind: #168a46;
+  --el-physical: #475569;
+
+  --rarity-5: #b87810;
+  --rarity-5-border: rgba(184, 120, 16, 0.42);
+  --rarity-4: #7c3aed;
+  --rarity-4-border: rgba(124, 58, 237, 0.35);
+  --rarity-3: #2563eb;
+  --rarity-3-border: rgba(37, 99, 235, 0.35);
+
+  --shadow-elevated: 0 4px 12px rgba(15, 23, 42, 0.12);
+  --shadow-modal: 0 12px 32px rgba(15, 23, 42, 0.22);
+  --backdrop-scrim: rgba(15, 23, 42, 0.48);
+
+  --scrollbar-thumb: rgba(24, 32, 44, 0.16);
+  --scrollbar-thumb-hover: rgba(24, 32, 44, 0.3);
+}

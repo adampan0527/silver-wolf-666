@@ -1,27 +1,5 @@
+/* Base IPC Strategic Terminal styles: typography, flat panels, scrollbars, and shared grids. */
 @import './styles-layout.css';
-
-:root {
-  color-scheme: light dark;
-  font-family: system-ui, 'Microsoft YaHei UI', sans-serif;
-  line-height: 1.55;
-  --text: light-dark(#1a2235, #eff2fc);
-  --muted: light-dark(#475575, #bbc7e2);
-  --base: light-dark(#eef2fa, #151b2c);
-  --glass: light-dark(rgb(255 255 255 / 84%), rgb(29 37 59 / 89%));
-  --surface: light-dark(#f5f7fe, #232d46);
-  --field: light-dark(#fcfdff, #1a243b);
-  --border: light-dark(#a6b6d4, #657697);
-  --line: light-dark(#d4deef, #3b4a68);
-  --accent: light-dark(#254ba5, #b9cdff);
-  --on-accent: light-dark(#fff, #182845);
-  --selected: light-dark(#e3ecff, #2c4067);
-  --warm: light-dark(#79511b, #f1ce91);
-  --warm-surface: light-dark(#fff1d9, #443724);
-  --success: light-dark(#21634b, #a9e6c8);
-  --error: light-dark(#9d263b, #ffb0b9);
-  background: var(--base);
-  color: var(--text);
-}
 
 * {
   box-sizing: border-box;
@@ -29,106 +7,123 @@
 
 body {
   min-width: 0;
-  min-height: 100vh;
   margin: 0;
-  background:
-    radial-gradient(
-      ellipse at 12% 0%,
-      light-dark(#dbe6ff, #243251),
-      transparent 58%
-    ),
-    radial-gradient(
-      ellipse at 95% 2%,
-      light-dark(#f2e9de, #302b3e),
-      transparent 44%
-    );
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
 }
 
-.shell {
-  width: min(100%, 76rem);
-  margin-inline: auto;
-  padding: 1.375rem clamp(0.8rem, 3.5vw, 2.5rem) 1rem;
+/* Custom 6px thin scrollbars */
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }
 
-.app-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.75rem 1rem;
-  padding-bottom: 1.1rem;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 1.1rem;
+*::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-.app-identity {
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
+*::-webkit-scrollbar-thumb {
+  border-radius: var(--radius-xs);
+  background: var(--scrollbar-thumb);
 }
 
-.app-mark {
-  position: relative;
-  display: grid;
-  flex: 0 0 2.5rem;
-  width: 2.5rem;
-  height: 2.5rem;
-  place-items: center;
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
-  background: var(--glass);
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
 }
 
-.app-mark::before {
-  position: absolute;
-  width: 1.25rem;
-  height: 0.75rem;
-  border: 1px solid var(--accent);
-  border-radius: 50%;
-  transform: rotate(-39deg);
-  content: '';
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 
-.app-mark::after {
-  width: 0.38rem;
-  height: 0.38rem;
-  border-radius: 50%;
-  background: var(--warm);
-  content: '';
+h1 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 
-.app-header nav,
-.form-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45rem 0.75rem;
+h2 {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
 }
 
-.app-header nav {
-  gap: 0.2rem;
+h3 {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+
+h4 {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-secondary);
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.muted,
+.form-actions span,
+.section-heading .tag {
+  font-size: 12px;
+}
+
+code {
+  padding: 1px 4px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-shell);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  user-select: text;
+}
+
+/* Flat docked panel (Level 1 elevation, strictly gradient-free and shadow-free) */
+.panel {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-panel);
+}
+
+.panel > * + * {
+  margin-top: 10px;
 }
 
 .workspace-tabs {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: 4px;
 }
 
 .simulation-workspace {
   display: grid;
-  gap: 0.75rem;
+  gap: 8px;
 }
 
 .simulation-match {
   display: grid;
-  gap: 0.75rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
 }
 
 .simulation-match label {
   display: grid;
-  gap: 0.3rem;
+  gap: 4px;
 }
 
 .simulation-match select {
@@ -138,90 +133,51 @@ body {
 .simulation-members {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
-  margin: 0.5rem 0;
+  gap: 4px;
+  margin: 6px 0;
   padding: 0;
   list-style: none;
 }
 
 .simulation-members li {
-  padding: 0.15rem 0.5rem;
-  border: 1px solid var(--line);
-  border-radius: 0.45rem;
-  background: var(--surface);
+  padding: 2px 8px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  font-size: 12px;
 }
 
 .simulation-launch {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0.65rem 0.9rem;
-  margin-top: 0.85rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--line);
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
 }
 
 .battle-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.45rem;
+  gap: 6px;
 }
 
 .battle-actions {
   display: grid;
-  gap: 0.65rem;
+  gap: 8px;
 }
 
 .action-group {
   display: grid;
-  gap: 0.35rem;
-}
-
-.action-group h4 {
-  margin: 0;
-  font-size: 0.84rem;
-  color: var(--muted);
+  gap: 4px;
 }
 
 .action-buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
-}
-
-h1,
-h2,
-h3,
-p {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-h1 {
-  font-size: clamp(1.05rem, 3vw, 1.3rem);
-  line-height: 1.25;
-}
-
-h2 {
-  font-size: clamp(1.125rem, 3vw, 1.4rem);
-  line-height: 1.3;
-}
-
-h3 {
-  font-size: 0.95rem;
-}
-
-.app-identity p,
-.muted {
-  color: var(--muted);
-}
-
-.app-identity p,
-.muted,
-.form-actions span,
-.section-heading .tag {
-  font-size: 0.85rem;
+  gap: 6px;
 }
 
 .battle-layout,
@@ -229,48 +185,46 @@ h3 {
 .history-detail {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.875rem;
+  gap: 8px;
   align-items: start;
 }
 
-.panel {
-  min-width: 0;
-  padding: clamp(0.85rem, 3vw, 1.35rem);
-  border: 1px solid var(--line);
-  border-radius: 1rem;
-  background: var(--glass);
-  box-shadow: 0 0.4rem 1.6rem rgb(19 32 61 / 8%);
-  backdrop-filter: blur(16px);
-}
-
-.panel > * + * {
-  margin-top: 0.7rem;
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 .relic-export-link {
   display: grid;
-  gap: 0.35rem;
+  gap: 4px;
 }
 
 .relic-export-link input {
   min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  user-select: text;
 }
 
 .account-import-options summary {
   width: fit-content;
-  color: var(--muted);
+  color: var(--text-secondary);
+  font-size: 12px;
   cursor: pointer;
 }
 
 .account-import-options .form-actions {
-  margin-top: 0.45rem;
+  margin-top: 6px;
 }
 
 .account-workspace,
 .account-fields,
 .account-fields label {
   display: grid;
-  gap: 0.65rem;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -279,7 +233,7 @@ h3 {
 }
 
 .account-fields label {
-  gap: 0.3rem;
+  gap: 4px;
 }
 
 .account-fields :is(input, select) {
@@ -291,9 +245,24 @@ h3 {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
-  gap: 0.45rem 0.65rem;
+  gap: 6px 8px;
 }
 
 .account-remark label {
   flex: 1 1 9rem;
+}
+
+/* Recalculated KPI value flash (240ms IPC Amber Muted fade-out) */
+@keyframes ipc-value-flash {
+  0% {
+    background-color: var(--accent-amber-muted);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.ipc-value-flash {
+  border-radius: var(--radius-xs);
+  animation: ipc-value-flash 240ms cubic-bezier(0.2, 0, 0, 1);
 }

@@ -4,8 +4,12 @@ import { LightConePage } from '../characters/LightConePage';
 import { RelicPage } from '../characters/RelicPage';
 import { catalogError, characters } from '../characters/client';
 import type { Catalog, SavedTeam } from '../characters/client';
-import { Diagnostics } from '../desktop/Diagnostics';
 import { RelicExportPage } from '../relic-export/RelicExportPage';
+import { CommandPalette } from '../shell/CommandPalette';
+import { NavRail } from '../shell/NavRail';
+import { StatusBar } from '../shell/StatusBar';
+import { TitleBar } from '../shell/TitleBar';
+import type { ThemeMode } from '../shell/TitleBar';
 import {
   accountError,
   gameAccounts,
@@ -36,7 +40,21 @@ const SimulationWorkspace = lazy(() => import('./SimulationWorkspace'));
 
 type Page = (typeof pages)[number]['id'];
 
+const THEME_STORAGE_KEY = 'silver-wolf-666.theme';
+
+function loadInitialTheme(): ThemeMode {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    // Ignore storage access errors in restricted environments.
+  }
+  return 'dark';
+}
+
 export function Workbench() {
+  const [theme, setTheme] = useState<ThemeMode>(loadInitialTheme);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [page, setPage] = useState<Page>('setup');
   const [formationSide, setFormationSide] = useState<FormationSide>('ally');
   const [simulationTab, setSimulationTab] = useState<SimulationTab>('match');
@@ -131,10 +149,30 @@ export function Workbench() {
   }
 
   useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage write errors.
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setPaletteOpen((open) => !open);
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  useEffect(() => {
     if (!requestedFocus.current) return;
     requestedFocus.current = false;
     main.current?.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
+    main.current?.scrollTo(0, 0);
   }, [page]);
 
   function navigate(next: Page) {
@@ -168,171 +206,177 @@ export function Workbench() {
     });
   }
 
+  const activePageName = pages.find(({ id }) => page === id)?.name ?? '';
+
   return (
-    <div className="shell">
-      <header className="app-header">
-        <div className="app-identity">
-          <span className="app-mark" aria-hidden="true" />
-          <div>
-            <h1>星穹铁道战斗模拟器</h1>
-            <p>
-              {catalog
-                ? `离线工作台 · 数据 ${catalog.game_version}`
-                : '离线工作台'}
-              {activeAccount && ` · ${activeAccount.remark}`}
-            </p>
-          </div>
-        </div>
-        <nav aria-label="工作台">
-          {pages.map(({ id, name }) => (
-            <button
-              key={id}
-              type="button"
-              className="nav-button"
-              aria-current={page === id ? 'page' : undefined}
-              onClick={() => navigate(id)}
-            >
-              {name}
-            </button>
-          ))}
-        </nav>
-      </header>
+    <div className="app-shell">
+      <TitleBar
+        pageTitle={activePageName}
+        accountLabel={activeAccount?.remark}
+        theme={theme}
+        onToggleTheme={() =>
+          setTheme((current) => (current === 'dark' ? 'light' : 'dark'))
+        }
+        onOpenPalette={() => setPaletteOpen(true)}
+        onOpenAccount={() => navigate('relic-export')}
+      />
+      <NavRail items={pages} activeId={page} onSelect={navigate} />
       <main
         ref={main}
+        className="workspace-viewport"
         tabIndex={-1}
-        aria-label={pages.find(({ id }) => page === id)?.name}
+        aria-label={activePageName}
       >
-        <div hidden={page !== 'setup'}>
-          <TeamWorkspace
-            catalog={catalog}
-            accountRevision={archiveRevision}
-            catalogStatus={
-              catalogBusy ? (
-                <p role="status">正在读取角色库…</p>
-              ) : (
-                <section className="field-zone">
-                  <h3>己方</h3>
-                  {catalogIssue && <p role="alert">{catalogIssue}</p>}
-                  <button
-                    type="button"
-                    className="secondary"
-                    onClick={() => navigate('characters')}
-                  >
-                    前往角色库
-                  </button>
-                </section>
-              )
-            }
-            onSaved={updateCatalogTeam}
-            rosterIssue={rosterIssue}
-            side={formationSide}
-            onSideChange={setFormationSide}
-            enemyContent={
-              formations ? (
-                <Suspense fallback={<p role="status">正在打开敌方编队…</p>}>
-                  <EnemyFormations
-                    formations={formations}
-                    onSaved={updateEnemyFormation}
-                  />
-                </Suspense>
-              ) : formationIssue ? (
-                <>
-                  <p role="alert">{formationIssue}</p>
-                  <button
-                    type="button"
-                    className="secondary"
-                    onClick={() => void loadEnemyFormations()}
-                  >
-                    重试
-                  </button>
-                </>
-              ) : (
-                <p role="status">正在读取敌方编队…</p>
-              )
-            }
-          />
-        </div>
-        <div hidden={page !== 'simulation'}>
-          <Suspense fallback={<p role="status">正在打开智能排轴…</p>}>
-            <SimulationWorkspace
+        <div className="workspace-inner">
+          <div hidden={page !== 'setup'}>
+            <TeamWorkspace
               catalog={catalog}
-              catalogLoading={catalogBusy}
               accountRevision={archiveRevision}
-              formations={formations}
-              formationIssue={formationIssue}
-              tab={simulationTab}
-              onTabChange={setSimulationTab}
-              onEdit={(side) => {
-                setFormationSide(side);
-                navigate('setup');
-              }}
-              history={
-                page === 'simulation' &&
-                simulationTab === 'history' && <History />
+              catalogStatus={
+                catalogBusy ? (
+                  <p role="status">正在读取角色库…</p>
+                ) : (
+                  <section className="field-zone">
+                    <h3>己方</h3>
+                    {catalogIssue && <p role="alert">{catalogIssue}</p>}
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={() => navigate('characters')}
+                    >
+                      前往角色库
+                    </button>
+                  </section>
+                )
+              }
+              onSaved={updateCatalogTeam}
+              rosterIssue={rosterIssue}
+              side={formationSide}
+              onSideChange={setFormationSide}
+              enemyContent={
+                formations ? (
+                  <Suspense fallback={<p role="status">正在打开敌方编队…</p>}>
+                    <EnemyFormations
+                      formations={formations}
+                      onSaved={updateEnemyFormation}
+                    />
+                  </Suspense>
+                ) : formationIssue ? (
+                  <>
+                    <p role="alert">{formationIssue}</p>
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={() => void loadEnemyFormations()}
+                    >
+                      重试
+                    </button>
+                  </>
+                ) : (
+                  <p role="status">正在读取敌方编队…</p>
+                )
               }
             />
-          </Suspense>
-        </div>
-        {(page === 'characters' ||
-          page === 'relics' ||
-          page === 'light-cones') &&
-          (catalog ? (
-            page === 'characters' ? (
-              <CharacterPage key={archiveRevision} catalog={catalog} />
-            ) : page === 'relics' ? (
-              <RelicPage key={archiveRevision} catalog={catalog} />
-            ) : (
-              <LightConePage key={archiveRevision} catalog={catalog} />
-            )
-          ) : (
-            <section className="panel">
-              <h2>正式服数据</h2>
-              {catalogBusy ? (
-                <p role="status">正在读取数据…</p>
+          </div>
+          <div hidden={page !== 'simulation'}>
+            <Suspense fallback={<p role="status">正在打开智能排轴…</p>}>
+              <SimulationWorkspace
+                catalog={catalog}
+                catalogLoading={catalogBusy}
+                accountRevision={archiveRevision}
+                formations={formations}
+                formationIssue={formationIssue}
+                tab={simulationTab}
+                onTabChange={setSimulationTab}
+                onEdit={(side) => {
+                  setFormationSide(side);
+                  navigate('setup');
+                }}
+                history={
+                  page === 'simulation' &&
+                  simulationTab === 'history' && <History />
+                }
+              />
+            </Suspense>
+          </div>
+          {(page === 'characters' ||
+            page === 'relics' ||
+            page === 'light-cones') &&
+            (catalog ? (
+              page === 'characters' ? (
+                <CharacterPage key={archiveRevision} catalog={catalog} />
+              ) : page === 'relics' ? (
+                <RelicPage key={archiveRevision} catalog={catalog} />
               ) : (
-                <>
-                  <p role="status">{catalogIssue}</p>
-                  {accountSelection && (
-                    <>
-                      <label className="catalog-file">
-                        选择数据文件
-                        <input
-                          type="file"
-                          accept=".json,application/json"
-                          onChange={(event) => {
-                            const file = event.target.files?.[0];
-                            if (file) void loadCatalog(file);
-                          }}
-                        />
-                      </label>
-                      <p className="muted">
-                        选择项目生成的 <code>catalog.json</code>
-                        ，载入后可离线使用。
-                      </p>
-                    </>
-                  )}
-                </>
-              )}
-            </section>
-          ))}
-        <div hidden={page !== 'relic-export'}>
-          <RelicExportPage
-            selection={accountSelection}
-            accountIssue={accountIssue}
-            onRetry={() => void loadAccounts()}
-            onSelection={updateAccountSelection}
-            onImported={({ selection, uid }) => {
-              updateAccountSelection(
-                selection,
-                uid === selection.active_uid || uid === null,
-              );
-            }}
-          />
+                <LightConePage key={archiveRevision} catalog={catalog} />
+              )
+            ) : (
+              <section className="panel">
+                <h2>正式服数据</h2>
+                {catalogBusy ? (
+                  <p role="status">正在读取数据…</p>
+                ) : (
+                  <>
+                    <p role="status">{catalogIssue}</p>
+                    {accountSelection && (
+                      <>
+                        <label className="catalog-file">
+                          选择数据文件
+                          <input
+                            type="file"
+                            accept=".json,application/json"
+                            onChange={(event) => {
+                              const file = event.target.files?.[0];
+                              if (file) void loadCatalog(file);
+                            }}
+                          />
+                        </label>
+                        <p className="muted">
+                          选择项目生成的 <code>catalog.json</code>
+                          ，载入后可离线使用。
+                        </p>
+                      </>
+                    )}
+                  </>
+                )}
+              </section>
+            ))}
+          <div hidden={page !== 'relic-export'}>
+            <RelicExportPage
+              selection={accountSelection}
+              accountIssue={accountIssue}
+              onRetry={() => void loadAccounts()}
+              onSelection={updateAccountSelection}
+              onImported={({ selection, uid }) => {
+                updateAccountSelection(
+                  selection,
+                  uid === selection.active_uid || uid === null,
+                );
+              }}
+            />
+          </div>
         </div>
       </main>
-      <footer>
-        <Diagnostics />
-      </footer>
+      <StatusBar
+        gameVersion={catalog?.game_version}
+        characterCount={catalog?.characters.length}
+        accountLabel={activeAccount?.remark}
+        theme={theme}
+      />
+      <CommandPalette
+        open={paletteOpen}
+        pages={pages}
+        theme={theme}
+        onNavigate={navigate}
+        onSelectSide={(side) => {
+          setFormationSide(side);
+          navigate('setup');
+        }}
+        onToggleTheme={() =>
+          setTheme((current) => (current === 'dark' ? 'light' : 'dark'))
+        }
+        onClose={() => setPaletteOpen(false)}
+      />
     </div>
   );
 }
