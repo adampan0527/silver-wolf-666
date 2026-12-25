@@ -59,31 +59,43 @@ export function PlanResultView({
 
       {victory && replay ? (
         <>
-          <div className="battle-summary" role="status">
-            <strong>{statusLabel}</strong>
-            {result.mean_av_micros !== null && (
-              <span className="numeric">
-                <span className="muted">平均行动值</span>{' '}
-                {av(result.mean_av_micros)} AV
+          <div className="plan-kpi-strip" role="status">
+            <div className="plan-kpi-card">
+              <span className="plan-kpi-label">排轴状态</span>
+              <strong className="plan-kpi-status">{statusLabel}</strong>
+              <span className="plan-kpi-sub numeric">
+                稳定胜率 {result.win_count} / {result.sample_count}
               </span>
-            )}
-            {spreadLabel && (
-              <span className="numeric">
-                <span className="muted">波动区间</span> {spreadLabel}
+            </div>
+            <div className="plan-kpi-card">
+              <span className="plan-kpi-label">平均行动值</span>
+              <strong className="plan-kpi-value numeric ipc-value-flash">
+                {result.mean_av_micros !== null
+                  ? `${av(result.mean_av_micros)} AV`
+                  : `${av(victory.av_micros)} AV`}
+              </strong>
+              {spreadLabel && (
+                <span className="plan-kpi-sub numeric">波动 {spreadLabel}</span>
+              )}
+            </div>
+            <div className="plan-kpi-card">
+              <span className="plan-kpi-label">代表回放</span>
+              <strong className="plan-kpi-value numeric">
+                {av(victory.av_micros)} AV
+              </strong>
+              <span className="plan-kpi-sub numeric">
+                共 {victory.commands.length} 步操作
               </span>
-            )}
-            <span className="numeric">
-              <span className="muted">稳定胜率</span> {result.win_count} /{' '}
-              {result.sample_count}
-            </span>
-            <span className="numeric">
-              <span className="muted">代表回放</span> {av(victory.av_micros)} AV
-              · {victory.commands.length} 步
-            </span>
-            <span className="numeric">
-              <span className="muted">搜索节点</span> {result.evaluated} /{' '}
-              {result.budget}
-            </span>
+            </div>
+            <div className="plan-kpi-card">
+              <span className="plan-kpi-label">搜索节点</span>
+              <strong className="plan-kpi-value numeric">
+                {result.evaluated}
+              </strong>
+              <span className="plan-kpi-sub numeric">
+                预算上限 {result.budget}
+              </span>
+            </div>
           </div>
           <PlannedBattle
             commands={victory.commands}

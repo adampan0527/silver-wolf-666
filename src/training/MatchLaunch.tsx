@@ -58,7 +58,12 @@ export function MatchLaunch({
 
   return (
     <div className="simulation-launch">
-      <button type="button" disabled={busy || planning} onClick={onPlan}>
+      <button
+        type="button"
+        className="btn-primary"
+        disabled={busy || planning}
+        onClick={onPlan}
+      >
         {planning ? '正在智能排轴…' : '智能排轴'}
       </button>
       <button

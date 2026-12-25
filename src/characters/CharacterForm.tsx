@@ -203,7 +203,11 @@ export function CharacterForm({
         />
       </fieldset>
       <div className="form-actions">
-        <button type="submit" disabled={!dirty || saving}>
+        <button
+          type="submit"
+          className="btn-primary"
+          disabled={!dirty || saving}
+        >
           {saving ? '正在保存…' : '保存角色配置'}
         </button>
         {dirty && (

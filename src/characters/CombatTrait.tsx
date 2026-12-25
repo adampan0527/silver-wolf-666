@@ -102,6 +102,7 @@ export function CombatTraitFilter({
               key={id}
               type="button"
               className="secondary"
+              data-element={kind === 'element' ? id : undefined}
               aria-label={label}
               title={label}
               aria-pressed={value === id}

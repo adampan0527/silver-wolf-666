@@ -193,7 +193,12 @@ export function RelicExportPage({
       <section className="panel" aria-labelledby="relic-export-title">
         <h2 id="relic-export-title">账号导入</h2>
         <div className="form-actions">
-          <button type="button" disabled={busy} onClick={() => void receive()}>
+          <button
+            type="button"
+            className="btn-primary"
+            disabled={busy}
+            onClick={() => void receive()}
+          >
             获取账号信息
           </button>
           {receiving && (

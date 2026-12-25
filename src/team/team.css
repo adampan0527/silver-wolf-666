@@ -1,105 +1,86 @@
+/* Team workspace, flat faction switcher, and enemy lineup styling (IPC spec). */
 @import './team-panels.css';
 
 .team-workspace {
   display: grid;
-  gap: 0.75rem;
+  gap: 8px;
 }
 
 .side-switcher {
   display: inline-flex;
   align-items: stretch;
   justify-self: start;
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
-  background: var(--glass);
-  box-shadow: 0 0.25rem 0.9rem rgb(19 32 61 / 8%);
-  backdrop-filter: blur(16px);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-panel);
 }
 
 .side-tab {
   position: relative;
-  min-width: 5.5rem;
-  min-height: 2.4rem;
-  padding: 0.45rem 1.25rem;
+  min-width: 76px;
+  min-height: 30px;
+  padding: 0 14px;
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: var(--muted);
-  font-size: 0.92rem;
+  color: var(--text-secondary);
+  font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
 }
 
 .side-tab:first-child {
-  border-start-start-radius: calc(0.75rem - 1px);
-  border-end-start-radius: calc(0.75rem - 1px);
+  border-start-start-radius: calc(var(--radius-md) - 1px);
+  border-end-start-radius: calc(var(--radius-md) - 1px);
 }
 
 .side-tab:last-child {
-  border-start-end-radius: calc(0.75rem - 1px);
-  border-end-end-radius: calc(0.75rem - 1px);
+  border-start-end-radius: calc(var(--radius-md) - 1px);
+  border-end-end-radius: calc(var(--radius-md) - 1px);
 }
 
 .side-tab + .side-tab {
-  border-left: 1px solid var(--line);
+  border-left: 1px solid var(--border-subtle);
 }
 
 .side-tab::after {
   position: absolute;
-  inset: auto 0.9rem 0;
-  height: 0.16rem;
-  border-radius: 999px 999px 0 0;
-  background: var(--accent);
+  inset: auto 8px 0;
+  height: 2px;
+  background: var(--accent-cyan);
   opacity: 0;
-  transform: scaleX(0.4);
   content: '';
 }
 
 .side-tab:not(:disabled):hover {
-  filter: none;
-  color: var(--text);
-  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  color: var(--text-primary);
+  background: var(--bg-elevated);
 }
 
 .side-tab[aria-selected='true'] {
-  color: var(--text);
-  background: color-mix(in srgb, var(--selected) 52%, transparent);
+  color: var(--accent-cyan);
+  background: var(--accent-cyan-muted);
   font-weight: 600;
 }
 
 .side-tab[aria-selected='true']::after {
   opacity: 1;
-  transform: scaleX(1);
 }
 
 .side-tab:focus-visible {
-  z-index: 1;
+  z-index: var(--z-sticky);
   outline-offset: -2px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .side-tab {
-    transition:
-      color 180ms ease,
-      background-color 180ms ease;
-  }
-
-  .side-tab::after {
-    transition:
-      opacity 180ms ease,
-      transform 220ms ease;
-  }
-}
-
 .team-board form > * + * {
-  margin-top: 0.85rem;
+  margin-top: 10px;
 }
 
 .team-controls {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.5rem;
+  gap: 8px;
   max-width: 24rem;
 }
 
@@ -109,16 +90,17 @@
 
 .team-name {
   display: grid;
-  gap: 0.3rem;
+  gap: 4px;
   max-width: min(100%, 18rem);
 }
 
 .team-select {
-  min-height: 2.55rem;
-  padding-inline: 0.75rem;
-  border-radius: 0.65rem;
-  background: linear-gradient(135deg, var(--surface), var(--field));
-  font-weight: 650;
+  height: 30px;
+  min-height: 30px;
+  padding-inline: 8px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-shell);
+  font-weight: 500;
   text-overflow: ellipsis;
 }
 
@@ -127,11 +109,11 @@
 }
 
 .team-select:enabled:hover {
-  border-color: var(--accent);
+  border-color: var(--border-strong);
 }
 
 .team-select:disabled {
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 @supports (appearance: base-select) {
@@ -141,17 +123,17 @@
   }
 
   .team-select {
-    gap: 0.6rem;
+    gap: 8px;
     align-items: center;
     overflow-wrap: anywhere;
   }
 
   .team-select:open {
-    border-color: var(--accent);
+    border-color: var(--accent-cyan);
   }
 
   .team-select::picker-icon {
-    color: var(--accent);
+    color: var(--text-secondary);
     flex-shrink: 0;
   }
 
@@ -160,39 +142,39 @@
   }
 
   .team-select::picker(select) {
+    z-index: var(--z-dropdown);
     inline-size: anchor-size(width);
     max-block-size: min(16rem, 48dvh);
-    margin-block: 0.4rem;
-    padding: 0.3rem;
-    border: 1px solid var(--border);
-    border-radius: 0.95rem;
-    background: var(--field);
-    color: var(--text);
-    box-shadow: 0 0.65rem 1.65rem rgb(15 23 42 / 28%);
+    margin-block: 4px;
+    padding: 4px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-elevated);
   }
 
   .team-select option {
-    gap: 0.5rem;
+    gap: 6px;
     align-items: center;
     justify-content: space-between;
-    min-height: 2.55rem;
-    padding: 0.45rem 0.6rem;
-    border-radius: 0.6rem;
-    font-weight: 500;
+    min-height: 28px;
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    font-weight: 400;
     white-space: normal;
     overflow-wrap: anywhere;
   }
 
   .team-select option:is(:hover, :focus-visible) {
-    outline: 1px solid var(--border);
-    outline-offset: -1px;
-    background: var(--surface);
+    outline: none;
+    background: var(--bg-active);
   }
 
   .team-select option:checked {
-    color: var(--accent);
-    background: var(--selected);
-    font-weight: 650;
+    color: var(--accent-cyan);
+    background: var(--accent-cyan-muted);
+    font-weight: 600;
   }
 
   .team-select option::checkmark {
@@ -203,31 +185,31 @@
 
 .team-field:not([hidden]) {
   display: grid;
-  gap: 0.85rem;
-  margin-top: 0.85rem;
+  gap: 10px;
+  margin-top: 10px;
 }
 
 .field-zone {
   display: grid;
-  gap: 0.65rem;
-  padding: clamp(0.55rem, 2vw, 1rem);
-  border: 1px solid var(--line);
-  border-radius: 0.75rem;
-  background: var(--field);
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
 }
 
 .enemy-zone {
-  border-color: color-mix(in srgb, var(--warm) 27%, var(--line));
+  border-color: var(--border-default);
 }
 
 .enemy-zone h3 {
-  color: var(--warm);
+  color: var(--accent-amber);
 }
 
 .enemy-slots {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(0.3rem, 1.4vw, 0.85rem);
+  gap: 8px;
 }
 
 .enemy-slots button {
@@ -235,28 +217,29 @@
 }
 
 .enemy-slots button[aria-pressed='true'] {
-  color: var(--warm);
-  background: var(--warm-surface);
+  color: var(--accent-amber);
+  border-color: var(--accent-amber);
+  background: var(--accent-amber-muted);
 }
 
 .enemy-level {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem 0.55rem;
+  gap: 6px 8px;
   align-items: center;
-  color: var(--muted);
+  color: var(--text-secondary);
 }
 
 .enemy-level select,
 .enemy-filters :is(input, select) {
   min-width: 0;
-  padding: 0.4rem 0.55rem;
+  padding: 0 8px;
 }
 
 .enemy-lineup {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(0.3rem, 1.4vw, 0.85rem);
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -278,20 +261,21 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 6px;
   min-width: 0;
-  min-height: 13rem;
-  padding: clamp(0.25rem, 0.7vw, 0.55rem);
-  border: 1px dashed var(--line);
-  border-radius: 0.65rem;
-  background: var(--surface);
+  min-height: 12.5rem;
+  padding: 8px;
+  border: 1px dashed var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-panel);
 }
 
 .enemy-entry[data-filled] {
   border-style: solid;
-  background: var(--selected);
+  border-color: var(--border-default);
+  background: var(--bg-panel);
 }
 
 .enemy-entry:has(> .enemy-slot:hover) {
-  border-color: var(--accent);
+  border-color: var(--accent-cyan);
 }

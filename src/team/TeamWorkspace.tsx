@@ -147,8 +147,8 @@ function NamedTeam({
 
   async function checkDpr() {
     if (!canCalculate || locked) return;
-    const scrollX = window.scrollX;
-    const scrollY = window.scrollY;
+    const viewport = document.querySelector<HTMLElement>('.workspace-viewport');
+    const scrollTop = viewport?.scrollTop ?? window.scrollY;
     setDprChecking(true);
     setDprError('');
     try {
@@ -158,7 +158,10 @@ function NamedTeam({
       setDprError(catalogError(error));
     } finally {
       setDprChecking(false);
-      requestAnimationFrame(() => window.scrollTo(scrollX, scrollY));
+      requestAnimationFrame(() => {
+        if (viewport) viewport.scrollTop = scrollTop;
+        else window.scrollTo(0, scrollTop);
+      });
     }
   }
 
@@ -254,6 +257,7 @@ function NamedTeam({
       <div className="form-actions">
         <button
           type="button"
+          className="btn-primary"
           disabled={!canCalculate || saving}
           aria-disabled={!canCalculate || locked}
           aria-busy={dprChecking}
@@ -301,7 +305,10 @@ function NamedTeam({
                             {entry.target_count} 靶机
                           </span>
                         </span>
-                        <strong className="dpr-scenario-rate numeric">
+                        <strong
+                          key={`${entry.id}:${dprValue.seed}`}
+                          className="dpr-scenario-rate numeric ipc-value-flash"
+                        >
                           {dprNumber.format(entry.result.dpr)}
                           <span className="muted"> / 轮</span>
                         </strong>

@@ -115,6 +115,7 @@ export function RelicPage({ catalog }: { catalog: Catalog }) {
             <button
               ref={addButton}
               type="button"
+              className="btn-primary"
               disabled={importing}
               onClick={(event) => {
                 setMessage('');

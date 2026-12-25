@@ -81,7 +81,11 @@ export function LightConePage({ catalog }: { catalog: Catalog }) {
           )}
         </div>
         {items && !editing && (
-          <button type="button" onClick={() => edit('new')}>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => edit('new')}
+          >
             录入光锥
           </button>
         )}

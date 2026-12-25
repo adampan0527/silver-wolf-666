@@ -1,52 +1,62 @@
+/* Endgame encounter & enemy selection modal styling (IPC spec, no blur). */
+
 .field-label {
   display: block;
-  margin-bottom: 0.35rem;
-  font-size: 0.875rem;
-  font-weight: 600;
+  margin-bottom: 4px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .enemy-select-trigger {
   display: flex;
   width: 100%;
-  min-height: 2.55rem;
+  height: 30px;
+  min-height: 30px;
   align-items: center;
   justify-content: space-between;
-  gap: 0.6rem;
-  padding: 0.45rem 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: 0.55rem;
-  background: var(--field);
-  color: var(--text);
+  gap: 8px;
+  padding: 0 8px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-shell);
+  color: var(--text-primary);
   text-align: left;
   font: inherit;
   cursor: pointer;
 }
 
 .enemy-select-trigger:hover {
-  border-color: var(--accent);
+  border-color: var(--border-strong);
+  background: var(--bg-shell);
 }
 
 .enemy-select-badge {
   flex: 0 0 auto;
-  padding: 0.1rem 0.45rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 0.75rem;
+  padding: 1px 6px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 11px;
 }
 
 .endgame-picker {
   position: fixed;
   inset: 0;
+  z-index: var(--z-modal);
   margin: auto;
   width: min(94vw, 64rem);
   max-height: min(86vh, 50rem);
-  padding: 1rem 1.15rem;
+  padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 10px;
   overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-modal);
 }
 
 .endgame-picker:not([open]) {
@@ -54,19 +64,19 @@
 }
 
 .endgame-picker::backdrop {
-  background: rgb(8 12 22 / 68%);
-  backdrop-filter: blur(3px);
+  background: var(--backdrop-scrim);
 }
 
 .endgame-tabs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem;
+  gap: 6px;
   flex: 0 0 auto;
 }
 
 .endgame-tabs .choice {
   width: 100%;
+  justify-content: center;
   text-align: center;
   font-weight: 600;
 }
@@ -75,7 +85,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: end;
-  gap: 0.65rem;
+  gap: 8px;
   flex: 0 0 auto;
 }
 
@@ -92,55 +102,55 @@
   min-height: 0;
   display: grid;
   align-content: start;
-  gap: 0.7rem;
+  gap: 8px;
   overflow-y: auto;
-  padding-inline-end: 0.25rem;
+  padding-inline-end: 4px;
 }
 
 .endgame-period-card {
   display: grid;
-  gap: 0.65rem;
+  gap: 8px;
 }
 
 .endgame-period-buff {
   margin: 0;
-  padding: 0.55rem 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 0.55rem;
-  background: var(--field);
-  color: var(--muted);
-  font-size: 0.82rem;
-  line-height: 1.5;
+  padding: 8px 10px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-shell);
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.45;
 }
 
 .endgame-nodes-stack {
   display: grid;
-  gap: 0.65rem;
+  gap: 8px;
 }
 
 .endgame-node-btn {
   display: grid;
   align-content: start;
-  gap: 0.55rem;
+  gap: 8px;
   width: 100%;
-  padding: 0.75rem 0.85rem;
-  border: 1px solid var(--line);
-  border-radius: 0.65rem;
-  background: var(--surface);
-  color: var(--text);
+  padding: 10px 12px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-panel);
+  color: var(--text-primary);
   text-align: left;
   font: inherit;
   cursor: pointer;
 }
 
 .endgame-node-btn:hover {
-  border-color: var(--accent);
+  border-color: var(--border-strong);
+  background: var(--bg-active);
 }
 
 .endgame-node-btn[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: var(--selected);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  border-color: var(--accent-cyan);
+  background: var(--accent-cyan-muted);
 }
 
 .endgame-node-head {
@@ -148,58 +158,59 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.4rem 0.75rem;
+  gap: 6px 10px;
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 13px;
 }
 
 .endgame-wave-block {
   display: grid;
-  gap: 0.35rem;
+  gap: 4px;
 }
 
 .endgame-wave-tag {
-  color: var(--muted);
-  font-size: 0.75rem;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
   font-weight: 600;
 }
 
 .endgame-enemy-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: 6px;
 }
 
 .endgame-enemy-chip {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 8px;
   min-width: 0;
   flex: 1 1 13rem;
   max-width: 18rem;
-  padding: 0.4rem 0.55rem;
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-  background: var(--field);
+  padding: 6px 8px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-shell);
 }
 
 .endgame-enemy-chip .enemy-avatar {
-  flex: 0 0 2.6rem;
-  width: 2.6rem;
-  height: 2.6rem;
+  flex: 0 0 2.4rem;
+  width: 2.4rem;
+  height: 2.4rem;
   aspect-ratio: 1;
-  border: 1px solid var(--line);
-  border-radius: 0.4rem;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
 }
 
 .endgame-enemy-meta {
   display: grid;
-  gap: 0.12rem;
+  gap: 2px;
   min-width: 0;
 }
 
 .endgame-enemy-name {
-  font-size: 0.84rem;
+  font-size: 12px;
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -210,13 +221,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.35rem;
-  font-size: 0.76rem;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 
 .endgame-hp {
-  color: var(--warm);
+  color: var(--accent-amber);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -224,8 +236,8 @@
 .simulation-enemy-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
-  margin-top: 0.45rem;
+  gap: 6px;
+  margin-top: 6px;
 }
 
 .simulation-enemy-strip .endgame-enemy-chip {
@@ -234,57 +246,57 @@
 
 .endgame-as-node-group {
   display: grid;
-  gap: 0.45rem;
+  gap: 6px;
 }
 
 .endgame-buff-picker {
   display: grid;
-  gap: 0.35rem;
-  padding: 0.55rem 0.65rem;
-  border: 1px solid var(--line);
-  border-radius: 0.55rem;
-  background: var(--field);
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-shell);
 }
 
 .endgame-buff-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: 0.45rem;
+  gap: 6px;
 }
 
 .endgame-buff-option {
   display: grid;
   align-content: start;
-  gap: 0.2rem;
-  padding: 0.45rem 0.55rem;
-  border: 1px solid var(--line);
-  border-radius: 0.45rem;
-  background: var(--surface);
-  color: var(--text);
+  gap: 3px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  color: var(--text-primary);
   text-align: left;
   font: inherit;
-  font-size: 0.78rem;
+  font-size: 12px;
   line-height: 1.4;
   cursor: pointer;
 }
 
 .endgame-buff-option:hover {
-  border-color: var(--accent);
+  border-color: var(--border-strong);
+  background: var(--bg-active);
 }
 
 .endgame-buff-option[aria-checked='true'] {
-  border-color: var(--accent);
-  background: var(--selected);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  border-color: var(--accent-cyan);
+  background: var(--accent-cyan-muted);
 }
 
 .endgame-selected-buff {
-  margin: 0.4rem 0 0;
-  padding: 0.45rem 0.6rem;
-  border: 1px solid var(--line);
-  border-radius: 0.45rem;
-  background: var(--field);
-  color: var(--muted);
-  font-size: 0.78rem;
+  margin: 6px 0 0;
+  padding: 6px 8px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-shell);
+  color: var(--text-secondary);
+  font-size: 12px;
   line-height: 1.45;
 }
