@@ -303,6 +303,20 @@
   color: var(--accent-amber);
 }
 
+.planned-step-aha-badge img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.planned-sp-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  vertical-align: middle;
+}
+
 .planned-order-aha {
   border-color: var(--accent-amber);
   background: var(--accent-amber-muted);

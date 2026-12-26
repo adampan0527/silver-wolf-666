@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import sw999IdleArt from '../assets/empty/sw999-idle.png';
 import { BattlePanel } from './Battle';
 import { describeError, battleHistory } from './client';
 import type { BattleView, ReplaySummary } from './client';
@@ -59,7 +60,19 @@ export function History() {
           ) : (
             <p role="status">正在读取本地回放…</p>
           ))}
-        {replays?.length === 0 && <p>暂无战斗记录。</p>}
+        {replays?.length === 0 && (
+          <div className="empty-state">
+            <img
+              className="empty-state-art"
+              src={sw999IdleArt}
+              alt=""
+              width={96}
+              height={96}
+              aria-hidden="true"
+            />
+            <p className="muted">暂无战斗记录。</p>
+          </div>
+        )}
         {replays && replays.length > 0 && (
           <ul className="replay-list">
             {replays.map(({ id, started_at, finished }) => (

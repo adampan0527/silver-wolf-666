@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CharacterPortrait } from '../characters/CharacterCard';
 import { EnemyAvatar } from '../team/EnemyArt';
-import { Resource } from './Battle';
+import { Resource, SkillPointPips } from './Battle';
 import { av, eventDetail, eventTitle, outcomeNames } from './Timeline';
 import type {
   BattleEvent,
@@ -159,8 +159,15 @@ export function PlannedBattle({
       <div className="section-heading">
         <h3>方案回放</h3>
         <p className="numeric">
-          第 {snapshot.wave_index + 1} 波 · {av(snapshot.av_micros)} AV · 战技点{' '}
-          {snapshot.skill_points} / {snapshot.skill_point_cap ?? 5}
+          第 {snapshot.wave_index + 1} 波 · {av(snapshot.av_micros)} AV ·{' '}
+          <span className="planned-sp-inline">
+            战技点
+            <SkillPointPips
+              count={snapshot.skill_points}
+              cap={snapshot.skill_point_cap ?? 5}
+            />
+            {snapshot.skill_points} / {snapshot.skill_point_cap ?? 5}
+          </span>
           {snapshot.outcome !== 'ongoing' &&
             ` · ${outcomeNames[snapshot.outcome]} · 有效伤害 ${snapshot.enemy_hp_lost}`}
         </p>

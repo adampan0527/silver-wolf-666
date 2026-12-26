@@ -1,13 +1,10 @@
 /** Fixed 52px left navigation rail with 2px Data Cyan active indicator bar. */
-import type { ReactNode } from 'react';
-import {
-  CharacterIcon,
-  ImportIcon,
-  LightConeIcon,
-  PlannerIcon,
-  RelicIcon,
-  TeamIcon,
-} from './Icons';
+import navCharactersIcon from '../assets/icons/nav-characters.png';
+import navImportIcon from '../assets/icons/nav-import.png';
+import navLightconesIcon from '../assets/icons/nav-lightcones.png';
+import navPlannerIcon from '../assets/icons/nav-planner.png';
+import navRelicsIcon from '../assets/icons/nav-relics.png';
+import navTeamIcon from '../assets/icons/nav-team.png';
 
 export interface NavItem<T extends string = string> {
   id: T;
@@ -15,22 +12,22 @@ export interface NavItem<T extends string = string> {
   shortName?: string;
 }
 
-const iconFor = (id: string): ReactNode => {
+const iconFor = (id: string): string | undefined => {
   switch (id) {
     case 'setup':
-      return <TeamIcon />;
+      return navTeamIcon;
     case 'simulation':
-      return <PlannerIcon />;
+      return navPlannerIcon;
     case 'characters':
-      return <CharacterIcon />;
+      return navCharactersIcon;
     case 'relics':
-      return <RelicIcon />;
+      return navRelicsIcon;
     case 'light-cones':
-      return <LightConeIcon />;
+      return navLightconesIcon;
     case 'relic-export':
-      return <ImportIcon />;
+      return navImportIcon;
     default:
-      return null;
+      return undefined;
   }
 };
 
@@ -47,6 +44,7 @@ export function NavRail<T extends string>({
     <nav className="navrail" aria-label="工作台">
       {items.map(({ id, name, shortName }) => {
         const active = id === activeId;
+        const icon = iconFor(id);
         return (
           <button
             key={id}
@@ -57,7 +55,16 @@ export function NavRail<T extends string>({
             aria-current={active ? 'page' : undefined}
             onClick={() => onSelect(id)}
           >
-            {iconFor(id)}
+            {icon && (
+              <img
+                className="navrail-icon"
+                src={icon}
+                alt=""
+                width={20}
+                height={20}
+                aria-hidden="true"
+              />
+            )}
             <span className="navrail-label">{shortName ?? name}</span>
           </button>
         );

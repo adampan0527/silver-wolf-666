@@ -1,6 +1,35 @@
 import { useId } from 'react';
+import actionBasicIcon from '../assets/icons/action-basic.png';
+import actionSkillIcon from '../assets/icons/action-skill.png';
+import actionUltIcon from '../assets/icons/action-ult.png';
+import skillPointIcon from '../assets/icons/skill-point.png';
 import type { BattleView, Command, Unit } from './client';
 import { actionName, av, outcomeNames, Timeline } from './Timeline';
+
+function actionIcon(action: Command['action']) {
+  if (action === 'basic') return actionBasicIcon;
+  if (action === 'ultimate' || action === 'enhanced_ultimate')
+    return actionUltIcon;
+  return actionSkillIcon;
+}
+
+export function SkillPointPips({ count, cap }: { count: number; cap: number }) {
+  return (
+    <span className="sp-pips" aria-hidden="true">
+      {Array.from({ length: cap }, (_, index) => (
+        <img
+          key={index}
+          className="sp-pip-icon"
+          src={skillPointIcon}
+          data-filled={index < count ? 'true' : undefined}
+          alt=""
+          width={14}
+          height={14}
+        />
+      ))}
+    </span>
+  );
+}
 
 export function BattlePanel({
   battle,
@@ -91,9 +120,13 @@ export function BattlePanel({
         </div>
         <div className="battle-summary" role="status">
           <strong>{actorLabel}</strong>
-          <span className="numeric">
-            <span className="muted">战技点</span> {snapshot.skill_points} /{' '}
-            {snapshot.skill_point_cap ?? 5}
+          <span className="numeric battle-sp-stat">
+            <span className="muted">战技点</span>
+            <SkillPointPips
+              count={snapshot.skill_points}
+              cap={snapshot.skill_point_cap ?? 5}
+            />
+            {snapshot.skill_points} / {snapshot.skill_point_cap ?? 5}
           </span>
           <span className="numeric">
             <span className="muted">行动值</span> {av(snapshot.av_micros)} AV
@@ -151,6 +184,14 @@ export function BattlePanel({
                       disabled={busy}
                       onClick={() => onCommand(cmd)}
                     >
+                      <img
+                        className="action-btn-icon"
+                        src={actionIcon(cmd.action)}
+                        alt=""
+                        width={16}
+                        height={16}
+                        aria-hidden="true"
+                      />
                       {formatCommandLabel(
                         cmd,
                         enhanced,
@@ -173,6 +214,14 @@ export function BattlePanel({
                       disabled={busy}
                       onClick={() => onCommand(cmd)}
                     >
+                      <img
+                        className="action-btn-icon"
+                        src={actionIcon(cmd.action)}
+                        alt=""
+                        width={16}
+                        height={16}
+                        aria-hidden="true"
+                      />
                       {`${unitName(cmd.actor_id)} · ${formatCommandLabel(cmd, enhanced, unitName, characterFormId)}`}
                     </button>
                   ))}

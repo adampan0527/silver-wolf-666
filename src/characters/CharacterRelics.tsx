@@ -1,4 +1,10 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import slotBodyIcon from '../assets/icons/slot-body.png';
+import slotFeetIcon from '../assets/icons/slot-feet.png';
+import slotHandsIcon from '../assets/icons/slot-hands.png';
+import slotHeadIcon from '../assets/icons/slot-head.png';
+import slotRopeIcon from '../assets/icons/slot-rope.png';
+import slotSphereIcon from '../assets/icons/slot-sphere.png';
 import { relicSlots } from './client';
 import type {
   Catalog,
@@ -6,6 +12,15 @@ import type {
   InventoryItem,
   RelicSlot,
 } from './client';
+
+const slotIcons: Record<RelicSlot, string> = {
+  head: slotHeadIcon,
+  hands: slotHandsIcon,
+  body: slotBodyIcon,
+  feet: slotFeetIcon,
+  planar_sphere: slotSphereIcon,
+  link_rope: slotRopeIcon,
+};
 import { RelicCard } from './RelicCard';
 import { RelicInventoryFilters } from './RelicInventoryFilters';
 import { emptyRelicFilters, filterRelics } from './relicInventory';
@@ -65,8 +80,18 @@ export function CharacterRelics({
                   aria-label={`${label} · 空位，选择遗器`}
                   onClick={() => setOpenSlot(slot)}
                 >
-                  <span className="muted">{label}</span>
-                  空位
+                  <img
+                    className="relic-slot-icon"
+                    src={slotIcons[slot]}
+                    alt=""
+                    width={44}
+                    height={44}
+                    aria-hidden="true"
+                  />
+                  <span className="relic-slot-meta">
+                    <span className="muted">{label}</span>
+                    <span>空位</span>
+                  </span>
                 </button>
               )}
             </li>

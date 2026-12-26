@@ -187,7 +187,12 @@ export function RelicExportPage({
         }
       />
       <section className="panel" aria-labelledby="relic-export-title">
-        <h2 id="relic-export-title">账号导入</h2>
+        <div className="import-hero-banner">
+          <h2 id="relic-export-title">账号导入</h2>
+          <p className="import-hero-sub">
+            通过本机 Archiver 同步角色、光锥与遗器快照，或导入离线 JSON 文件。
+          </p>
+        </div>
         <div className="form-actions">
           <button
             type="button"

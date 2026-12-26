@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import sw999IdleArt from '../assets/empty/sw999-idle.png';
 import { RelicCard } from './RelicCard';
 import { RelicEditor } from './RelicEditor';
 import { RelicInventoryFilters } from './RelicInventoryFilters';
@@ -182,9 +183,19 @@ export function RelicPage({ catalog }: { catalog: Catalog }) {
         {message}
       </p>
       {items && fiveStarItems.length === 0 && !editing && !importing && (
-        <p className="muted">
-          库存还没有五星遗器。可导入 Archiver 或模拟器保存的遗器 JSON。
-        </p>
+        <div className="empty-state">
+          <img
+            className="empty-state-art"
+            src={sw999IdleArt}
+            alt=""
+            width={96}
+            height={96}
+            aria-hidden="true"
+          />
+          <p className="muted">
+            库存还没有五星遗器。可导入 Archiver 或模拟器保存的遗器 JSON。
+          </p>
+        </div>
       )}
       {fiveStarItems.length > 0 && (
         <div className="section-heading relic-results-heading">

@@ -1,4 +1,5 @@
 import type { RefObject } from 'react';
+import ahaElationIcon from '../assets/icons/aha-elation.png';
 import { CharacterPortrait } from '../characters/CharacterCard';
 import { EnemyAvatar } from '../team/EnemyArt';
 import { actionName, av } from './Timeline';
@@ -45,7 +46,7 @@ export function PlannedOrderList({
                     className="planned-step-avatar planned-step-aha-badge"
                     aria-hidden="true"
                   >
-                    ★
+                    <img src={ahaElationIcon} alt="" width={24} height={24} />
                   </span>
                   <div className="planned-step-body">
                     <div className="planned-action-heading">
