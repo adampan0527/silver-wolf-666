@@ -1,0 +1,79 @@
+/* Loading indicator and connection status banner styles for Account Import. */
+
+@keyframes export-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.export-spinner {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 13px;
+  height: 13px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+
+.export-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-shell);
+}
+
+.export-status--loading {
+  border-color: var(--accent-cyan);
+}
+
+.export-status--waiting {
+  border-color: var(--positive);
+}
+
+.export-status-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+  color: var(--accent-cyan);
+}
+
+.export-status--waiting .export-status-icon {
+  color: var(--positive);
+}
+
+.export-status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin: 2px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.export-status-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.export-status-title {
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.export-status-detail {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .export-spinner {
+    animation: export-spin 700ms linear infinite;
+  }
+}

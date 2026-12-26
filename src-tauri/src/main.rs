@@ -41,6 +41,8 @@ fn main() -> ExitCode {
             #[cfg(windows)]
             archiver_launcher::archiver_open,
             #[cfg(windows)]
+            archiver_launcher::archiver_status,
+            #[cfg(windows)]
             archiver_launcher::archiver_choose,
             desktop_status::desktop_status,
             desktop_relic_export::relic_export_save,

@@ -1,5 +1,15 @@
+/**
+ * Account management and Reliquary Archiver snapshot import page.
+ */
 import { useEffect, useRef, useState } from 'react';
 import { AccountPanel } from './AccountPanel';
+import {
+  ExportProgressBanner,
+  ImportSummary,
+  SnapshotSummary,
+  exportStageLabels,
+} from './ExportFeedback';
+import type { ActiveExportStage } from './ExportFeedback';
 import { accountError, gameAccounts } from './accounts';
 import type { AccountSelection } from './accounts';
 import {
@@ -10,17 +20,10 @@ import {
   saveRelicExport,
 } from './client';
 import type { ExportOrigin, ImportedAccount, RelicExport } from './client';
+import './relic-export.css';
 
 type ExportState =
-  | {
-      kind:
-        | 'idle'
-        | 'connecting'
-        | 'opening'
-        | 'starting'
-        | 'waiting'
-        | 'saving';
-    }
+  | { kind: 'idle' | ActiveExportStage }
   | { kind: 'error'; message: string }
   | {
       kind: 'ready';
@@ -28,16 +31,6 @@ type ExportState =
       snapshot: string;
       origin: ExportOrigin;
     };
-
-const loginHint = '请登陆游戏，若已经登陆，请退回到登陆界面重新登录';
-
-const progress = {
-  connecting: '正在连接本机导出器…',
-  opening: loginHint,
-  starting: loginHint,
-  waiting: loginHint,
-  saving: '正在保存本地快照…',
-};
 
 export function RelicExportPage({
   selection,
@@ -67,12 +60,15 @@ export function RelicExportPage({
   const linkInput = useRef<HTMLInputElement>(null);
   const receiving =
     state.kind === 'connecting' ||
+    state.kind === 'opening' ||
     state.kind === 'starting' ||
     state.kind === 'waiting';
+  const activeStage: ActiveExportStage | null =
+    state.kind !== 'idle' && state.kind !== 'error' && state.kind !== 'ready'
+      ? state.kind
+      : null;
   const busy =
-    receiving ||
-    state.kind === 'opening' ||
-    state.kind === 'saving' ||
+    activeStage !== null ||
     importing ||
     managing ||
     archiverChoice?.kind === 'choosing';
@@ -197,9 +193,17 @@ export function RelicExportPage({
             type="button"
             className="btn-primary"
             disabled={busy}
+            aria-busy={activeStage !== null}
             onClick={() => void receive()}
           >
-            获取账号信息
+            {activeStage ? (
+              <>
+                <span className="export-spinner" aria-hidden="true" />
+                {exportStageLabels[activeStage].button}
+              </>
+            ) : (
+              '获取账号信息'
+            )}
           </button>
           {receiving && (
             <button type="button" className="secondary" onClick={cancel}>
@@ -211,8 +215,8 @@ export function RelicExportPage({
           <p className="outcome-defeat" role="alert">
             {state.message}
           </p>
-        ) : state.kind !== 'ready' && state.kind !== 'idle' ? (
-          <p role="status">{progress[state.kind]}</p>
+        ) : activeStage ? (
+          <ExportProgressBanner stage={activeStage} />
         ) : null}
         {state.kind === 'ready' && (
           <>
@@ -309,72 +313,6 @@ export function RelicExportPage({
           />
         </details>
       </section>
-    </div>
-  );
-}
-
-function SnapshotSummary({ result }: { result: RelicExport }) {
-  const { account } = result;
-  if (!account)
-    return <p role="status">已保存 {result.relic_count} 件遗器的快照。</p>;
-
-  const extras = [
-    account.trailblazer === 'Stelle' ? '开拓者 星' : null,
-    account.trailblazer === 'Caelus' ? '开拓者 穹' : null,
-    account.materials === null ? null : `${account.materials} 种背包道具`,
-    account.stellar_jade === null ? null : `星琼 ${account.stellar_jade}`,
-    account.oneiric_shards === null
-      ? null
-      : `古老梦华 ${account.oneiric_shards}`,
-    account.recon_relics === null
-      ? null
-      : `奇库寻遗 ${account.recon_relics} 件`,
-  ].filter((item) => item !== null);
-  return (
-    <div role="status">
-      <p>
-        {account.uid !== null && <>UID {account.uid} · </>}
-        已保存 {account.characters} 名角色、{account.light_cones} 张光锥和{' '}
-        {result.relic_count} 件遗器。
-      </p>
-      {extras.length > 0 && <p className="muted">{extras.join(' · ')}</p>}
-    </div>
-  );
-}
-
-function ImportSummary({
-  result: { uid, created, summary: result },
-  account,
-}: {
-  result: ImportedAccount;
-  account: boolean;
-}) {
-  const skipped = result.characters_skipped + result.light_cones_skipped;
-  return (
-    <div role="status">
-      {uid !== null && (
-        <p>
-          {created ? '已创建账号' : '已更新账号'} UID {uid}。
-        </p>
-      )}
-      {account && (
-        <p>
-          写入 {result.characters_applied} 名角色的养成数据，保留{' '}
-          {result.characters_preserved} 名角色的本地配置。 新增{' '}
-          {result.light_cones_added} 张光锥，更新 {result.light_cones_updated}{' '}
-          张，装备 {result.light_cones_equipped} 张。
-        </p>
-      )}
-      <p>
-        新增 {result.relics.added} 件遗器
-        {account && <>，更新 {result.relics_updated} 件</>}，穿戴{' '}
-        {result.relics.equipped} 件。
-      </p>
-      {skipped > 0 && (
-        <p className="muted">
-          {skipped} 条角色或光锥记录缺少图鉴匹配或完整的养成数据，已跳过。
-        </p>
-      )}
     </div>
   );
 }

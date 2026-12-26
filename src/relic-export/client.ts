@@ -1,13 +1,19 @@
+/**
+ * Client adapter for launching Reliquary Archiver, receiving live/file account
+ * snapshots, and saving or importing them through Tauri commands.
+ */
 import { invoke } from '@tauri-apps/api/core';
 import { accountError, invokeForAccount } from './accounts';
 import type { AccountSelection } from './accounts';
 
 const endpoint = 'ws://127.0.0.1:23313/ws';
-const connectTimeoutMs = 1_000;
+const initialConnectTimeoutMs = 1_500;
+const startupConnectTimeoutMs = 3_000;
 const startupTimeoutMs = 60_000;
 const snapshotTimeoutMs = 120_000;
 const retryIntervalMs = 500;
 const waitingHintDelayMs = 500;
+const exitedGraceChecks = 2;
 const maxMessageBytes = 8 * 1024 * 1024;
 
 export type RelicExport = {
@@ -50,6 +56,12 @@ async function openArchiver() {
   try {
     await invoke('archiver_open');
   } catch (cause) {
+    if (cause === 'elevation_canceled') {
+      throw new Error(
+        '已取消管理员权限授权，未启动 Archiver。请重试并在系统弹窗中点击「是」。',
+        { cause },
+      );
+    }
     if (cause === 'bundled_unavailable') {
       throw new Error(
         '内置 Archiver 无法使用。请重新获取模拟器，或更换 Archiver。',
@@ -62,6 +74,37 @@ async function openArchiver() {
       cause,
     });
   }
+}
+
+type ArchiverStatus = {
+  process_running: boolean;
+  port_listening: boolean;
+};
+
+async function getArchiverStatus(): Promise<ArchiverStatus | null> {
+  try {
+    return await invoke<ArchiverStatus>('archiver_status');
+  } catch {
+    return null;
+  }
+}
+
+function abortableDelay(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) {
+      reject(signal.reason);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      signal.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    function onAbort() {
+      window.clearTimeout(timer);
+      reject(signal.reason);
+    }
+    signal.addEventListener('abort', onAbort, { once: true });
+  });
 }
 
 export async function chooseArchiver() {
@@ -87,7 +130,11 @@ export async function receiveAccount(
   onProgress: (progress: ReceiveProgress) => void,
 ): Promise<string> {
   const onWaiting = () => onProgress('waiting');
-  const available = await readLiveSnapshot(signal, onWaiting);
+  const available = await readLiveSnapshot(
+    signal,
+    onWaiting,
+    initialConnectTimeoutMs,
+  );
   if (available !== null) return available;
 
   signal.throwIfAborted();
@@ -97,21 +144,46 @@ export async function receiveAccount(
 
   onProgress('starting');
   const deadline = performance.now() + startupTimeoutMs;
+  let exitedChecks = 0;
   do {
-    const snapshot = await readLiveSnapshot(signal, onWaiting);
-    if (snapshot !== null) return snapshot;
-    await new Promise<void>((resolve) =>
-      window.setTimeout(resolve, retryIntervalMs),
+    const snapshot = await readLiveSnapshot(
+      signal,
+      onWaiting,
+      startupConnectTimeoutMs,
     );
+    if (snapshot !== null) return snapshot;
+
+    const status = await getArchiverStatus();
+    if (status && !status.process_running && !status.port_listening) {
+      exitedChecks += 1;
+      if (exitedChecks >= exitedGraceChecks) {
+        throw new Error(
+          'Archiver 进程已退出，未能启动实时导出服务。请重试，或检查 Archiver 窗口中的错误提示。',
+        );
+      }
+    } else {
+      exitedChecks = 0;
+    }
+
+    await abortableDelay(retryIntervalMs, signal);
     signal.throwIfAborted();
   } while (performance.now() < deadline);
 
-  throw new Error('无法连接 Archiver。请确认实时导出端口为 23313，再重试。');
+  const status = await getArchiverStatus();
+  if (status?.port_listening) {
+    throw new Error(
+      '本机 23313 端口已启动，但模拟器无法建立 WebSocket 连接。请检查系统代理、VPN 或防火墙是否拦截了 127.0.0.1，再重试。',
+    );
+  }
+  throw new Error(
+    '无法连接 Archiver。请确认 Archiver 已正常启动且实时导出端口为 23313，再重试。',
+  );
 }
 
 function readLiveSnapshot(
   signal: AbortSignal,
   onWaiting: () => void,
+  connectTimeoutMs: number,
 ): Promise<string | null> {
   return new Promise((resolve, reject) => {
     signal.throwIfAborted();

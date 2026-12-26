@@ -1,22 +1,37 @@
+//! Launches and selects Reliquary Archiver on Windows and probes local export readiness.
+
 use std::{
-    ffi::OsString,
+    ffi::{OsStr, OsString},
     fs, io,
-    os::windows::ffi::OsStringExt,
+    net::{SocketAddr, TcpStream},
+    os::windows::ffi::{OsStrExt, OsStringExt},
     path::{Path, PathBuf},
     process::{Child, Command, Stdio},
+    ptr,
     sync::Mutex,
+    time::Duration,
 };
 
 use serde::Serialize;
 use tauri::{AppHandle, Manager, WebviewWindow};
-use windows_sys::Win32::UI::Controls::Dialogs::{
-    CommDlgExtendedError, GetOpenFileNameW, OFN_FILEMUSTEXIST, OFN_NOCHANGEDIR, OFN_PATHMUSTEXIST,
-    OPENFILENAMEW,
+use windows_sys::Win32::{
+    Foundation::{CloseHandle, ERROR_CANCELLED, GetLastError, HANDLE, WAIT_TIMEOUT},
+    System::Threading::WaitForSingleObject,
+    UI::{
+        Controls::Dialogs::{
+            CommDlgExtendedError, GetOpenFileNameW, OFN_FILEMUSTEXIST, OFN_NOCHANGEDIR,
+            OFN_PATHMUSTEXIST, OPENFILENAMEW,
+        },
+        Shell::{IsUserAnAdmin, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW, ShellExecuteExW},
+        WindowsAndMessaging::SW_SHOWNORMAL,
+    },
 };
 
 const SETTINGS: &str = "archiver-path.json";
 const BUNDLED_DIRECTORY: &str = "archiver-v0.20.0";
 const BUNDLED_FILENAME: &str = "reliquary-archiver-pktmon-x64.exe";
+const EXPORT_PORT: u16 = 23313;
+const BUNDLED_ARGS: &[&str] = &["--no-update", "--websocket-port", "23313"];
 const BUNDLED_LICENSE: &[u8] = include_bytes!("../third-party/reliquary-archiver/LICENSE");
 #[cfg(bundled_archiver)]
 const BUNDLED_PROGRAM: Option<&[u8]> = Some(include_bytes!(
@@ -25,8 +40,45 @@ const BUNDLED_PROGRAM: Option<&[u8]> = Some(include_bytes!(
 #[cfg(not(bundled_archiver))]
 const BUNDLED_PROGRAM: Option<&[u8]> = None;
 
+struct ElevatedHandle(HANDLE);
+
+// SAFETY: Windows kernel process handles can be queried and closed from any thread.
+unsafe impl Send for ElevatedHandle {}
+
+impl Drop for ElevatedHandle {
+    fn drop(&mut self) {
+        if !self.0.is_null() {
+            // SAFETY: `self.0` is an owned process handle returned by `ShellExecuteExW`.
+            unsafe {
+                CloseHandle(self.0);
+            }
+        }
+    }
+}
+
+enum LaunchedProcess {
+    Child(Child),
+    Elevated(ElevatedHandle),
+}
+
+impl LaunchedProcess {
+    fn is_running(&mut self) -> bool {
+        match self {
+            Self::Child(child) => child.try_wait().ok().is_some_and(|status| status.is_none()),
+            // SAFETY: `handle.0` is a valid process handle owned by `ElevatedHandle`.
+            Self::Elevated(handle) => unsafe { WaitForSingleObject(handle.0, 0) == WAIT_TIMEOUT },
+        }
+    }
+}
+
 #[derive(Default)]
-pub(crate) struct ArchiverLauncher(Mutex<Option<Child>>);
+pub(crate) struct ArchiverLauncher(Mutex<Option<LaunchedProcess>>);
+
+#[derive(Debug, Serialize)]
+pub(crate) struct ArchiverStatus {
+    process_running: bool,
+    port_listening: bool,
+}
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -34,21 +86,37 @@ pub(crate) enum LaunchError {
     DialogFailed,
     InvalidProgram,
     LaunchFailed,
+    ElevationCanceled,
     BundledUnavailable,
     SettingsUnavailable,
 }
 
 #[tauri::command]
-pub(crate) async fn archiver_open(app: AppHandle) -> Result<(), LaunchError> {
+pub(crate) async fn archiver_open(window: WebviewWindow) -> Result<(), LaunchError> {
+    let owner = window.hwnd().map_err(|_| LaunchError::LaunchFailed)?.0 as isize;
+    let app = window.app_handle().clone();
     tauri::async_runtime::spawn_blocking(move || {
         let directory = app
             .path()
             .app_local_data_dir()
             .map_err(|_| LaunchError::LaunchFailed)?;
-        app.state::<ArchiverLauncher>().open(&directory)
+        app.state::<ArchiverLauncher>().open(&directory, owner)
     })
     .await
     .map_err(|_| LaunchError::LaunchFailed)?
+}
+
+#[tauri::command]
+pub(crate) async fn archiver_status(app: AppHandle) -> ArchiverStatus {
+    tauri::async_runtime::spawn_blocking(move || ArchiverStatus {
+        process_running: app.state::<ArchiverLauncher>().is_running(),
+        port_listening: is_export_port_listening(),
+    })
+    .await
+    .unwrap_or(ArchiverStatus {
+        process_running: false,
+        port_listening: false,
+    })
 }
 
 #[tauri::command]
@@ -77,30 +145,121 @@ pub(crate) async fn archiver_choose(window: WebviewWindow) -> Result<bool, Launc
 }
 
 impl ArchiverLauncher {
-    fn open(&self, directory: &Path) -> Result<(), LaunchError> {
+    fn open(&self, directory: &Path, owner: isize) -> Result<(), LaunchError> {
         let mut launched = self.0.lock().map_err(|_| LaunchError::LaunchFailed)?;
-        if let Some(child) = launched.as_mut()
-            && child
-                .try_wait()
-                .map_err(|_| LaunchError::LaunchFailed)?
-                .is_none()
-        {
-            return Ok(());
+        if let Some(process) = launched.as_mut() {
+            if process.is_running() {
+                return Ok(());
+            }
+            *launched = None;
         }
         let (path, bundled) = match configured_program(directory) {
             Some(path) => (path, false),
             None => (install_bundled_program(directory)?, true),
         };
         let parent = path.parent().ok_or(LaunchError::InvalidProgram)?;
+        let args = launch_args(bundled);
+        let elevate = needs_elevation(&path, bundled);
+        if elevate && !is_elevated() {
+            *launched = spawn_elevated(&path, parent, args, owner)?;
+            return Ok(());
+        }
         let mut command = Command::new(&path);
-        command.current_dir(parent);
-        if bundled {
+        command.current_dir(parent).args(args);
+        if elevate {
             // PktMon treats EOF as consent to show the Windows elevation prompt.
             command.stdin(Stdio::null());
         }
-        *launched = Some(command.spawn().map_err(|_| LaunchError::LaunchFailed)?);
+        let child = command.spawn().map_err(|_| LaunchError::LaunchFailed)?;
+        *launched = Some(LaunchedProcess::Child(child));
         Ok(())
     }
+
+    fn is_running(&self) -> bool {
+        let Ok(mut launched) = self.0.lock() else {
+            return false;
+        };
+        let Some(process) = launched.as_mut() else {
+            return false;
+        };
+        if process.is_running() {
+            true
+        } else {
+            *launched = None;
+            false
+        }
+    }
+}
+
+fn launch_args(bundled: bool) -> &'static [&'static str] {
+    if bundled { BUNDLED_ARGS } else { &[] }
+}
+
+fn needs_elevation(path: &Path, bundled: bool) -> bool {
+    bundled
+        || path
+            .file_name()
+            .and_then(|name| name.to_str())
+            .is_some_and(|name| name.to_ascii_lowercase().contains("pktmon"))
+}
+
+fn is_elevated() -> bool {
+    // SAFETY: Queries the current process token elevation status via Win32 Shell API.
+    unsafe { IsUserAnAdmin() != 0 }
+}
+
+fn encode_wide(value: &OsStr) -> Vec<u16> {
+    value.encode_wide().chain(std::iter::once(0)).collect()
+}
+
+fn format_parameters(args: &[&str]) -> Option<Vec<u16>> {
+    if args.is_empty() {
+        return None;
+    }
+    let joined = args.join(" ");
+    Some(encode_wide(OsStr::new(&joined)))
+}
+
+fn spawn_elevated(
+    path: &Path,
+    parent: &Path,
+    args: &[&str],
+    owner: isize,
+) -> Result<Option<LaunchedProcess>, LaunchError> {
+    let verb = encode_wide(OsStr::new("runas"));
+    let file = encode_wide(path.as_os_str());
+    let directory = encode_wide(parent.as_os_str());
+    let parameters = format_parameters(args);
+    let mut info = SHELLEXECUTEINFOW {
+        cbSize: size_of::<SHELLEXECUTEINFOW>() as u32,
+        fMask: SEE_MASK_NOCLOSEPROCESS,
+        hwnd: owner as _,
+        lpVerb: verb.as_ptr(),
+        lpFile: file.as_ptr(),
+        lpParameters: parameters.as_ref().map_or(ptr::null(), Vec::as_ptr),
+        lpDirectory: directory.as_ptr(),
+        nShow: SW_SHOWNORMAL,
+        ..SHELLEXECUTEINFOW::default()
+    };
+    // SAFETY: All UTF-16 buffers are NUL-terminated and outlive the synchronous call.
+    if unsafe { ShellExecuteExW(&mut info) } == 0 {
+        // SAFETY: Reads the thread-local Win32 error set by `ShellExecuteExW`.
+        let error = unsafe { GetLastError() };
+        return Err(if error == ERROR_CANCELLED {
+            LaunchError::ElevationCanceled
+        } else {
+            LaunchError::LaunchFailed
+        });
+    }
+    Ok(
+        (!info.hProcess.is_null())
+            .then(|| LaunchedProcess::Elevated(ElevatedHandle(info.hProcess))),
+    )
+}
+
+fn is_export_port_listening() -> bool {
+    let address = SocketAddr::from(([127, 0, 0, 1], EXPORT_PORT));
+    TcpStream::connect_timeout(&address, Duration::from_millis(250)).is_ok()
 }
 
 fn configured_program(directory: &Path) -> Option<PathBuf> {
@@ -204,6 +363,35 @@ mod tests {
 
         replace_file(&settings, b"invalid JSON").unwrap();
         assert!(configured_program(directory).is_none());
+    }
+
+    #[test]
+    fn detects_elevation_and_launch_arguments() {
+        assert!(needs_elevation(
+            Path::new("C:/x/reliquary-archiver.exe"),
+            true
+        ));
+        assert!(needs_elevation(
+            Path::new("C:/x/reliquary-archiver-pktmon-x64.exe"),
+            false
+        ));
+        assert!(!needs_elevation(
+            Path::new("C:/x/reliquary-archiver-pcap-x64.exe"),
+            false
+        ));
+        assert!(!needs_elevation(
+            Path::new("C:/x/reliquary-archiver.exe"),
+            false
+        ));
+
+        assert_eq!(launch_args(true), BUNDLED_ARGS);
+        assert!(launch_args(false).is_empty());
+
+        assert!(format_parameters(&[]).is_none());
+        let wide = format_parameters(BUNDLED_ARGS).unwrap();
+        assert_eq!(wide.last(), Some(&0));
+        let decoded = OsString::from_wide(&wide[..wide.len() - 1]);
+        assert_eq!(decoded, "--no-update --websocket-port 23313");
     }
 
     #[cfg(bundled_archiver)]
