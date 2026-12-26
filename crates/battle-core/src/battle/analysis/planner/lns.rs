@@ -397,12 +397,12 @@ pub(super) fn replay_suffix_with_repair(
     Ok(())
 }
 
-enum InjectResult {
+pub(super) enum InjectResult {
     Command(Command),
     SkipDuplicate,
 }
 
-fn try_inject_deferred(
+pub(super) fn try_inject_deferred(
     battle: &Battle<'_>,
     legal: &[Command],
     deferred: &mut Option<DeferredUlt>,
@@ -457,7 +457,7 @@ fn find_deferred_command(
         .cloned()
 }
 
-fn is_keeps_turn_command(battle: &Battle<'_>, cmd: &Command) -> bool {
+pub(super) fn is_keeps_turn_command(battle: &Battle<'_>, cmd: &Command) -> bool {
     battle
         .allies()
         .find(|&unit| battle.plan.units[unit].id == cmd.actor_id)

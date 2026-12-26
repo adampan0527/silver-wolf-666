@@ -41,6 +41,21 @@ impl UnitState {
 impl<'a> Battle<'a> {
     /// Advance automatic play to the first player decision or a terminal outcome.
     pub fn start(plan: &'a PreparedBattle, mode: LogMode) -> Self {
+        Self::start_inner(plan, mode, None)
+    }
+
+    pub(in crate::battle) fn start_dummy_fast(
+        plan: &'a PreparedBattle,
+        end_av_micros: u64,
+    ) -> Self {
+        Self::start_inner(plan, LogMode::Off, Some(end_av_micros))
+    }
+
+    fn start_inner(
+        plan: &'a PreparedBattle,
+        mode: LogMode,
+        dummy_fast_end_av: Option<u64>,
+    ) -> Self {
         let allies = &plan.units[..plan.ally_count];
         let any_ally_mech = |pred: fn(&dyn super::super::Mechanics) -> bool| {
             allies
@@ -67,6 +82,8 @@ impl<'a> Battle<'a> {
                 LogMode::Off => None,
             },
             dummy_damage: Vec::new(),
+            dummy_fast_end_av,
+            dummy_damage_total: 0,
             crossed_half: Vec::new(),
             action: None,
             action_enhanced_actor: None,

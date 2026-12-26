@@ -8,19 +8,20 @@ import type {
   TeamNextGoldDpr,
 } from '../characters/client';
 import { DprResults, formatDprDelta } from '../training/Dpr';
+import type { CharacterSummary } from '../training/client';
 
 export function NextGoldDpr({
   teamId,
-  seed,
   selectedScenario,
   baselineScenarios,
+  profiles,
   disabled,
   unitName,
 }: {
   teamId: string;
-  seed: number;
   selectedScenario: TeamDprScenarioId;
   baselineScenarios: TeamDprScenarioResult[];
+  profiles: CharacterSummary[];
   disabled: boolean;
   unitName: (id: string) => string;
 }) {
@@ -32,7 +33,10 @@ export function NextGoldDpr({
   const baselineScenario =
     baselineScenarios.find((entry) => entry.id === selectedScenario) ??
     baselineScenarios[0];
-  const baselineTotalDamage = baselineScenario?.result.total_damage ?? 0;
+  const baselineTotalDamage =
+    baselineScenario?.search?.mean_total_damage ??
+    baselineScenario?.result.total_damage ??
+    0;
 
   async function calculateNextGold() {
     if (disabled || calculating) return;
@@ -41,7 +45,7 @@ export function NextGoldDpr({
     setCalculating(true);
     setError('');
     try {
-      const value = await characters.dprNextGold(teamId, seed);
+      const value = await characters.dprNextGold(teamId);
       setResult(value);
       setSelectedOptionId((current) => {
         if (current && value.options.some((opt) => opt.id === current)) {
@@ -81,7 +85,8 @@ export function NextGoldDpr({
           {calculating ? '正在计算下一个金…' : '计算下一个金'}
         </button>
         <span className="muted">
-          同种子（#{seed}）评估队伍增加 1 金（星魂 +1 或专武）的提升
+          多局稳健排轴并行评估队伍增加 1 金（星魂 +1 或专武）在 1 / 3 / 5
+          目标下的平均提升
         </span>
       </div>
 
@@ -101,7 +106,8 @@ export function NextGoldDpr({
               );
               const delta = matchedScenario
                 ? formatDprDelta(
-                    matchedScenario.result.total_damage,
+                    matchedScenario.search?.mean_total_damage ??
+                      matchedScenario.result.total_damage,
                     baselineTotalDamage,
                   )
                 : null;
@@ -151,6 +157,11 @@ export function NextGoldDpr({
               ) : activeScenario ? (
                 <DprResults
                   result={activeScenario.result}
+                  search={activeScenario.search}
+                  commands={activeScenario.commands}
+                  replay={activeScenario.replay}
+                  profiles={profiles}
+                  replayKey={`${teamId}:${activeOption.id}:${activeScenario.id}`}
                   baselineTotalDamage={baselineTotalDamage}
                   heading={`${activeOption.tab_label} · DPR 结果`}
                   headingId="dpr-next-gold-result-title"

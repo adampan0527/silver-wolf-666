@@ -79,33 +79,47 @@ impl Battle<'_> {
             (recipient.unit, amount)
         });
         if matches!(self.plan.units[target].kit, Kit::Dummy { .. }) {
-            let assists =
-                self.collect_dummy_damage_assists(actor, target, element, &event, offense);
-            let mut credits = Vec::new();
-            if !assists.is_empty() {
-                let damage_by = |allow: &dyn Fn(usize) -> bool| {
-                    damage_with(main_recipient, self.offense_buffs(offense, allow), allow).0
-                };
-                let mut damage = damage_by(&|source| !assists.contains(&source));
-                for &owner in &assists {
-                    let adjusted =
-                        damage_by(&|source| source <= owner || !assists.contains(&source));
-                    if adjusted > damage {
-                        credits.push((owner, adjusted - damage));
-                    }
-                    damage = adjusted;
+            if let Some(end_av) = self.dummy_fast_end_av {
+                if kind == DamageKind::Direct
+                    && origin.is_some_and(Action::is_ultimate)
+                    && let Some(rules) = self.mechanics(actor)
+                {
+                    rules.capture_ultimate_damage(self, actor, target, amount, &[]);
                 }
+                self.record_aha_damage(actor, target, kind, amount);
+                self.notify_ally_damage(actor, target, kind, amount);
+                if self.av_micros < end_av {
+                    self.dummy_damage_total += u64::from(amount);
+                }
+            } else {
+                let assists =
+                    self.collect_dummy_damage_assists(actor, target, element, &event, offense);
+                let mut credits = Vec::new();
+                if !assists.is_empty() {
+                    let damage_by = |allow: &dyn Fn(usize) -> bool| {
+                        damage_with(main_recipient, self.offense_buffs(offense, allow), allow).0
+                    };
+                    let mut damage = damage_by(&|source| !assists.contains(&source));
+                    for &owner in &assists {
+                        let adjusted =
+                            damage_by(&|source| source <= owner || !assists.contains(&source));
+                        if adjusted > damage {
+                            credits.push((owner, adjusted - damage));
+                        }
+                        damage = adjusted;
+                    }
+                }
+                self.record_dummy_damage_entry(
+                    actor,
+                    target,
+                    kind,
+                    origin,
+                    assisted_by,
+                    amount,
+                    critical,
+                    credits,
+                );
             }
-            self.record_dummy_damage_entry(
-                actor,
-                target,
-                kind,
-                origin,
-                assisted_by,
-                amount,
-                critical,
-                credits,
-            );
         } else {
             amount = self.apply_manta_virus_damage_transfer(actor, target, kind, amount);
             if let Some(rules) = ultimate {
@@ -503,6 +517,12 @@ impl Battle<'_> {
         mut assists: Vec<(usize, u32)>,
     ) {
         if matches!(self.plan.units[target].kit, Kit::Dummy { .. }) {
+            if let Some(end_av) = self.dummy_fast_end_av {
+                if self.av_micros < end_av {
+                    self.dummy_damage_total += u64::from(amount);
+                }
+                return;
+            }
             if let Some(owner) = self.copied_skill_provider(actor) {
                 let remainder =
                     amount.saturating_sub(assists.iter().map(|&(_, amount)| amount).sum());

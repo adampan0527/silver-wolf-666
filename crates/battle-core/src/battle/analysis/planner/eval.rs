@@ -193,7 +193,12 @@ pub(super) fn primary_boss(battle: &Battle<'_>) -> Option<usize> {
     battle
         .enemies()
         .filter(|&u| battle.units[u].hp > 0 && battle.is_targetable(u))
-        .max_by_key(|&u| battle.effective_max_hp(u))
+        .max_by_key(|&u| {
+            (
+                battle.effective_max_hp(u),
+                battle.plan.units[u].kit.max_toughness(),
+            )
+        })
 }
 
 pub(super) fn primary_boss_unbroken(battle: &Battle<'_>) -> bool {

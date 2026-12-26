@@ -14,7 +14,7 @@ pub(super) struct ChoiceStep {
     pub(super) chosen: usize,
 }
 
-pub(super) struct TraceStep {
+pub(in super::super) struct TraceStep {
     pub(super) group: Option<ChoiceStep>,
     pub(super) target: Option<ChoiceStep>,
 }
@@ -96,7 +96,7 @@ pub(in super::super) fn pick_policy_action(
     Some(actions[best_action_idx].clone())
 }
 
-pub(super) fn sample_action(
+pub(in super::super) fn sample_action(
     battle: &Battle<'_>,
     actions: &[Command],
     policy: &PolicyMap,
@@ -189,7 +189,7 @@ fn softmax_sample(logits: &mut [f64], rng: &mut FastRng) -> usize {
 }
 
 /// Applies canonical-scale (temp = 1.0) snapshot gradient updates across both stages with clamping.
-pub(super) fn adapt_policy(
+pub(in super::super) fn adapt_policy(
     policy: &mut PolicyMap,
     trace: &[TraceStep],
     logits: &mut Vec<f64>,

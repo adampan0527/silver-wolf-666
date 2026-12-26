@@ -1,5 +1,14 @@
+import { useMemo, useState } from 'react';
+import type { DprScenarioSearch } from '../characters/client';
+import { PlannedBattle } from './PlannedBattle';
 import { actionName, av, damageNames } from './Timeline';
-import type { DprResult } from './client';
+import type {
+  CharacterSummary,
+  Command,
+  DprResult,
+  Name,
+  PlannedReplay,
+} from './client';
 import './dpr.css';
 
 const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 0 });
@@ -42,12 +51,22 @@ export function DprResults({
   baselineTotalDamage,
   heading = 'DPR 结果',
   headingId = 'dpr-result-title',
+  search,
+  commands,
+  replay,
+  profiles,
+  replayKey,
 }: {
   result: DprResult;
   unitName: (id: string) => string;
   baselineTotalDamage?: number;
   heading?: string;
   headingId?: string;
+  search?: DprScenarioSearch;
+  commands?: Command[];
+  replay?: PlannedReplay;
+  profiles?: CharacterSummary[];
+  replayKey?: string;
 }) {
   const characters = [...result.characters].sort((a, b) => b.dpr - a.dpr);
   const maxContribution = Math.max(
@@ -56,10 +75,17 @@ export function DprResults({
       ({ own_damage, assist_damage }) => own_damage + assist_damage,
     ),
   );
+  const headlineDpr = search ? search.mean_dpr : result.dpr;
+  const headlineTotal = search ? search.mean_total_damage : result.total_damage;
   const delta =
     baselineTotalDamage !== undefined
-      ? formatDprDelta(result.total_damage, baselineTotalDamage)
+      ? formatDprDelta(headlineTotal, baselineTotalDamage)
       : null;
+  const spreadText = search
+    ? search.min_total_damage === search.max_total_damage
+      ? '无波动'
+      : `${format.format(search.min_total_damage / result.cycles)} ~ ${format.format(search.max_total_damage / result.cycles)} / 轮`
+    : null;
 
   return (
     <section className="field-zone dpr-results" aria-labelledby={headingId}>
@@ -67,12 +93,14 @@ export function DprResults({
         <h3 id={headingId}>{heading}</h3>
         <div className="dpr-overview-stats" role="status">
           <p className="dpr-team-rate">
-            <strong>{format.format(result.dpr)}</strong>
-            <span className="muted">全队每轮伤害</span>
+            <strong>{format.format(headlineDpr)}</strong>
+            <span className="muted">
+              {search ? '全队每轮均值伤害' : '全队每轮伤害'}
+            </span>
           </p>
           <p className="muted">
-            前 {result.cycles} 轮总伤害{' '}
-            <strong>{format.format(result.total_damage)}</strong>
+            前 {result.cycles} 轮{search ? '均值总伤害' : '总伤害'}{' '}
+            <strong>{format.format(headlineTotal)}</strong>
             {delta && (
               <>
                 {' '}
@@ -83,10 +111,24 @@ export function DprResults({
             )}
           </p>
         </div>
+        {search && (
+          <div className="dpr-search-meta muted numeric">
+            <span>{search.sample_count} 局稳健搜索</span>
+            {spreadText && <span>波动 {spreadText}</span>}
+            <span>
+              节点 {format.format(search.evaluated)} /{' '}
+              {format.format(search.budget)}
+            </span>
+            <span>
+              代表局 #{search.representative_seed}
+              {commands ? ` · ${commands.length} 步` : ''}
+            </span>
+          </div>
+        )}
       </div>
 
       <div className="dpr-chart-heading">
-        <h4>角色每轮贡献</h4>
+        <h4>{search ? '角色每轮贡献（代表局）' : '角色每轮贡献'}</h4>
         <div className="dpr-legend muted">
           <span>
             <span className="dpr-own" aria-hidden="true" />
@@ -141,7 +183,9 @@ export function DprResults({
         ))}
       </ul>
 
-      <h4 className="dpr-target-heading">逐靶机伤害</h4>
+      <h4 className="dpr-target-heading">
+        {search ? '逐靶机伤害（代表局）' : '逐靶机伤害'}
+      </h4>
       {result.targets.map(({ max_toughness, damage, hits }, index) => (
         <details key={index} className="dpr-damage">
           <summary>
@@ -186,6 +230,67 @@ export function DprResults({
           )}
         </details>
       ))}
+
+      {commands && replay && profiles && (
+        <DprReplaySection
+          key={replayKey ?? `${result.targets.length}:${commands.length}`}
+          commands={commands}
+          replay={replay}
+          profiles={profiles}
+          targetCount={result.targets.length}
+        />
+      )}
     </section>
+  );
+}
+
+function DprReplaySection({
+  commands,
+  replay,
+  profiles,
+  targetCount,
+}: {
+  commands: Command[];
+  replay: PlannedReplay;
+  profiles: CharacterSummary[];
+  targetCount: number;
+}) {
+  const [open, setOpen] = useState(false);
+  const names = useMemo<Name[]>(() => {
+    const entries: Name[] = profiles.map((p) => ({
+      id: p.id,
+      name: p.name,
+      character_id: p.id,
+    }));
+    for (const [id, name] of memospriteNames) {
+      entries.push({ id, name });
+    }
+    for (let i = 0; i < targetCount; i++) {
+      entries.push({ id: `dpr:${i + 1}`, name: `靶机 ${i + 1}` });
+    }
+    return entries;
+  }, [profiles, targetCount]);
+
+  return (
+    <details
+      className="dpr-replay"
+      open={open}
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
+      <summary>
+        <span>排轴操作回放</span>
+        <span className="muted numeric">共 {commands.length} 步</span>
+      </summary>
+      {open && (
+        <div className="dpr-replay-body">
+          <PlannedBattle
+            commands={commands}
+            replay={replay}
+            names={names}
+            profiles={profiles}
+          />
+        </div>
+      )}
+    </details>
   );
 }

@@ -10,6 +10,7 @@ use crate::{
 use super::{acheron, aeon_aha, castorice, cyrene, feixiao, mechanics::Mechanics, phainon};
 
 /// Static stats resolved by the profile layer before a fixed-target simulation.
+#[derive(Clone, Copy)]
 pub struct OfficialStats {
     pub hp: u32,
     pub base_hp: u32,
@@ -68,6 +69,7 @@ pub struct CombatType {
 }
 
 /// Frozen effective character parameters from the supported game data version.
+#[derive(Clone)]
 pub struct OfficialCharacter {
     pub unit_id: String,
     pub form_id: String,

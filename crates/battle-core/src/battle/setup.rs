@@ -412,7 +412,7 @@ impl PreparedBattle {
         })
     }
 
-    pub(super) fn with_dummies(&self, toughness: &[u16]) -> Result<Self, BattleError> {
+    pub fn with_dummies(&self, toughness: &[u16]) -> Result<Self, BattleError> {
         if !(1..=5).contains(&toughness.len()) || toughness.contains(&0) {
             return Err(BattleError::InvalidInput(
                 "DPR needs one to five dummies with positive toughness".into(),

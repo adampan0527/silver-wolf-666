@@ -26,9 +26,10 @@ use crate::{
 };
 use analysis::DummyDamage;
 pub use analysis::{
-    DprCharacter, DprCredit, DprHit, DprResult, DprScenario, DprTarget, RobustVictorySearch,
-    STANDARD_DPR_SCENARIO, VictorySearch, VictorySolution, calculate_dpr, plan_robust_rotation,
-    plan_smart_rotation, search_fastest_victory,
+    DprCharacter, DprCredit, DprHit, DprResult, DprScenario, DprSearchOptions, DprTarget,
+    RobustDprSearch, RobustVictorySearch, STANDARD_DPR_SCENARIO, VictorySearch, VictorySolution,
+    calculate_dpr, plan_robust_dpr_rotation, plan_robust_dpr_rotation_with_options,
+    plan_robust_rotation, plan_smart_rotation, search_fastest_victory,
 };
 use combat_status::{BreakDot, Debuff, DebuffKind, Entanglement, HealOverTime};
 use elation::{AHA_ACTION_ORDER_ID, AhaState};
@@ -369,6 +370,8 @@ pub struct Battle<'a> {
     rng: Rng,
     log: Option<Vec<Event>>,
     dummy_damage: Vec<DummyDamage>,
+    dummy_fast_end_av: Option<u64>,
+    dummy_damage_total: u64,
     crossed_half: Vec<usize>,
     action: Option<Action>,
     action_enhanced_actor: Option<usize>,
@@ -441,6 +444,10 @@ impl<'a> Battle<'a> {
 
     pub fn outcome(&self) -> Outcome {
         self.outcome
+    }
+
+    pub(super) fn dummy_damage_total(&self) -> u64 {
+        self.dummy_damage_total
     }
 
     pub fn events(&self) -> &[Event] {

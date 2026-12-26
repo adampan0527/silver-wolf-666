@@ -1,6 +1,7 @@
-use std::sync::Mutex;
+use std::{collections::BTreeMap, sync::Mutex};
 
 use serde::Serialize;
+use silver_wolf_666_battle_core::Command;
 use silver_wolf_666_profiles::{
     Error as ProfileError, InventoryLightCone, InventoryRelic, LightCone, Relic,
     RelicImportSummary, SavedTeam, TeamSlots,
@@ -10,13 +11,22 @@ use tauri::{AppHandle, Manager};
 use crate::account_archives::{AccountArchives, AccountList, ImportedAccount};
 use crate::character_archive::{
     CharacterArchive, CharacterEdit, CharacterProfile, CharacterSummary, Error, Index,
-    RelicOptions, TeamDprReadiness, next_dpr_seed,
+    RelicOptions, TeamDprReadiness,
 };
 use crate::desktop_relic_export::{ExportError, ExportOrigin};
-use crate::dpr_next_gold::TeamNextGoldDpr;
+use crate::dpr_next_gold::{TeamNextGoldDpr, run_next_gold_jobs_parallel};
+use crate::dpr_planner::{
+    DPR_PLAN_BUDGET, NEXT_GOLD_DPR_BUDGET, build_dpr_readiness_from_scenarios, extract_templates,
+    run_planned_dpr_scenarios,
+};
+
+type DprTemplateCache = Option<(String, BTreeMap<String, Vec<Command>>)>;
 
 #[derive(Default)]
-pub struct CharacterState(Mutex<Option<AccountArchives>>);
+pub struct CharacterState {
+    archives: Mutex<Option<AccountArchives>>,
+    dpr_templates: Mutex<DprTemplateCache>,
+}
 
 #[derive(Serialize)]
 pub struct CommandError {
@@ -102,7 +112,7 @@ pub(crate) fn with_active_archive_blocking<T>(
         code: "storage_failed",
     };
     let state = app.state::<CharacterState>();
-    let mut loaded = state.0.lock().map_err(|_| unavailable())?;
+    let mut loaded = state.archives.lock().map_err(|_| unavailable())?;
     let archives = match loaded.as_mut() {
         Some(archives) => archives,
         None => {
@@ -123,7 +133,7 @@ async fn with_state<T: Send + 'static>(
     };
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<CharacterState>();
-        let mut loaded = state.0.lock().map_err(|_| unavailable())?;
+        let mut loaded = state.archives.lock().map_err(|_| unavailable())?;
         let archives = match loaded.as_mut() {
             Some(archives) => archives,
             None => {
@@ -178,13 +188,35 @@ pub async fn character_dpr_readiness(
     app: AppHandle,
     scope: Option<String>,
     team_id: String,
-    seed: Option<u32>,
+    _seed: Option<u32>,
 ) -> Result<TeamDprReadiness, CommandError> {
-    let run_seed = seed.unwrap_or_else(next_dpr_seed);
-    with_archive(app, scope, move |archive| {
-        archive.dpr_readiness_with_seed(&team_id, run_seed)
+    let unavailable = || CommandError {
+        code: "storage_failed",
+    };
+    tauri::async_runtime::spawn_blocking(move || {
+        let resolved = with_active_archive_blocking(&app, scope.as_deref(), |archive| {
+            archive.official_team(&team_id)
+        })?;
+        if !resolved.unsupported_characters.is_empty() {
+            return Ok(build_dpr_readiness_from_scenarios(
+                resolved.unsupported_characters,
+                Vec::new(),
+            ));
+        }
+        let scenarios = run_planned_dpr_scenarios(
+            &resolved.characters,
+            &resolved.equipment,
+            DPR_PLAN_BUDGET,
+            None,
+            None,
+        )?;
+        if let Ok(mut cache) = app.state::<CharacterState>().dpr_templates.lock() {
+            *cache = Some((team_id, extract_templates(&scenarios)));
+        }
+        Ok(build_dpr_readiness_from_scenarios(Vec::new(), scenarios))
     })
     .await
+    .map_err(|_| unavailable())?
 }
 
 #[tauri::command]
@@ -192,12 +224,34 @@ pub async fn character_dpr_next_gold(
     app: AppHandle,
     scope: Option<String>,
     team_id: String,
-    seed: u32,
+    _seed: Option<u32>,
 ) -> Result<TeamNextGoldDpr, CommandError> {
-    with_archive(app, scope, move |archive| {
-        archive.dpr_next_gold_with_seed(&team_id, seed)
+    let unavailable = || CommandError {
+        code: "storage_failed",
+    };
+    tauri::async_runtime::spawn_blocking(move || {
+        let prepared = with_active_archive_blocking(&app, scope.as_deref(), |archive| {
+            archive.prepare_next_gold_plan(&team_id)
+        })?;
+        let templates = app
+            .state::<CharacterState>()
+            .dpr_templates
+            .lock()
+            .ok()
+            .and_then(|cache| {
+                cache
+                    .as_ref()
+                    .filter(|(cached_team, _)| cached_team == &team_id)
+                    .map(|(_, map)| map.clone())
+            });
+        Ok(run_next_gold_jobs_parallel(
+            prepared,
+            NEXT_GOLD_DPR_BUDGET,
+            templates.as_ref(),
+        )?)
     })
     .await
+    .map_err(|_| unavailable())?
 }
 
 #[tauri::command]

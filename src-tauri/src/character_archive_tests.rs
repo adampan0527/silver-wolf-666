@@ -619,3 +619,61 @@ fn next_gold_evaluates_eight_upgrades_across_1_3_5_targets() {
     assert_eq!(next_gold.options[0].kind, "eidolon");
     assert_eq!(next_gold.options[1].kind, "light_cone");
 }
+
+#[cfg(bundled_catalog)]
+#[test]
+fn dpr_plan_searches_1_3_5_targets_with_replays_and_determinism() {
+    let dir = TestData::new();
+    let mut archive = CharacterArchive::installed(dir.path()).unwrap();
+    let slots = [
+        Some("character.1008".into()),
+        Some("character.1101".into()),
+        None,
+        None,
+    ];
+    let team = archive.save_team(None, "排轴DPR测试", &slots).unwrap();
+    let budget = std::num::NonZeroU32::new(1_500).unwrap();
+
+    let first = archive.dpr_plan_with_budget(&team.id, budget).unwrap();
+    let second = archive.dpr_plan_with_budget(&team.id, budget).unwrap();
+    assert_eq!(first.scenarios.len(), 3);
+    for (a, b) in first.scenarios.iter().zip(&second.scenarios) {
+        let sa = a.search.as_ref().expect("expected search metadata");
+        let sb = b.search.as_ref().expect("expected search metadata");
+        assert_eq!(sa.mean_total_damage, sb.mean_total_damage);
+        assert_eq!(sa.representative_seed, sb.representative_seed);
+        assert!(sa.mean_total_damage > 0);
+        let cmds = a.commands.as_ref().expect("expected commands");
+        let replay = a.replay.as_ref().expect("expected replay");
+        assert_eq!(replay.frames.len(), cmds.len() + 1);
+    }
+}
+
+#[cfg(bundled_catalog)]
+#[test]
+fn next_gold_plan_runs_parallel_8_by_3_with_replays() {
+    let dir = TestData::new();
+    let mut archive = CharacterArchive::installed(dir.path()).unwrap();
+    let slots = [
+        Some("character.1401".into()),
+        Some("character.1403".into()),
+        Some("character.1405".into()),
+        Some("character.1414".into()),
+    ];
+    let team = archive.save_team(None, "并行下一个金测试", &slots).unwrap();
+    let budget = std::num::NonZeroU32::new(600).unwrap();
+
+    let next_gold = archive.dpr_next_gold_plan(&team.id, budget, None).unwrap();
+    assert_eq!(next_gold.options.len(), 8);
+    for option in &next_gold.options {
+        assert!(option.unavailable_reason.is_none());
+        assert_eq!(option.scenarios.len(), 3);
+        for scenario in &option.scenarios {
+            let search = scenario.search.as_ref().expect("expected search metadata");
+            assert!(search.mean_total_damage > 0);
+            let cmds = scenario.commands.as_ref().expect("expected commands");
+            let replay = scenario.replay.as_ref().expect("expected replay");
+            assert_eq!(replay.frames.len(), cmds.len() + 1);
+        }
+    }
+}

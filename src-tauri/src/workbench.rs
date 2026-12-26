@@ -8,12 +8,13 @@ use std::{collections::BTreeSet, fs, num::NonZeroU32};
 use serde::Deserialize;
 use serde::Serialize;
 use silver_wolf_666_battle_core::{
-    ActionOrderEntry, Battle, BattleError, Event, LogMode, PreparedBattle, Session, Snapshot,
+    ActionOrderEntry, Battle, BattleError, Command, Event, LogMode, PreparedBattle, Session,
+    Snapshot,
 };
 #[cfg(test)]
 use silver_wolf_666_battle_core::{
-    Command, DprResult, STANDARD_DPR_SCENARIO, VictorySearch, calculate_dpr,
-    search_fastest_victory, training_attributes,
+    DprResult, STANDARD_DPR_SCENARIO, VictorySearch, calculate_dpr, search_fastest_victory,
+    training_attributes,
 };
 #[cfg(test)]
 use silver_wolf_666_profiles::{Archive, CharacterStats, Loadout, Profile, Relic, Team, TeamSlots};
@@ -199,8 +200,10 @@ impl AnalysisInput {
     }
 }
 
-#[cfg(test)]
-fn planned_replay(plan: &PreparedBattle, commands: &[Command]) -> Result<PlannedReplay, Error> {
+pub(crate) fn build_planned_replay(
+    plan: &PreparedBattle,
+    commands: &[Command],
+) -> Result<PlannedReplay, BattleError> {
     let mut battle = Battle::start(plan, LogMode::Detailed);
     let mut frames = Vec::with_capacity(commands.len() + 1);
     // The opening state may contain setup events. The first settlement starts with step one.
@@ -219,6 +222,11 @@ fn planned_replay(plan: &PreparedBattle, commands: &[Command]) -> Result<Planned
         frames,
         events: battle.events().to_vec(),
     })
+}
+
+#[cfg(test)]
+fn planned_replay(plan: &PreparedBattle, commands: &[Command]) -> Result<PlannedReplay, Error> {
+    Ok(build_planned_replay(plan, commands)?)
 }
 
 #[cfg(test)]

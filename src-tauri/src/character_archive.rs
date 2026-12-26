@@ -1,22 +1,20 @@
-use std::{
-    collections::BTreeMap,
-    fs, io,
-    path::Path,
-    sync::atomic::{AtomicU64, Ordering},
-    time::{SystemTime, UNIX_EPOCH},
-};
+use std::{collections::BTreeMap, fs, io, path::Path};
 
 use serde::{Deserialize, Serialize};
-use silver_wolf_666_battle_core::{
-    BattleError, DprResult, DprScenario, PreparedBattle, STANDARD_DPR_SCENARIO, calculate_dpr,
-};
+use silver_wolf_666_battle_core::{BattleError, Command, DprResult, DprScenario};
+#[cfg(test)]
+use silver_wolf_666_battle_core::{PreparedBattle, STANDARD_DPR_SCENARIO, calculate_dpr};
 use silver_wolf_666_profiles::{
     AccountImportSummary, Archive, Catalog, CharacterStats, Eidolon, InventoryLightCone,
     InventoryRelic, LightCone, LightConeEquipment, Relic, RelicImportSummary, RelicSlot, SavedTeam,
     TeamSlots,
 };
 
-use crate::desktop_relic_export::{ExportError, account::AccountSnapshot, inventory_snapshot};
+use crate::{
+    desktop_relic_export::{ExportError, account::AccountSnapshot, inventory_snapshot},
+    dpr_planner::DprScenarioSearch,
+    workbench::PlannedReplay,
+};
 
 const MAX_CATALOG_BYTES: usize = 8 * 1024 * 1024;
 const CATALOG_FILE: &str = "catalog.json";
@@ -140,6 +138,12 @@ pub struct TeamDprScenarioResult {
     pub target_count: usize,
     pub toughness: Vec<u16>,
     pub result: DprResult,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub search: Option<DprScenarioSearch>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub commands: Option<Vec<Command>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub replay: Option<PlannedReplay>,
 }
 
 #[derive(Serialize)]
@@ -151,6 +155,7 @@ pub struct TeamDprReadiness {
     pub scenarios: Vec<TeamDprScenarioResult>,
 }
 
+#[cfg(test)]
 pub(crate) fn run_dpr_scenarios(
     characters: &[silver_wolf_666_battle_core::OfficialCharacter],
     equipment: &[silver_wolf_666_battle_core::OfficialEquipment],
@@ -168,6 +173,9 @@ pub(crate) fn run_dpr_scenarios(
             target_count: 1,
             toughness: vec![120],
             result: single,
+            search: None,
+            commands: None,
+            replay: None,
         },
         TeamDprScenarioResult {
             id: "three",
@@ -175,6 +183,9 @@ pub(crate) fn run_dpr_scenarios(
             target_count: 3,
             toughness: scenario.toughness.to_vec(),
             result: three,
+            search: None,
+            commands: None,
+            replay: None,
         },
         TeamDprScenarioResult {
             id: "five",
@@ -182,21 +193,11 @@ pub(crate) fn run_dpr_scenarios(
             target_count: 5,
             toughness: vec![30, 30, 120, 30, 30],
             result: five,
+            search: None,
+            commands: None,
+            replay: None,
         },
     ])
-}
-
-pub(crate) fn next_dpr_seed() -> u32 {
-    static COUNTER: AtomicU64 = AtomicU64::new(1);
-    let nanos = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|duration| duration.as_nanos() as u64)
-        .unwrap_or(0);
-    let seq = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let mut mixed = nanos ^ seq.wrapping_mul(0x9e37_79b9_7f4a_7c15);
-    mixed = (mixed ^ (mixed >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
-    mixed = (mixed ^ (mixed >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
-    ((mixed ^ (mixed >> 31)) as u32).max(1)
 }
 
 impl CharacterArchive {
@@ -252,6 +253,7 @@ impl CharacterArchive {
         self.dpr_readiness_with_seed(team_id, 42)
     }
 
+    #[cfg(test)]
     pub fn dpr_readiness_with_seed(
         &self,
         team_id: &str,

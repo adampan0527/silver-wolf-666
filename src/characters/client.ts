@@ -8,7 +8,9 @@ import { describeError, errorCode } from '../training/client';
 import type {
   CharacterStats,
   CharacterSummary,
+  Command,
   DprResult,
+  PlannedReplay,
   TeamSlots,
 } from '../training/client';
 
@@ -63,6 +65,16 @@ export type InventoryLightCone = {
   owner_id: string | null;
 };
 export type SavedTeam = { id: string; name: string; slots: TeamSlots };
+export type DprScenarioSearch = {
+  evaluated: number;
+  budget: number;
+  sample_count: number;
+  mean_total_damage: number;
+  mean_dpr: number;
+  min_total_damage: number;
+  max_total_damage: number;
+  representative_seed: number;
+};
 export type TeamDprScenarioId = 'single' | 'three' | 'five';
 export type TeamDprScenarioResult = {
   id: TeamDprScenarioId;
@@ -70,6 +82,9 @@ export type TeamDprScenarioResult = {
   target_count: number;
   toughness: number[];
   result: DprResult;
+  search?: DprScenarioSearch;
+  commands?: Command[];
+  replay?: PlannedReplay;
 };
 export type TeamDprReadiness = {
   seed: number;
@@ -155,11 +170,8 @@ export const characters = {
     invokeForAccount<SavedTeam>('character_save_team', { id, name, slots }),
   dprReadiness: (teamId: string) =>
     invokeForAccount<TeamDprReadiness>('character_dpr_readiness', { teamId }),
-  dprNextGold: (teamId: string, seed: number) =>
-    invokeForAccount<TeamNextGoldDpr>('character_dpr_next_gold', {
-      teamId,
-      seed,
-    }),
+  dprNextGold: (teamId: string) =>
+    invokeForAccount<TeamNextGoldDpr>('character_dpr_next_gold', { teamId }),
   inventory: () => invokeForAccount<InventoryItem[]>('relic_inventory'),
   async importRelics(file: File) {
     const scope = accountScope();

@@ -11,6 +11,7 @@ mod desktop_relic_export;
 mod desktop_status;
 mod desktop_workbench;
 mod dpr_next_gold;
+mod dpr_planner;
 mod enemy_formations;
 mod official_planner;
 mod official_simulation;

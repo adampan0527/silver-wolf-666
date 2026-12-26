@@ -6,8 +6,7 @@ use std::{collections::HashMap, thread};
 
 #[cfg(test)]
 use choice::ChoiceStep;
-pub(super) use choice::pick_policy_action;
-use choice::{TraceStep, adapt_policy, sample_action};
+pub(super) use choice::{TraceStep, adapt_policy, pick_policy_action, sample_action};
 
 use super::{
     MAX_ROLLOUT_STEPS,
@@ -26,7 +25,7 @@ pub(super) const NRPA_ITERATIONS: usize = 10;
 const NRPA_ALPHA: f64 = 0.75;
 const WEIGHT_CLAMP: f64 = 5.0;
 const WARM_DECAY: f64 = 0.4;
-const SAMPLE_TEMPS: [f64; 5] = [0.65, 0.80, 0.95, 1.10, 1.25];
+pub(super) const SAMPLE_TEMPS: [f64; 5] = [0.65, 0.80, 0.95, 1.10, 1.25];
 
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub(super) struct ActionCode {
@@ -188,7 +187,7 @@ impl NrpaCandidate {
     }
 }
 
-struct FastRng(u64);
+pub(super) struct FastRng(pub(super) u64);
 
 impl FastRng {
     fn next_u64(&mut self) -> u64 {
@@ -433,7 +432,7 @@ pub(super) fn run_worker(
     Ok(best)
 }
 
-fn decayed_policy(source: &PolicyMap) -> PolicyMap {
+pub(super) fn decayed_policy(source: &PolicyMap) -> PolicyMap {
     source
         .iter()
         .map(|(&code, &weight)| (code, weight * WARM_DECAY))

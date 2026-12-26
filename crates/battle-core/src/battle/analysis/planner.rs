@@ -1,6 +1,7 @@
 //! Smart battle rotation planner coordinating baseline policies, parallel NRPA, pilot fallback, and LNS refinement.
 
 mod burst;
+mod dpr;
 mod eval;
 mod lns;
 mod nrpa;
@@ -9,6 +10,10 @@ mod robust;
 #[cfg(test)]
 mod tests;
 
+pub use dpr::{
+    DprSearchOptions, RobustDprSearch, plan_robust_dpr_rotation,
+    plan_robust_dpr_rotation_with_options,
+};
 pub use robust::{RobustVictorySearch, plan_robust_rotation};
 
 use std::num::NonZeroU32;

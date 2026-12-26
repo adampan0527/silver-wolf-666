@@ -2,7 +2,7 @@ use std::num::NonZeroU32;
 
 use serde::Serialize;
 use silver_wolf_666_battle_core::{
-    Battle, Command, LogMode, PreparedBattle, RobustVictorySearch, plan_robust_rotation,
+    Command, PreparedBattle, RobustVictorySearch, plan_robust_rotation,
 };
 use tauri::{AppHandle, Manager};
 
@@ -16,7 +16,7 @@ use crate::official_simulation::{
     CommandError, EnemySource, ResolvedEnemySlot, map_battle_error, prepare_encounter_waves,
     resolve_enemy_source,
 };
-use crate::workbench::{Name, PlannedFrame, PlannedReplay};
+use crate::workbench::{Name, PlannedReplay, build_planned_replay as build_replay};
 
 const SMART_PLAN_BUDGET: NonZeroU32 = NonZeroU32::new(240_000).unwrap();
 
@@ -31,24 +31,8 @@ fn build_planned_replay(
     plan: &PreparedBattle,
     commands: &[Command],
 ) -> Result<PlannedReplay, CommandError> {
-    let mut battle = Battle::start(plan, LogMode::Detailed);
-    let mut frames = Vec::with_capacity(commands.len() + 1);
-    frames.push(PlannedFrame {
-        snapshot: battle.snapshot(),
-        event_count: battle.events().len(),
-    });
-    for command in commands {
-        battle.apply(command).map_err(|error| CommandError {
-            code: map_battle_error(&error),
-        })?;
-        frames.push(PlannedFrame {
-            snapshot: battle.snapshot(),
-            event_count: battle.events().len(),
-        });
-    }
-    Ok(PlannedReplay {
-        frames,
-        events: battle.events().to_vec(),
+    build_replay(plan, commands).map_err(|error| CommandError {
+        code: map_battle_error(&error),
     })
 }
 

@@ -263,9 +263,9 @@ function NamedTeam({
           aria-busy={dprChecking}
           onClick={() => void checkDpr()}
         >
-          {dprChecking ? '正在计算…' : '计算 DPR'}
+          {dprChecking ? '正在排轴计算…' : '计算 DPR'}
         </button>
-        <span className="muted">固定靶场</span>
+        <span className="muted">固定靶场 · 排轴搜索</span>
       </div>
       {dprValue &&
         (dprValue.scenarios.length > 0 ? (
@@ -280,8 +280,7 @@ function NamedTeam({
             return (
               <div className="dpr-output" aria-busy={dprChecking}>
                 <p className="muted">
-                  固定靶场模拟（种子 #{dprValue.seed}
-                  ），已计入配装静态属性与光锥、遗器战斗触发效果；每次计算使用新的随机种子。
+                  固定靶场多局稳健排轴搜索（固定种子均值，结果可复现），已计入配装静态属性与光锥、遗器战斗触发效果。
                 </p>
                 <div
                   className="dpr-scenario-cards"
@@ -290,6 +289,10 @@ function NamedTeam({
                 >
                   {dprValue.scenarios.map((entry) => {
                     const active = entry.id === activeScenario.id;
+                    const rate = entry.search?.mean_dpr ?? entry.result.dpr;
+                    const total =
+                      entry.search?.mean_total_damage ??
+                      entry.result.total_damage;
                     return (
                       <button
                         key={entry.id}
@@ -306,15 +309,15 @@ function NamedTeam({
                           </span>
                         </span>
                         <strong
-                          key={`${entry.id}:${dprValue.seed}`}
+                          key={`${entry.id}:${total}`}
                           className="dpr-scenario-rate numeric ipc-value-flash"
                         >
-                          {dprNumber.format(entry.result.dpr)}
+                          {dprNumber.format(rate)}
                           <span className="muted"> / 轮</span>
                         </strong>
                         <span className="dpr-scenario-total muted numeric">
-                          前 {entry.result.cycles} 轮总计{' '}
-                          {dprNumber.format(entry.result.total_damage)}
+                          前 {entry.result.cycles} 轮均值{' '}
+                          {dprNumber.format(total)}
                         </span>
                       </button>
                     );
@@ -322,14 +325,19 @@ function NamedTeam({
                 </div>
                 <DprResults
                   result={activeScenario.result}
+                  search={activeScenario.search}
+                  commands={activeScenario.commands}
+                  replay={activeScenario.replay}
+                  profiles={catalog.characters}
+                  replayKey={`${teamId}:${activeScenario.id}`}
                   unitName={unitName}
                 />
                 <NextGoldDpr
-                  key={`${teamId}:${dprValue.seed}`}
+                  key={teamId}
                   teamId={teamId}
-                  seed={dprValue.seed}
                   selectedScenario={activeScenario.id}
                   baselineScenarios={dprValue.scenarios}
+                  profiles={catalog.characters}
                   disabled={!canCalculate || locked}
                   unitName={unitName}
                 />

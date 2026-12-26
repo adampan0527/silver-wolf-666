@@ -2,7 +2,10 @@ mod planner;
 
 use std::{cmp::Reverse, collections::BinaryHeap, num::NonZeroU32};
 
-pub use planner::{RobustVictorySearch, plan_robust_rotation, plan_smart_rotation};
+pub use planner::{
+    DprSearchOptions, RobustDprSearch, RobustVictorySearch, plan_robust_dpr_rotation,
+    plan_robust_dpr_rotation_with_options, plan_robust_rotation, plan_smart_rotation,
+};
 
 use serde::Serialize;
 
@@ -127,43 +130,7 @@ pub fn calculate_dpr(
         .collect();
     let middle = &plan.units[plan.ally_count + (targets.len() - 1) / 2].id;
     loop {
-        for hit in battle
-            .dummy_damage
-            .drain(..)
-            .filter(|hit| hit.av_micros < end)
-        {
-            let own_damage =
-                hit.amount - hit.assists.iter().map(|&(_, amount)| amount).sum::<u32>();
-            let credit_actor = match plan.units[hit.actor].kit {
-                Kit::Memosprite { owner } => owner,
-                _ => hit.actor,
-            };
-            let actor = &mut characters[credit_actor];
-            actor.own_damage += u64::from(own_damage);
-            let mut credits = vec![DprCredit {
-                unit_id: actor.unit_id.clone(),
-                amount: own_damage,
-            }];
-            for (owner, amount) in hit.assists {
-                characters[owner].assist_damage += u64::from(amount);
-                credits.push(DprCredit {
-                    unit_id: characters[owner].unit_id.clone(),
-                    amount,
-                });
-            }
-            let target = &mut targets[hit.target - plan.ally_count];
-            target.damage += u64::from(hit.amount);
-            target.hits.push(DprHit {
-                av_micros: hit.av_micros,
-                source_id: plan.units[hit.actor].id.clone(),
-                action: hit.action,
-                enhanced: hit.enhanced,
-                kind: hit.kind,
-                critical: hit.critical,
-                amount: hit.amount,
-                credits,
-            });
-        }
+        drain_dummy_hits(&plan, &mut battle, end, &mut characters, &mut targets);
         if battle.outcome != Outcome::Ongoing || battle.av_micros >= end {
             break;
         }
@@ -179,18 +146,109 @@ pub fn calculate_dpr(
             .ok_or(BattleError::InvalidActor)?;
         battle.apply(command)?;
     }
+    Ok(finalize_dpr_result(cycles, characters, targets))
+}
+
+/// Replays an explicit command sequence against dummies and builds the full attributed `DprResult`.
+pub(super) fn collect_dpr_replay(
+    plan: &PreparedBattle,
+    toughness: &[u16],
+    cycles: NonZeroU32,
+    commands: &[Command],
+) -> Result<DprResult, BattleError> {
+    let plan = plan.with_dummies(toughness)?;
+    let end = (150 + 100 * (u64::from(cycles.get()) - 1)) * AV_MICROS;
+    let mut battle = Battle::start(&plan, LogMode::Off);
+    let mut characters: Vec<_> = plan.units[..plan.ally_count]
+        .iter()
+        .map(|unit| DprCharacter {
+            unit_id: unit.id.clone(),
+            own_damage: 0,
+            assist_damage: 0,
+            dpr: 0.0,
+        })
+        .collect();
+    let mut targets: Vec<_> = toughness
+        .iter()
+        .map(|&max_toughness| DprTarget {
+            max_toughness,
+            damage: 0,
+            hits: Vec::new(),
+        })
+        .collect();
+    drain_dummy_hits(&plan, &mut battle, end, &mut characters, &mut targets);
+    for command in commands {
+        if battle.outcome != Outcome::Ongoing || battle.av_micros >= end {
+            break;
+        }
+        battle.apply(command)?;
+        drain_dummy_hits(&plan, &mut battle, end, &mut characters, &mut targets);
+    }
+    Ok(finalize_dpr_result(cycles, characters, targets))
+}
+
+fn drain_dummy_hits(
+    plan: &PreparedBattle,
+    battle: &mut Battle<'_>,
+    end: u64,
+    characters: &mut [DprCharacter],
+    targets: &mut [DprTarget],
+) {
+    for hit in battle
+        .dummy_damage
+        .drain(..)
+        .filter(|hit| hit.av_micros < end)
+    {
+        let own_damage = hit.amount - hit.assists.iter().map(|&(_, amount)| amount).sum::<u32>();
+        let credit_actor = match plan.units[hit.actor].kit {
+            Kit::Memosprite { owner } => owner,
+            _ => hit.actor,
+        };
+        let actor = &mut characters[credit_actor];
+        actor.own_damage += u64::from(own_damage);
+        let mut credits = vec![DprCredit {
+            unit_id: actor.unit_id.clone(),
+            amount: own_damage,
+        }];
+        for (owner, amount) in hit.assists {
+            characters[owner].assist_damage += u64::from(amount);
+            credits.push(DprCredit {
+                unit_id: characters[owner].unit_id.clone(),
+                amount,
+            });
+        }
+        let target = &mut targets[hit.target - plan.ally_count];
+        target.damage += u64::from(hit.amount);
+        target.hits.push(DprHit {
+            av_micros: hit.av_micros,
+            source_id: plan.units[hit.actor].id.clone(),
+            action: hit.action,
+            enhanced: hit.enhanced,
+            kind: hit.kind,
+            critical: hit.critical,
+            amount: hit.amount,
+            credits,
+        });
+    }
+}
+
+fn finalize_dpr_result(
+    cycles: NonZeroU32,
+    mut characters: Vec<DprCharacter>,
+    targets: Vec<DprTarget>,
+) -> DprResult {
     let rounds = f64::from(cycles.get());
     for character in &mut characters {
         character.dpr = (character.own_damage + character.assist_damage) as f64 / rounds;
     }
     let total_damage: u64 = targets.iter().map(|target| target.damage).sum();
-    Ok(DprResult {
+    DprResult {
         cycles: cycles.get(),
         total_damage,
         dpr: total_damage as f64 / rounds,
         characters,
         targets,
-    })
+    }
 }
 
 fn offensive_priority(battle: &Battle<'_>, command: &Command) -> u8 {
