@@ -285,6 +285,7 @@ fn enhanced_skill_spends_scourge_ignores_skill_points_and_uses_the_e2_extra_turn
     let mut battle = Battle::start(&prepared, LogMode::Detailed);
     transform(&mut battle, 12);
     assert!(battle.in_extra_turn(0));
+    assert!(battle.duplicate_legal_ability_actions().is_empty());
     let av = battle.av_micros;
     act(&mut battle, FORM, Action::EnhancedSkill, None);
     assert_eq!(battle.av_micros, av);

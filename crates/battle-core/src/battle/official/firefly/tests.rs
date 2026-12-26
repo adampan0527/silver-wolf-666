@@ -380,6 +380,7 @@ fn firefly_combustion_exposes_only_skill_not_duplicate_enhanced_skill() {
     assert!(actions.contains(&Action::Basic));
     assert!(actions.contains(&Action::Skill));
     assert!(!actions.contains(&Action::EnhancedSkill));
+    assert!(battle.duplicate_legal_ability_actions().is_empty());
     assert!(matches!(
         battle.check_action(0, Action::EnhancedSkill),
         Err(BattleError::IllegalTiming)

@@ -8,6 +8,8 @@ use crate::{character_archive::CharacterArchive, workbench_tests::TestData};
 const EXAMPLE: &str = include_str!("../../contracts/battle-session.v1.example.json");
 
 #[cfg(bundled_catalog)]
+mod action_contract;
+#[cfg(bundled_catalog)]
 mod archer;
 mod archive_import;
 #[cfg(bundled_catalog)]
