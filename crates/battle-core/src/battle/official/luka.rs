@@ -5,7 +5,8 @@ use super::super::{
     periodic::{DotScale, SkillDot},
 };
 use super::{
-    Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit, SkillPoints,
+    BaseAction, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit,
+    SkillPoints,
 };
 use crate::{
     Action, BattleError, DamageKind,
@@ -201,9 +202,9 @@ impl Mechanics for Luka {
         &self,
         battle: &Battle<'_>,
         actor: usize,
-        action: Action,
+        slot: BaseAction,
     ) -> Option<&OfficialAbility> {
-        (action == Action::Basic && battle.units[actor].luka_state.fighting_will >= ENHANCED_COST)
+        (slot == BaseAction::Basic && battle.units[actor].luka_state.fighting_will >= ENHANCED_COST)
             .then_some(&self.enhanced_basic)
     }
 

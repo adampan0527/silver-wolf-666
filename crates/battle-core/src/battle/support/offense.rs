@@ -458,9 +458,7 @@ impl Battle<'_> {
         target: Option<usize>,
         ability: Ability<'_>,
     ) {
-        if !self.tracks_skill_copies
-            || !matches!(self.action, Some(Action::Skill | Action::EnhancedSkill))
-        {
+        if !self.tracks_skill_copies || !self.action.is_some_and(Action::is_skill) {
             return;
         }
         for owner in self.allies() {

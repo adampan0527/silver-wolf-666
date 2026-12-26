@@ -7,7 +7,8 @@ use crate::{
 
 use super::{
     super::{Battle, resolve::FollowUpAttack, support::AllyBuffKind},
-    Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit, SkillPoints,
+    BaseAction, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit,
+    SkillPoints,
 };
 
 #[cfg(test)]
@@ -284,9 +285,9 @@ impl Mechanics for Qingque {
         &self,
         battle: &Battle<'_>,
         actor: usize,
-        action: Action,
+        slot: BaseAction,
     ) -> Option<&OfficialAbility> {
-        (action == Action::Basic && battle.units[actor].qingque_state.hand == JadeHand::Hidden)
+        (slot == BaseAction::Basic && battle.units[actor].qingque_state.hand == JadeHand::Hidden)
             .then_some(&self.enhanced_basic)
     }
 

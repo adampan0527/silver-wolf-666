@@ -7,7 +7,8 @@ use crate::{
 
 use super::{
     super::{Battle, resolve::FollowUpAttack, support::AllyBuffKind},
-    Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit, SkillPoints,
+    BaseAction, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit,
+    SkillPoints,
 };
 
 #[cfg(test)]
@@ -218,10 +219,10 @@ impl Mechanics for MarchHunt {
         &self,
         battle: &Battle<'_>,
         actor: usize,
-        action: Action,
+        slot: BaseAction,
     ) -> Option<&OfficialAbility> {
         let state = &battle.units[actor].march_hunt_state;
-        (action == Action::Basic && state.enhanced()).then_some(if state.ultimate_armed {
+        (slot == BaseAction::Basic && state.enhanced()).then_some(if state.ultimate_armed {
             &self.empowered
         } else {
             &self.enhanced

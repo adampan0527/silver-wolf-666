@@ -7,8 +7,8 @@ use crate::{
 
 use super::{
     super::{Battle, resolve::DamageTargetAura},
-    CombatPath, Mechanics, MemospriteProfile, OfficialAbility, OfficialCharacter, OfficialKit,
-    SkillPoints,
+    BaseAction, CombatPath, ExtraAction, Mechanics, MemospriteProfile, OfficialAbility,
+    OfficialCharacter, OfficialKit, SkillPoints,
 };
 
 mod ode;
@@ -604,15 +604,19 @@ impl Mechanics for Cyrene {
         &self,
         battle: &Battle<'_>,
         actor: usize,
-        action: Action,
+        slot: BaseAction,
     ) -> Option<&OfficialAbility> {
-        match action {
-            Action::Basic if battle.units[actor].cyrene_state.transformed => {
-                Some(&self.enhanced_basic)
-            }
-            Action::EnhancedUltimate => Some(&self.directed_ultimate),
-            _ => None,
-        }
+        (slot == BaseAction::Basic && battle.units[actor].cyrene_state.transformed)
+            .then_some(&self.enhanced_basic)
+    }
+
+    fn extra_ability(
+        &self,
+        _: &Battle<'_>,
+        _: usize,
+        slot: ExtraAction,
+    ) -> Option<&OfficialAbility> {
+        (slot == ExtraAction::EnhancedUltimate).then_some(&self.directed_ultimate)
     }
 
     fn before_action(

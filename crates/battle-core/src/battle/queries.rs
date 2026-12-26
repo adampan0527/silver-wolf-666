@@ -17,8 +17,64 @@ impl<'a> Battle<'a> {
     }
 
     pub(in crate::battle) fn is_enhanced_action(&self, actor: usize, action: Action) -> bool {
-        self.mechanics(actor)
-            .is_some_and(|rules| rules.is_enhanced_action(self, actor, action))
+        official::BaseAction::from_action(action).is_some_and(|slot| {
+            self.mechanics(actor)
+                .is_some_and(|rules| rules.is_enhanced_action(self, actor, slot))
+        })
+    }
+
+    fn resolve_official_ability<'b>(
+        &self,
+        actor: usize,
+        kit: &'b official::OfficialKit,
+        action: Action,
+    ) -> Option<&'b official::OfficialAbility> {
+        if let Some(slot) = official::BaseAction::from_action(action) {
+            Some(
+                kit.mechanics
+                    .ability_override(self, actor, slot)
+                    .unwrap_or_else(|| kit.base_ability(slot)),
+            )
+        } else if let Some(slot) = official::ExtraAction::from_action(action) {
+            kit.mechanics.extra_ability(self, actor, slot)
+        } else {
+            None
+        }
+    }
+
+    /// Returns `(actor_id, first_action, second_action)` whenever two distinct legal actions
+    /// for the same official unit resolve to the exact same `&OfficialAbility` instance.
+    pub fn duplicate_legal_ability_actions(&self) -> Vec<(String, Action, Action)> {
+        let mut seen = Vec::<(usize, Action)>::new();
+        for cmd in self.legal_actions() {
+            let Some(actor) = self
+                .allies()
+                .find(|&unit| self.plan.units[unit].id == cmd.actor_id)
+            else {
+                continue;
+            };
+            if !seen.contains(&(actor, cmd.action)) {
+                seen.push((actor, cmd.action));
+            }
+        }
+        let mut resolved = Vec::<(usize, Action, *const official::OfficialAbility)>::new();
+        for (actor, action) in seen {
+            let Kit::Official(kit) = &self.plan.units[actor].kit else {
+                continue;
+            };
+            if let Some(ability) = self.resolve_official_ability(actor, kit, action) {
+                resolved.push((actor, action, ability));
+            }
+        }
+        let mut duplicates = Vec::new();
+        for (i, &(actor_a, action_a, ptr_a)) in resolved.iter().enumerate() {
+            for &(actor_b, action_b, ptr_b) in &resolved[i + 1..] {
+                if actor_a == actor_b && std::ptr::eq(ptr_a, ptr_b) {
+                    duplicates.push((self.plan.units[actor_a].id.clone(), action_a, action_b));
+                }
+            }
+        }
+        duplicates
     }
 
     pub(in crate::battle) fn check_action(
@@ -61,11 +117,9 @@ impl<'a> Battle<'a> {
                     | Action::ElationSkill => SkillPoints::Unchanged,
                 },
             ),
-            Kit::Official(kit) => kit
-                .mechanics
-                .ability_override(self, actor, action)
+            Kit::Official(kit) => self
+                .resolve_official_ability(actor, kit, action)
                 .map(official::OfficialAbility::resolve)
-                .or_else(|| kit.ability(action))
                 .ok_or(BattleError::IllegalTiming)?,
             Kit::Enemy(_) | Kit::OfficialEnemy(_) | Kit::Dummy { .. } | Kit::Memosprite { .. } => {
                 return Err(BattleError::InvalidActor);

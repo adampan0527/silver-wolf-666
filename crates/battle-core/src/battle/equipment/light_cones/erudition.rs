@@ -64,7 +64,7 @@ pub(super) fn after_action(battle: &mut Battle<'_>, actor: usize, action: Action
         return;
     };
     match cone.cone_id.as_str() {
-        "cone.20013" if matches!(action, Action::Skill | Action::EnhancedSkill) => {
+        "cone.20013" if action.is_skill() => {
             let turn = battle.units[actor].normal_turns;
             if battle.units[actor].equipment_state.lc_cooldown_turn != turn + 1 {
                 battle.units[actor].equipment_state.lc_cooldown_turn = turn + 1;
@@ -100,9 +100,7 @@ pub(super) fn after_action(battle: &mut Battle<'_>, actor: usize, action: Action
                 Some("cone.21045"),
             );
         }
-        "cone.23010"
-            if matches!(action, Action::Skill | Action::EnhancedSkill) || action.is_ultimate() =>
-        {
+        "cone.23010" if action.is_skill() || action.is_ultimate() => {
             battle.units[actor].equipment_state.lc_flag = true;
         }
         "cone.23028" if action == Action::Basic => {

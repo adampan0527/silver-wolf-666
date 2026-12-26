@@ -7,7 +7,8 @@ use crate::{
 
 use super::{
     super::{Battle, support::AllyBuffKind},
-    Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit, SkillPoints,
+    ExtraAction, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit,
+    SkillPoints,
 };
 
 #[cfg(test)]
@@ -152,13 +153,13 @@ impl Mechanics for Argenti {
         }
     }
 
-    fn ability_override(
+    fn extra_ability(
         &self,
         _: &Battle<'_>,
         _: usize,
-        action: Action,
+        slot: ExtraAction,
     ) -> Option<&OfficialAbility> {
-        (action == Action::EnhancedUltimate).then_some(&self.enhanced_ultimate)
+        (slot == ExtraAction::EnhancedUltimate).then_some(&self.enhanced_ultimate)
     }
 
     fn dpr_priority(

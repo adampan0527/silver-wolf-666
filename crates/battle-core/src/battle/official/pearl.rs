@@ -12,8 +12,8 @@ use super::{
         resolve::ElationHit,
         support::{OffenseContext, percentage_of},
     },
-    CombatPath, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit,
-    SkillPoints,
+    BaseAction, CombatPath, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter,
+    OfficialKit, SkillPoints,
     healing::Healing,
 };
 
@@ -370,9 +370,9 @@ impl Mechanics for Pearl {
         &self,
         battle: &Battle<'_>,
         actor: usize,
-        action: Action,
+        slot: BaseAction,
     ) -> Option<&OfficialAbility> {
-        if action != Action::Basic {
+        if slot != BaseAction::Basic {
             return None;
         }
         let learning = battle.units[actor].pearl_state.learning?;

@@ -10,7 +10,8 @@ use super::{
         Battle,
         periodic::{DotScale, SkillDot},
     },
-    Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit, SkillPoints,
+    BaseAction, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit,
+    SkillPoints,
 };
 
 #[cfg(test)]
@@ -201,9 +202,9 @@ impl Mechanics for Hook {
         &self,
         battle: &Battle<'_>,
         actor: usize,
-        action: Action,
+        slot: BaseAction,
     ) -> Option<&OfficialAbility> {
-        is_enhanced(battle, actor, action).then_some(&self.enhanced)
+        (slot == BaseAction::Skill && battle.units[actor].charged_skill).then_some(&self.enhanced)
     }
 
     fn before_action(

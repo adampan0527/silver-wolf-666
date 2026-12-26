@@ -256,10 +256,9 @@ impl Battle<'_> {
                             3
                         } else if kind == DamageKind::FollowUp
                             || matches!(self.plan.units[actor].kit, Kit::Memosprite { .. })
-                            || matches!(
-                                origin,
-                                Some(Action::Skill | Action::EnhancedSkill | Action::AssistSkill)
-                            )
+                            || origin.is_some_and(|action| {
+                                action.is_skill() || action == Action::AssistSkill
+                            })
                         {
                             2
                         } else if matches!(origin, Some(Action::Basic)) {

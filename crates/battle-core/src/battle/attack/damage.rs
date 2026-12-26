@@ -145,8 +145,7 @@ impl Battle<'_> {
             break_damage: from_break || kind.is_break(),
             follow_up: self.is_follow_up_damage(actor, origin, kind),
             ultimate: self.is_ultimate_damage(actor, event),
-            direct_skill: kind == DamageKind::Direct
-                && matches!(origin, Some(Action::Skill | Action::EnhancedSkill)),
+            direct_skill: kind == DamageKind::Direct && origin.is_some_and(Action::is_skill),
             summon: self.memosprite_owner(actor).is_some()
                 || self
                     .mechanics(actor)

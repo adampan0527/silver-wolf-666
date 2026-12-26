@@ -7,7 +7,8 @@ use crate::{
 
 use super::{
     super::{Battle, support::AllyBuffKind},
-    Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit, SkillPoints,
+    BaseAction, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit,
+    SkillPoints,
 };
 
 #[cfg(test)]
@@ -126,13 +127,13 @@ impl Mechanics for Yukong {
         &self,
         battle: &Battle<'_>,
         actor: usize,
-        action: Action,
+        slot: BaseAction,
     ) -> Option<&OfficialAbility> {
-        (action == Action::Basic && Self::talent_ready(battle, actor))
+        (slot == BaseAction::Basic && Self::talent_ready(battle, actor))
             .then_some(&self.enhanced_basic)
     }
 
-    fn is_enhanced_action(&self, _battle: &Battle<'_>, _actor: usize, _action: Action) -> bool {
+    fn is_enhanced_action(&self, _battle: &Battle<'_>, _actor: usize, _slot: BaseAction) -> bool {
         false
     }
 

@@ -7,8 +7,8 @@ use crate::{
 
 use super::{
     super::{Battle, SummonTurn, combat_status::DebuffKind, resolve::DamageTargetAura},
-    CombatPath, Mechanics, MechanicsStats, MemospriteProfile, OfficialAbility, OfficialCharacter,
-    OfficialKit, SkillPoints,
+    BaseAction, CombatPath, Mechanics, MechanicsStats, MemospriteProfile, OfficialAbility,
+    OfficialCharacter, OfficialKit, SkillPoints,
 };
 
 #[cfg(test)]
@@ -388,9 +388,9 @@ impl Mechanics for Aglaea {
         &self,
         battle: &Battle<'_>,
         owner: usize,
-        action: Action,
+        slot: BaseAction,
     ) -> Option<&OfficialAbility> {
-        (action == Action::Basic && in_stance(battle, owner)).then_some(&self.joint_basic)
+        (slot == BaseAction::Basic && in_stance(battle, owner)).then_some(&self.joint_basic)
     }
 
     fn resolve_special_attack(&self, battle: &mut Battle<'_>, owner: usize, target: usize) {

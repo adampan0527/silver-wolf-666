@@ -11,7 +11,8 @@ use super::{
         resolve::DamageTargetAura,
         support::{AllyBuffKind, percentage_of},
     },
-    Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit, SkillPoints,
+    BaseAction, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit,
+    SkillPoints,
 };
 
 #[cfg(test)]
@@ -376,13 +377,13 @@ impl Mechanics for Sparkle {
         &self,
         battle: &Battle<'_>,
         actor: usize,
-        action: Action,
+        slot: BaseAction,
     ) -> Option<&OfficialAbility> {
-        (action == Action::Skill && battle.units[actor].sparkle_state.free_skill)
+        (slot == BaseAction::Skill && battle.units[actor].sparkle_state.free_skill)
             .then_some(&self.free_skill)
     }
 
-    fn is_enhanced_action(&self, _battle: &Battle<'_>, _actor: usize, _action: Action) -> bool {
+    fn is_enhanced_action(&self, _battle: &Battle<'_>, _actor: usize, _slot: BaseAction) -> bool {
         false
     }
 

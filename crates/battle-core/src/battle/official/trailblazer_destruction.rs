@@ -7,7 +7,8 @@ use crate::{
 
 use super::{
     super::{Battle, support::percentage_of},
-    Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit, SkillPoints,
+    ExtraAction, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit,
+    SkillPoints,
 };
 
 #[cfg(test)]
@@ -140,13 +141,13 @@ fn add_talent_stack(battle: &mut Battle<'_>, actor: usize) {
 }
 
 impl Mechanics for DestructionTrailblazer {
-    fn ability_override(
+    fn extra_ability(
         &self,
         _: &Battle<'_>,
         _: usize,
-        action: Action,
+        slot: ExtraAction,
     ) -> Option<&OfficialAbility> {
-        (action == Action::EnhancedUltimate).then_some(&self.blast_ultimate)
+        (slot == ExtraAction::EnhancedUltimate).then_some(&self.blast_ultimate)
     }
 
     fn dpr_priority(

@@ -7,7 +7,8 @@ use crate::{
 
 use super::{
     super::{Battle, combat_status::DebuffKind},
-    Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit, SkillPoints,
+    BaseAction, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit,
+    SkillPoints,
 };
 
 #[cfg(test)]
@@ -220,9 +221,9 @@ impl Mechanics for Rappa {
         &self,
         battle: &Battle<'_>,
         actor: usize,
-        action: Action,
+        slot: BaseAction,
     ) -> Option<&OfficialAbility> {
-        (action == Action::Basic && sealed(battle, actor)).then_some(&self.enhanced_basic)
+        (slot == BaseAction::Basic && sealed(battle, actor)).then_some(&self.enhanced_basic)
     }
 
     fn after_action(

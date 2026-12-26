@@ -155,7 +155,7 @@ fn fugue_skill_refunds_once_enhances_basic_and_only_blesses_the_latest_target() 
         battle
             .mechanics(0)
             .unwrap()
-            .ability_override(&battle, 0, Action::Basic)
+            .ability_override(&battle, 0, BaseAction::Basic)
             .is_none()
     );
 }

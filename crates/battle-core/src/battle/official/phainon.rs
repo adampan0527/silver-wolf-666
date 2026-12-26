@@ -10,8 +10,8 @@ use super::{
         Battle, GAUGE_FULL, SummonTurn,
         support::{AllyBuffKind, percentage_of},
     },
-    CombatPath, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit,
-    SkillPoints,
+    BaseAction, CombatPath, ExtraAction, Mechanics, MechanicsStats, OfficialAbility,
+    OfficialCharacter, OfficialKit, SkillPoints,
 };
 
 pub(super) const FORM: &str = "character.1408";
@@ -358,19 +358,28 @@ impl Mechanics for Phainon {
         &self,
         battle: &Battle<'_>,
         actor: usize,
-        action: Action,
+        slot: BaseAction,
     ) -> Option<&OfficialAbility> {
         if !transformed(battle, actor) {
             return None;
         }
-        match action {
-            Action::Basic => Some(&self.enhanced_basic),
-            Action::Skill => Some(&self.calamity),
-            Action::EnhancedSkill if battle.units[actor].phainon_state.scourge > 0 => {
-                Some(&self.verdict)
-            }
-            _ => None,
+        match slot {
+            BaseAction::Basic => Some(&self.enhanced_basic),
+            BaseAction::Skill => Some(&self.calamity),
+            BaseAction::Ultimate => None,
         }
+    }
+
+    fn extra_ability(
+        &self,
+        battle: &Battle<'_>,
+        actor: usize,
+        slot: ExtraAction,
+    ) -> Option<&OfficialAbility> {
+        (transformed(battle, actor)
+            && slot == ExtraAction::EnhancedSkill
+            && battle.units[actor].phainon_state.scourge > 0)
+            .then_some(&self.verdict)
     }
 
     fn after_action(

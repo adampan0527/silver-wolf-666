@@ -7,7 +7,8 @@ use crate::{
 
 use super::super::Battle;
 use super::{
-    Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit, SkillPoints,
+    BaseAction, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit,
+    SkillPoints,
 };
 
 #[cfg(test)]
@@ -327,9 +328,9 @@ impl Mechanics for DanHengIl {
         &self,
         battle: &Battle<'_>,
         actor: usize,
-        action: Action,
+        slot: BaseAction,
     ) -> Option<&OfficialAbility> {
-        if action != Action::Basic {
+        if slot != BaseAction::Basic {
             return None;
         }
         let tier = battle.units[actor].dan_heng_il_state.tier.cost();

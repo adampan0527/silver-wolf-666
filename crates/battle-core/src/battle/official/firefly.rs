@@ -7,8 +7,8 @@ use crate::{
 
 use super::{
     super::{Battle, SummonTurn, resolve::gauge_for, support::percentage_of},
-    CombatPath, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit,
-    SkillPoints,
+    BaseAction, CombatPath, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter,
+    OfficialKit, SkillPoints,
 };
 
 #[cfg(test)]
@@ -287,16 +287,15 @@ impl Mechanics for Firefly {
         &self,
         battle: &Battle<'_>,
         owner: usize,
-        action: Action,
+        slot: BaseAction,
     ) -> Option<&OfficialAbility> {
         if !combustion(battle, owner) {
             return None;
         }
-        match action {
-            Action::AssistSkill | Action::ElationSkill => None,
-            Action::Basic => Some(&self.enhanced_basic),
-            Action::Skill => Some(&self.enhanced_skill),
-            Action::EnhancedSkill | Action::Ultimate | Action::EnhancedUltimate => None,
+        match slot {
+            BaseAction::Basic => Some(&self.enhanced_basic),
+            BaseAction::Skill => Some(&self.enhanced_skill),
+            BaseAction::Ultimate => None,
         }
     }
 

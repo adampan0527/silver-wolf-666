@@ -73,7 +73,7 @@ pub(super) fn after_action(battle: &mut Battle<'_>, actor: usize, action: Action
         return;
     };
     if cone.cone_id == "cone.23023"
-        && matches!(action, Action::Skill | Action::EnhancedSkill)
+        && action.is_skill()
         && battle.allies().any(|a| !battle.units[a].shields.is_empty())
     {
         battle.apply_ally_buff_with_id(

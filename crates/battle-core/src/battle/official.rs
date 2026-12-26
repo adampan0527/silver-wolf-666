@@ -175,7 +175,9 @@ pub(super) use {
 };
 pub(super) use {
     mechanics::{Mechanics, MechanicsStats},
-    types::{MemospriteProfile, OfficialAbility, OfficialKit, SkillPoints},
+    types::{
+        BaseAction, ExtraAction, MemospriteProfile, OfficialAbility, OfficialKit, SkillPoints,
+    },
 };
 
 use crate::BattleError;

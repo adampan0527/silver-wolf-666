@@ -116,7 +116,7 @@ pub(super) fn after_action(battle: &mut Battle<'_>, actor: usize, action: Action
                 }
             }
         }
-        "cone.23059" if matches!(action, Action::Skill | Action::EnhancedSkill) => {
+        "cone.23059" if action.is_skill() => {
             let dur = cone.param_u32(2);
             let cd = cone.param_bp(3);
             for target in targets {

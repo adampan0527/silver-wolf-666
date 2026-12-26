@@ -19,6 +19,13 @@ impl Action {
     pub const fn is_ultimate(self) -> bool {
         matches!(self, Self::Ultimate | Self::EnhancedUltimate)
     }
+
+    /// Returns whether this action occupies a Skill slot (`Skill` or `EnhancedSkill`).
+    /// Note: Archer's turn-ending `EnhancedSkill` returns early via `ends_turn_without_ability`
+    /// before skill hooks or damage run.
+    pub const fn is_skill(self) -> bool {
+        matches!(self, Self::Skill | Self::EnhancedSkill)
+    }
 }
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]

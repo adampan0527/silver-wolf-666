@@ -385,7 +385,7 @@ fn qingque_skill_spends_feed_sparkles_single_turn_and_dpr_replays() {
         act(&mut battle, FORM, Action::Skill, None);
         assert!(
             sparkle_rules
-                .ability_override(&battle, 1, Action::Skill)
+                .ability_override(&battle, 1, BaseAction::Skill)
                 .is_none()
         );
     }
@@ -393,7 +393,7 @@ fn qingque_skill_spends_feed_sparkles_single_turn_and_dpr_replays() {
     assert_eq!(battle.snapshot().skill_points, 5);
     assert!(
         sparkle_rules
-            .ability_override(&battle, 1, Action::Skill)
+            .ability_override(&battle, 1, BaseAction::Skill)
             .is_some()
     );
     act(&mut battle, FORM, Action::Basic, Some(CENTER));
@@ -454,7 +454,7 @@ fn qingque_repeated_skills_do_not_end_an_already_active_extra_turn() {
         battle
             .mechanics(0)
             .unwrap()
-            .ability_override(&battle, 0, Action::Skill)
+            .ability_override(&battle, 0, BaseAction::Skill)
             .is_some()
     );
     act(&mut battle, FORM, Action::Basic, Some(CENTER));

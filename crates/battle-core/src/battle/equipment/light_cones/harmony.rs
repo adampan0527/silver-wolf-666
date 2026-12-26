@@ -72,7 +72,7 @@ pub(super) fn before_action(
         return;
     };
     let is_ult = action.is_ultimate();
-    let is_skill = matches!(action, Action::Skill | Action::EnhancedSkill);
+    let is_skill = action.is_skill();
     let targets_ally = matches!(
         target_mode,
         Target::Ally | Target::OtherAlly | Target::AllAllies | Target::SelfOnly
@@ -151,7 +151,7 @@ pub(super) fn after_action(
         return;
     };
     let is_ult = action.is_ultimate();
-    let is_skill = matches!(action, Action::Skill | Action::EnhancedSkill);
+    let is_skill = action.is_skill();
     let single_ally = matches!(target_mode, Target::Ally | Target::OtherAlly)
         .then_some(primary_target)
         .flatten()

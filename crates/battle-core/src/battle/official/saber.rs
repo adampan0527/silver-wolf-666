@@ -7,7 +7,8 @@ use crate::{
 
 use super::{
     super::{Battle, support::AllyBuffKind},
-    Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit, SkillPoints,
+    BaseAction, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit,
+    SkillPoints,
 };
 
 #[cfg(test)]
@@ -284,9 +285,9 @@ impl Mechanics for Saber {
         &self,
         battle: &Battle<'_>,
         owner: usize,
-        action: Action,
+        slot: BaseAction,
     ) -> Option<&OfficialAbility> {
-        if action != Action::Basic || !battle.units[owner].saber_state.enhanced_basic_ready {
+        if slot != BaseAction::Basic || !battle.units[owner].saber_state.enhanced_basic_ready {
             return None;
         }
         let enemies = battle

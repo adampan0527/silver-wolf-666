@@ -52,7 +52,7 @@ pub(super) fn after_action(battle: &mut Battle<'_>, actor: usize, action: Action
         return;
     };
     let is_basic = action == Action::Basic;
-    let is_skill = matches!(action, Action::Skill | Action::EnhancedSkill);
+    let is_skill = action.is_skill();
     let is_ult = action.is_ultimate();
 
     match cone.cone_id.as_str() {

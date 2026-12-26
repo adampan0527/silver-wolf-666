@@ -7,7 +7,8 @@ use crate::{
 
 use super::{
     super::{Battle, support::AllyBuffKind},
-    Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit, SkillPoints,
+    BaseAction, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit,
+    SkillPoints,
 };
 
 #[cfg(test)]
@@ -332,9 +333,9 @@ impl Mechanics for TheHerta {
         &self,
         battle: &Battle<'_>,
         owner: usize,
-        action: Action,
+        slot: BaseAction,
     ) -> Option<&OfficialAbility> {
-        (action == Action::Skill && battle.units[owner].the_herta_state.inspiration > 0)
+        (slot == BaseAction::Skill && battle.units[owner].the_herta_state.inspiration > 0)
             .then_some(&self.enhanced_skill)
     }
 

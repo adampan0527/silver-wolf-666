@@ -13,8 +13,8 @@ use super::{
         resolve::{DamageTargetAura, ElationHit},
         support::percentage_of,
     },
-    CombatPath, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit,
-    SkillPoints,
+    BaseAction, CombatPath, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter,
+    OfficialKit, SkillPoints,
 };
 
 #[cfg(test)]
@@ -471,9 +471,9 @@ impl Mechanics for SilverWolf999 {
         &self,
         battle: &Battle<'_>,
         actor: usize,
-        action: Action,
+        slot: BaseAction,
     ) -> Option<&OfficialAbility> {
-        (action == Action::Basic && state(battle, actor).godmode.is_some())
+        (slot == BaseAction::Basic && state(battle, actor).godmode.is_some())
             .then_some(&self.enhanced)
     }
 

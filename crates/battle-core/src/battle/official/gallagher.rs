@@ -2,7 +2,8 @@ use std::sync::Arc;
 
 use super::{
     super::{Battle, combat_status::DebuffKind, support::AllyBuffKind},
-    Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit, SkillPoints,
+    BaseAction, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit,
+    SkillPoints,
 };
 use crate::{
     Action, BattleError, DamageKind,
@@ -184,9 +185,9 @@ impl Mechanics for Gallagher {
         &self,
         battle: &Battle<'_>,
         actor: usize,
-        action: Action,
+        slot: BaseAction,
     ) -> Option<&OfficialAbility> {
-        (action == Action::Basic && battle.units[actor].gallagher_state.enhanced_basic)
+        (slot == BaseAction::Basic && battle.units[actor].gallagher_state.enhanced_basic)
             .then_some(&self.enhanced_basic)
     }
 

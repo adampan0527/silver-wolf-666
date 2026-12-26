@@ -67,8 +67,7 @@ impl Battle<'_> {
         if self.has_stage_buff(AS_RUINOUS_EMBERS_ID) {
             if event.kind == DamageKind::Elation {
                 vuln = vuln.saturating_add(1_500);
-            } else if event.kind == DamageKind::Direct
-                && matches!(event.origin, Some(Action::Skill | Action::EnhancedSkill))
+            } else if event.kind == DamageKind::Direct && event.origin.is_some_and(Action::is_skill)
             {
                 vuln = vuln.saturating_add(2_500);
             }

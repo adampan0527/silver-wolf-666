@@ -212,7 +212,7 @@ fn dan_heng_il_squama_pays_first_and_notifies_sparkle_once_for_all_three_points(
     assert_eq!(battle.skill_points, 1);
     assert!(
         sparkle_rules
-            .ability_override(&battle, 1, Action::Skill)
+            .ability_override(&battle, 1, BaseAction::Skill)
             .is_none()
     );
     act(&mut battle, FORM, Action::Basic, Some(CENTER));
@@ -221,7 +221,7 @@ fn dan_heng_il_squama_pays_first_and_notifies_sparkle_once_for_all_three_points(
     assert_eq!(battle.ordinary_actor(), Some(SPARKLE));
     assert!(
         sparkle_rules
-            .ability_override(&battle, 1, Action::Skill)
+            .ability_override(&battle, 1, BaseAction::Skill)
             .is_some()
     );
     act(&mut battle, SPARKLE, Action::Skill, Some(FORM));

@@ -7,8 +7,8 @@ use crate::{
 
 use super::{
     super::{Battle, resolve::JointFollowUpAttack, support::AllyBuffKind},
-    Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit, SkillPoints,
-    archer,
+    ExtraAction, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit,
+    SkillPoints, archer,
 };
 
 #[cfg(test)]
@@ -338,13 +338,13 @@ impl Mechanics for Rin {
         self.on_skill_point_change(battle, owner, actor, points);
     }
 
-    fn ability_override(
+    fn extra_ability(
         &self,
         _: &Battle<'_>,
         _: usize,
-        action: Action,
+        slot: ExtraAction,
     ) -> Option<&OfficialAbility> {
-        (action == Action::EnhancedSkill).then_some(&self.enhanced_skill)
+        (slot == ExtraAction::EnhancedSkill).then_some(&self.enhanced_skill)
     }
 
     fn before_action(

@@ -96,7 +96,7 @@ pub(super) fn after_action(battle: &mut Battle<'_>, actor: usize, action: Action
     let Some(cone) = battle.plan.units[actor].equipment.light_cone.clone() else {
         return;
     };
-    if cone.cone_id == "cone.23046" && matches!(action, Action::Skill | Action::EnhancedSkill) {
+    if cone.cone_id == "cone.23046" && action.is_skill() {
         let max_s = cone.param_u8(4);
         let s = &mut battle.units[actor].equipment_state.lc_stacks;
         *s = (*s + 1).min(max_s);

@@ -7,8 +7,8 @@ use crate::{
 
 use super::{
     super::{Battle, SummonTurn, support::percentage_of},
-    CombatPath, Mechanics, MechanicsStats, MemospriteProfile, OfficialAbility, OfficialCharacter,
-    OfficialKit, SkillPoints,
+    BaseAction, CombatPath, Mechanics, MechanicsStats, MemospriteProfile, OfficialAbility,
+    OfficialCharacter, OfficialKit, SkillPoints,
 };
 
 #[cfg(test)]
@@ -372,9 +372,9 @@ impl Mechanics for RemembranceTrailblazer {
         &self,
         battle: &Battle<'_>,
         owner: usize,
-        action: Action,
+        slot: BaseAction,
     ) -> Option<&OfficialAbility> {
-        (action == Action::Basic
+        (slot == BaseAction::Basic
             && battle.active_memosprite(owner).is_some()
             && battle.units[owner].remembrance_trailblazer_state.epic > 0)
             .then_some(&self.joint_basic)

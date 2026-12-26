@@ -7,7 +7,8 @@ use crate::{
 
 use super::{
     super::{Battle, combat_status::DebuffKind, support::percentage_of},
-    Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit, SkillPoints,
+    BaseAction, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit,
+    SkillPoints,
 };
 
 #[cfg(test)]
@@ -364,9 +365,9 @@ impl Mechanics for Mydei {
         &self,
         battle: &Battle<'_>,
         actor: usize,
-        action: Action,
+        slot: BaseAction,
     ) -> Option<&OfficialAbility> {
-        if action != Action::Skill || !battle.units[actor].mydei_state.vendetta {
+        if slot != BaseAction::Skill || !battle.units[actor].mydei_state.vendetta {
             return None;
         }
         Some(if Self::godslayer_ready(battle, actor) {

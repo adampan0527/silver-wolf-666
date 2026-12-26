@@ -10,8 +10,8 @@ use super::{
         Battle, SummonTurn,
         support::{AllyBuffKind, percentage_of},
     },
-    CombatPath, Mechanics, MechanicsStats, MemospriteProfile, OfficialAbility, OfficialCharacter,
-    OfficialKit, SkillPoints,
+    BaseAction, CombatPath, Mechanics, MechanicsStats, MemospriteProfile, OfficialAbility,
+    OfficialCharacter, OfficialKit, SkillPoints,
 };
 
 #[cfg(test)]
@@ -422,9 +422,9 @@ impl Mechanics for Castorice {
         &self,
         battle: &Battle<'_>,
         owner: usize,
-        action: Action,
+        slot: BaseAction,
     ) -> Option<&OfficialAbility> {
-        (action == Action::Skill && battle.active_memosprite(owner).is_some())
+        (slot == BaseAction::Skill && battle.active_memosprite(owner).is_some())
             .then_some(&self.joint)
     }
 

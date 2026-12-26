@@ -11,7 +11,7 @@ use super::super::{
     periodic::{DotEvent, SpecialDotTrigger},
     resolve::DamageTargetAura,
 };
-use super::types::{MemospriteProfile, OfficialAbility};
+use super::types::{BaseAction, ExtraAction, MemospriteProfile, OfficialAbility};
 use crate::{
     Action, DamageKind,
     fixture::{Ability, Element},
@@ -197,14 +197,22 @@ pub(in crate::battle) trait Mechanics: MechanicsStats + Send + Sync {
         &self,
         _battle: &Battle<'_>,
         _actor: usize,
-        _action: Action,
+        _slot: BaseAction,
     ) -> Option<&OfficialAbility> {
         None
     }
 
-    fn is_enhanced_action(&self, battle: &Battle<'_>, actor: usize, action: Action) -> bool {
-        matches!(action, Action::Basic | Action::Skill | Action::Ultimate)
-            && self.ability_override(battle, actor, action).is_some()
+    fn extra_ability(
+        &self,
+        _battle: &Battle<'_>,
+        _actor: usize,
+        _slot: ExtraAction,
+    ) -> Option<&OfficialAbility> {
+        None
+    }
+
+    fn is_enhanced_action(&self, battle: &Battle<'_>, actor: usize, slot: BaseAction) -> bool {
+        self.ability_override(battle, actor, slot).is_some()
     }
 
     fn resolve_special_attack(&self, _battle: &mut Battle<'_>, _actor: usize, _target: usize) {}

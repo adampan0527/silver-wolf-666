@@ -131,7 +131,7 @@ impl Battle<'_> {
             return;
         }
         let is_basic = matches!(action, Action::Basic);
-        let is_skill = matches!(action, Action::Skill | Action::EnhancedSkill);
+        let is_skill = action.is_skill();
         if !is_basic && !is_skill {
             return;
         }

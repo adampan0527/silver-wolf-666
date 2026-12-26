@@ -69,7 +69,7 @@ pub(super) fn before_action(
     target_mode: Target,
 ) {
     let is_ult = action.is_ultimate();
-    let is_skill = matches!(action, Action::Skill | Action::EnhancedSkill);
+    let is_skill = action.is_skill();
     let is_basic = action == Action::Basic;
     let targets_ally = matches!(
         target_mode,
@@ -247,7 +247,7 @@ pub(super) fn after_action(
     _target_mode: Target,
 ) {
     let is_ult = action.is_ultimate();
-    let is_skill = matches!(action, Action::Skill | Action::EnhancedSkill);
+    let is_skill = action.is_skill();
     let is_basic = action == Action::Basic;
     let eq = &battle.plan.units[actor].equipment;
 

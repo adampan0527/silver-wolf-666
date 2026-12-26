@@ -7,7 +7,8 @@ use crate::{
 
 use super::{
     super::{Battle, combat_status::DebuffKind, support::AllyBuffKind},
-    Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit, SkillPoints,
+    BaseAction, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit,
+    SkillPoints,
 };
 
 #[cfg(test)]
@@ -331,9 +332,9 @@ impl Mechanics for Boothill {
         &self,
         battle: &Battle<'_>,
         actor: usize,
-        action: Action,
+        slot: BaseAction,
     ) -> Option<&OfficialAbility> {
-        (action == Action::Basic && live_standoff(battle, actor).is_some())
+        (slot == BaseAction::Basic && live_standoff(battle, actor).is_some())
             .then_some(&self.enhanced_basic)
     }
 

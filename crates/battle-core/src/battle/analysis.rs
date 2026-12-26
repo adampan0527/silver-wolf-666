@@ -228,7 +228,7 @@ fn offensive_priority(battle: &Battle<'_>, command: &Command) -> u8 {
             if actor.is_some_and(|unit| {
                 battle.mechanics(unit).is_some_and(|mechanics| {
                     mechanics
-                        .ability_override(battle, unit, Action::Basic)
+                        .ability_override(battle, unit, super::official::BaseAction::Basic)
                         .is_some()
                 })
             }) =>

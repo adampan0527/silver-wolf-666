@@ -7,7 +7,8 @@ use crate::{
 
 use super::{
     super::{Battle, support::percentage_of},
-    Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit, SkillPoints,
+    BaseAction, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit,
+    SkillPoints,
 };
 
 #[cfg(test)]
@@ -393,9 +394,10 @@ impl Mechanics for Blade {
         &self,
         battle: &Battle<'_>,
         actor: usize,
-        action: Action,
+        slot: BaseAction,
     ) -> Option<&OfficialAbility> {
-        (action == Action::Basic && Self::hellscape(battle, actor)).then_some(&self.enhanced_basic)
+        (slot == BaseAction::Basic && Self::hellscape(battle, actor))
+            .then_some(&self.enhanced_basic)
     }
 
     fn before_action(

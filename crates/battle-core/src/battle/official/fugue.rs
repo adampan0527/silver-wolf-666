@@ -11,7 +11,8 @@ use super::{
         combat_status::DebuffKind,
         support::{AllyBuffKind, percentage_of},
     },
-    Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit, SkillPoints,
+    BaseAction, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit,
+    SkillPoints,
 };
 
 #[cfg(test)]
@@ -200,9 +201,9 @@ impl Mechanics for Fugue {
         &self,
         battle: &Battle<'_>,
         actor: usize,
-        action: Action,
+        slot: BaseAction,
     ) -> Option<&OfficialAbility> {
-        (action == Action::Basic && active_prayer(battle, actor).is_some())
+        (slot == BaseAction::Basic && active_prayer(battle, actor).is_some())
             .then_some(&self.enhanced_basic)
     }
 

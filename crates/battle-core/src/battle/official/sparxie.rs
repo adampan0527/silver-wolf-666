@@ -11,8 +11,8 @@ use super::{
         elation::AhaInstant,
         resolve::{DamageTargetAura, ElationHit},
     },
-    CombatPath, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit,
-    SkillPoints,
+    BaseAction, CombatPath, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter,
+    OfficialKit, SkillPoints,
 };
 
 #[cfg(test)]
@@ -383,9 +383,9 @@ impl Mechanics for Sparxie {
         &self,
         battle: &Battle<'_>,
         actor: usize,
-        action: Action,
+        slot: BaseAction,
     ) -> Option<&OfficialAbility> {
-        (action == Action::Basic
+        (slot == BaseAction::Basic
             && battle.units[actor].sparxie_state.live_interactions[live_slot(battle, actor)] > 0)
             .then_some(&self.enhanced_basic)
     }

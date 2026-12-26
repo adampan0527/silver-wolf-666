@@ -90,10 +90,7 @@ impl Battle<'_> {
         &mut self,
         origin: Action,
     ) {
-        if !matches!(
-            origin,
-            Action::Skill | Action::EnhancedSkill | Action::Ultimate | Action::EnhancedUltimate
-        ) {
+        if !(origin.is_skill() || origin.is_ultimate()) {
             return;
         }
         let enemies: Vec<_> = self.enemies().collect();

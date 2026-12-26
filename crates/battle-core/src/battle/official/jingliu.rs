@@ -10,7 +10,8 @@ use super::super::{
     support::{AllyBuffKind, percentage_of},
 };
 use super::{
-    Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit, SkillPoints,
+    BaseAction, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit,
+    SkillPoints,
 };
 
 #[cfg(test)]
@@ -364,9 +365,9 @@ impl Mechanics for Jingliu {
         &self,
         battle: &Battle<'_>,
         actor: usize,
-        action: Action,
+        slot: BaseAction,
     ) -> Option<&OfficialAbility> {
-        (action == Action::Skill && battle.units[actor].jingliu_state.transformed)
+        (slot == BaseAction::Skill && battle.units[actor].jingliu_state.transformed)
             .then_some(&self.enhanced_skill)
     }
 

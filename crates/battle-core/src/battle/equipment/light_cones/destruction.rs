@@ -57,9 +57,7 @@ pub(super) fn before_action(battle: &mut Battle<'_>, actor: usize, action: Actio
                 Some("cone.23015"),
             );
         }
-        "cone.23039"
-            if matches!(action, Action::Skill | Action::EnhancedSkill) || action.is_ultimate() =>
-        {
+        "cone.23039" if action.is_skill() || action.is_ultimate() => {
             let max_hp = battle.effective_max_hp(actor);
             let cost = percentage_of(max_hp, cone.param_bp(1));
             let hp = battle.units[actor].hp;

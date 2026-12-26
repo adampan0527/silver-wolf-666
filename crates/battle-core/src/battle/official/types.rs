@@ -169,6 +169,47 @@ impl OfficialCharacter {
     }
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(in crate::battle) enum BaseAction {
+    Basic,
+    Skill,
+    Ultimate,
+}
+
+impl BaseAction {
+    pub(in crate::battle) const fn from_action(action: Action) -> Option<Self> {
+        match action {
+            Action::Basic => Some(Self::Basic),
+            Action::Skill => Some(Self::Skill),
+            Action::Ultimate => Some(Self::Ultimate),
+            Action::EnhancedSkill
+            | Action::EnhancedUltimate
+            | Action::AssistSkill
+            | Action::ElationSkill => None,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(in crate::battle) enum ExtraAction {
+    EnhancedSkill,
+    EnhancedUltimate,
+}
+
+impl ExtraAction {
+    pub(in crate::battle) const fn from_action(action: Action) -> Option<Self> {
+        match action {
+            Action::EnhancedSkill => Some(Self::EnhancedSkill),
+            Action::EnhancedUltimate => Some(Self::EnhancedUltimate),
+            Action::Basic
+            | Action::Skill
+            | Action::Ultimate
+            | Action::AssistSkill
+            | Action::ElationSkill => None,
+        }
+    }
+}
+
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub(in crate::battle) enum SkillPoints {
     Generate,
@@ -205,17 +246,16 @@ pub(in crate::battle) struct OfficialKit {
 }
 
 impl OfficialKit {
+    pub(in crate::battle) fn base_ability(&self, slot: BaseAction) -> &OfficialAbility {
+        match slot {
+            BaseAction::Basic => &self.basic,
+            BaseAction::Skill => &self.skill,
+            BaseAction::Ultimate => &self.ultimate,
+        }
+    }
+
     pub fn ability(&self, action: Action) -> Option<(Ability<'_>, SkillPoints)> {
-        let ability = match action {
-            Action::Basic => &self.basic,
-            Action::Skill => &self.skill,
-            Action::Ultimate => &self.ultimate,
-            Action::EnhancedSkill
-            | Action::EnhancedUltimate
-            | Action::AssistSkill
-            | Action::ElationSkill => return None,
-        };
-        Some(ability.resolve())
+        BaseAction::from_action(action).map(|slot| self.base_ability(slot).resolve())
     }
 }
 

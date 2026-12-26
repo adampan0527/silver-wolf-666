@@ -7,7 +7,8 @@ use crate::{
 
 use super::{
     super::{Battle, resolve::FollowUpAttack, support::AllyBuffKind},
-    Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit, SkillPoints,
+    ExtraAction, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit,
+    SkillPoints,
 };
 
 #[cfg(test)]
@@ -171,13 +172,13 @@ impl Mechanics for Archer {
         }
     }
 
-    fn ability_override(
+    fn extra_ability(
         &self,
         battle: &Battle<'_>,
         actor: usize,
-        action: Action,
+        slot: ExtraAction,
     ) -> Option<&OfficialAbility> {
-        (action == Action::EnhancedSkill && circuit_active(battle, actor)).then_some(&self.end)
+        (slot == ExtraAction::EnhancedSkill && circuit_active(battle, actor)).then_some(&self.end)
     }
 
     fn after_battle_turn(&self, battle: &mut Battle<'_>, owner: usize, actor: usize, _: bool) {

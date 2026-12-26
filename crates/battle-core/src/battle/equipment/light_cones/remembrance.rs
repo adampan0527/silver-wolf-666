@@ -65,7 +65,7 @@ pub(super) fn after_action(battle: &mut Battle<'_>, actor: usize, action: Action
         "cone.23063" if action.is_ultimate() => {
             battle.restore_skill_points(actor, 1);
         }
-        "cone.24005" if matches!(action, Action::Skill | Action::EnhancedSkill) => {
+        "cone.24005" if action.is_skill() => {
             let dmg = cone.param_bp(1);
             let dur = cone.param_u32(2);
             for ally in battle.allies() {

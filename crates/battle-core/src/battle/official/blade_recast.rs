@@ -12,7 +12,8 @@ use super::{
         resolve::{FollowUpAttack, gauge_for},
         support::percentage_of,
     },
-    Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit, SkillPoints,
+    BaseAction, Mechanics, MechanicsStats, OfficialAbility, OfficialCharacter, OfficialKit,
+    SkillPoints,
 };
 
 #[cfg(test)]
@@ -346,15 +347,15 @@ impl Mechanics for BladeRecast {
         &self,
         battle: &Battle<'_>,
         owner: usize,
-        action: Action,
+        slot: BaseAction,
     ) -> Option<&OfficialAbility> {
         if !zone_active(battle, owner) {
             return None;
         }
-        match action {
-            Action::Basic => Some(&self.enhanced_basic),
-            Action::Ultimate => Some(&self.enhanced_ultimate),
-            _ => None,
+        match slot {
+            BaseAction::Basic => Some(&self.enhanced_basic),
+            BaseAction::Ultimate => Some(&self.enhanced_ultimate),
+            BaseAction::Skill => None,
         }
     }
 
