@@ -12,7 +12,6 @@ const MAX_SNAPSHOT_BYTES: usize = 8 * 1024 * 1024;
 const ARCHIVER_SOURCE: &str = "reliquary_archiver";
 const ARCHIVER_VERSION: u32 = 4;
 const RELIC_DOCUMENT_FORMAT: &str = "silver-wolf-666.relic-export";
-const LEGACY_RELIC_DOCUMENT_FORMAT: &str = "star-rail-simulator.relic-export";
 const RELIC_DOCUMENT_VERSION: u32 = 1;
 
 #[derive(Deserialize)]
@@ -140,9 +139,7 @@ fn parse_snapshot(snapshot: &str, origin: ExportOrigin) -> Result<SourceExport, 
                 mut export,
             } = serde_json::from_str(snapshot).map_err(|_| ExportError::InvalidSnapshot)?;
             if let Some(format) = format {
-                let supported =
-                    format == RELIC_DOCUMENT_FORMAT || format == LEGACY_RELIC_DOCUMENT_FORMAT;
-                if !supported || export.version != RELIC_DOCUMENT_VERSION {
+                if format != RELIC_DOCUMENT_FORMAT || export.version != RELIC_DOCUMENT_VERSION {
                     return Err(ExportError::UnsupportedFormat);
                 }
                 export.version = source_version.ok_or(ExportError::InvalidSnapshot)?;
@@ -317,39 +314,37 @@ mod tests {
 
     #[test]
     fn reopens_saved_relic_document_from_file() {
-        for format in [RELIC_DOCUMENT_FORMAT, LEGACY_RELIC_DOCUMENT_FORMAT] {
-            let saved = serde_json::json!({
-                "format": format,
-                "version": 1,
-                "source": "reliquary_archiver",
-                "source_version": 4,
-                "relics": [{
-                    "set_id": "102",
-                    "name": "Musketeer of Wild Wheat",
-                    "slot": "Feet",
-                    "rarity": 5,
-                    "level": 15,
-                    "mainstat": "ATK_",
-                    "substats": [{ "key": "SPD", "value": 2.6, "count": 1, "step": 2 }],
-                    "location": "1001",
-                    "lock": true,
-                    "discard": false,
-                    "_uid": "fixture-relic-1"
-                }]
-            });
-            let export = parse_snapshot(&saved.to_string(), ExportOrigin::File).unwrap();
-            assert_eq!(export.version, 4);
-            assert_eq!(
-                serde_json::to_value(&export.relics).unwrap(),
-                saved["relics"]
-            );
+        let saved = serde_json::json!({
+            "format": RELIC_DOCUMENT_FORMAT,
+            "version": 1,
+            "source": "reliquary_archiver",
+            "source_version": 4,
+            "relics": [{
+                "set_id": "102",
+                "name": "Musketeer of Wild Wheat",
+                "slot": "Feet",
+                "rarity": 5,
+                "level": 15,
+                "mainstat": "ATK_",
+                "substats": [{ "key": "SPD", "value": 2.6, "count": 1, "step": 2 }],
+                "location": "1001",
+                "lock": true,
+                "discard": false,
+                "_uid": "fixture-relic-1"
+            }]
+        });
+        let export = parse_snapshot(&saved.to_string(), ExportOrigin::File).unwrap();
+        assert_eq!(export.version, 4);
+        assert_eq!(
+            serde_json::to_value(&export.relics).unwrap(),
+            saved["relics"]
+        );
 
-            let live = serde_json::json!({ "event": "InitialScan", "data": &saved });
-            assert!(matches!(
-                parse_snapshot(&live.to_string(), ExportOrigin::Live),
-                Err(ExportError::UnsupportedFormat)
-            ));
-        }
+        let live = serde_json::json!({ "event": "InitialScan", "data": &saved });
+        assert!(matches!(
+            parse_snapshot(&live.to_string(), ExportOrigin::Live),
+            Err(ExportError::UnsupportedFormat)
+        ));
     }
 
     #[test]
