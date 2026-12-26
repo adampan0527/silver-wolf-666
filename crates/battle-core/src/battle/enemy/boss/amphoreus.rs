@@ -9,6 +9,9 @@ use crate::battle::Kit;
 use crate::battle::enemy::EnemyPassiveKind;
 use crate::battle::support::percentage_of;
 
+#[cfg(test)]
+mod tests;
+
 impl Battle<'_> {
     pub(in crate::battle) fn init_anti_creator_wave(&mut self, boss: usize) {
         self.summon_specific_enemy(boss, "4035020", None);
@@ -417,7 +420,7 @@ impl Battle<'_> {
     }
 
     pub(in crate::battle) fn on_nikador_ally_action(&mut self, actor: usize, action: Action) {
-        if !matches!(action, Action::Skill | Action::Ultimate) {
+        if !(action.is_skill() || action.is_ultimate()) {
             return;
         }
         let owner = self.memosprite_owner(actor).unwrap_or(actor);
