@@ -76,6 +76,38 @@
   background: var(--bg-canvas);
 }
 
+:root:not([data-theme='light']) .planned-field {
+  background-color: var(--bg-canvas);
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(13, 15, 20, 0.42) 0%,
+      rgba(13, 15, 20, 0.28) 50%,
+      rgba(13, 15, 20, 0.56) 100%
+    ),
+    url('../assets/bg/battle-stage.webp');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+:root:not([data-theme='light']) .planned-enemies,
+:root:not([data-theme='light']) .planned-allies {
+  background: rgba(13, 15, 20, 0.42);
+}
+
+:root:not([data-theme='light']) .planned-side li {
+  background: rgba(13, 15, 20, 0.88);
+}
+
+:root:not([data-theme='light']) .planned-side li[data-active] {
+  background: rgba(16, 36, 52, 0.92);
+}
+
+:root:not([data-theme='light']) .planned-result {
+  background: rgba(13, 15, 20, 0.84);
+}
+
 .planned-side,
 .planned-result,
 .planned-order {

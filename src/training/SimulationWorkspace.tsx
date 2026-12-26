@@ -292,6 +292,7 @@ function MatchSelection({
             <button
               type="button"
               className="enemy-select-trigger"
+              data-endgame-mode={activeEnemy?.mode}
               onClick={() => setEnemyDialogOpen(true)}
             >
               <span>{activeEnemy ? activeEnemy.title : '选择敌方编队'}</span>

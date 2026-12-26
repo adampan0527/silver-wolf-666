@@ -198,11 +198,18 @@ export function EnemySelectionDialog({
       <div ref={bodyRef} className="endgame-picker-list" role="tabpanel">
         {tab === 'moc' && activeMoc && (
           <section className="endgame-period-card">
-            {activeMoc.turbulenceBuff?.desc && (
-              <p className="endgame-period-buff">
-                {activeMoc.turbulenceBuff.name}：{activeMoc.turbulenceBuff.desc}
-              </p>
-            )}
+            <div className="endgame-mode-banner" data-mode="moc">
+              <div className="endgame-mode-banner-head">
+                <span className="endgame-mode-banner-tag">混沌回忆</span>
+                <strong>{activeMoc.name}</strong>
+              </div>
+              {activeMoc.turbulenceBuff?.desc && (
+                <p className="endgame-mode-banner-buff">
+                  {activeMoc.turbulenceBuff.name}：
+                  {activeMoc.turbulenceBuff.desc}
+                </p>
+              )}
+            </div>
             <div className="endgame-nodes-stack">
               {activeMoc.nodes.map((node) => {
                 const key = `moc:${activeMoc.groupId}:${node.node}`;
@@ -221,11 +228,19 @@ export function EnemySelectionDialog({
 
         {tab === 'as' && activeAs && activeAsDiff && (
           <section className="endgame-period-card">
-            {activeAsDiff.mazeBuff?.desc && (
-              <p className="endgame-period-buff">
-                {activeAsDiff.mazeBuff.name}：{activeAsDiff.mazeBuff.desc}
-              </p>
-            )}
+            <div className="endgame-mode-banner" data-mode="as">
+              <div className="endgame-mode-banner-head">
+                <span className="endgame-mode-banner-tag">
+                  末日幻影 · 难度 {activeAsDiff.difficulty}
+                </span>
+                <strong>{activeAs.name}</strong>
+              </div>
+              {activeAsDiff.mazeBuff?.desc && (
+                <p className="endgame-mode-banner-buff">
+                  {activeAsDiff.mazeBuff.name}：{activeAsDiff.mazeBuff.desc}
+                </p>
+              )}
+            </div>
             <div className="endgame-nodes-stack">
               {activeAsDiff.nodes.map((node) => {
                 const key = `as:${activeAs.groupId}:${activeAsDiff.difficulty}:${node.node}`;

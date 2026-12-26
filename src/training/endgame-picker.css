@@ -31,6 +31,49 @@
   background: var(--bg-shell);
 }
 
+.enemy-select-trigger[data-endgame-mode='moc'],
+.enemy-select-trigger[data-endgame-mode='as'] {
+  min-height: 44px;
+  height: auto;
+  padding: 6px 10px;
+  border-color: var(--border-strong);
+  background-color: #0d0f14;
+  background-position: right center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  color: #e6eaf2;
+  font-weight: 600;
+}
+
+.enemy-select-trigger[data-endgame-mode='moc'] {
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(13, 15, 20, 0.92) 0%,
+      rgba(13, 15, 20, 0.72) 55%,
+      rgba(13, 15, 20, 0.24) 100%
+    ),
+    url('../assets/bg/banner-moc.webp');
+}
+
+.enemy-select-trigger[data-endgame-mode='as'] {
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(13, 15, 20, 0.92) 0%,
+      rgba(13, 15, 20, 0.72) 55%,
+      rgba(13, 15, 20, 0.24) 100%
+    ),
+    url('../assets/bg/banner-as.webp');
+}
+
+.enemy-select-trigger[data-endgame-mode='moc'] .enemy-select-badge,
+.enemy-select-trigger[data-endgame-mode='as'] .enemy-select-badge {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(13, 15, 20, 0.78);
+  color: #e6eaf2;
+}
+
 .enemy-select-badge {
   flex: 0 0 auto;
   padding: 1px 6px;
@@ -110,6 +153,77 @@
 .endgame-period-card {
   display: grid;
   gap: 8px;
+}
+
+.endgame-mode-banner {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  min-height: 84px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background-color: #0d0f14;
+  background-position: right center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  color: #e6eaf2;
+  overflow: hidden;
+}
+
+.endgame-mode-banner[data-mode='moc'] {
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(13, 15, 20, 0.94) 0%,
+      rgba(13, 15, 20, 0.78) 54%,
+      rgba(13, 15, 20, 0.22) 100%
+    ),
+    url('../assets/bg/banner-moc.webp');
+}
+
+.endgame-mode-banner[data-mode='as'] {
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(13, 15, 20, 0.94) 0%,
+      rgba(13, 15, 20, 0.78) 54%,
+      rgba(13, 15, 20, 0.22) 100%
+    ),
+    url('../assets/bg/banner-as.webp');
+}
+
+.endgame-mode-banner-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.endgame-mode-banner-tag {
+  padding: 1px 6px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: var(--radius-sm);
+  background: rgba(13, 15, 20, 0.78);
+  color: #38bdf8;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.endgame-mode-banner[data-mode='as'] .endgame-mode-banner-tag {
+  border-color: rgba(229, 169, 60, 0.45);
+  color: #e5a93c;
+}
+
+.endgame-mode-banner-buff {
+  margin: 0;
+  max-width: 64ch;
+  color: rgba(230, 234, 242, 0.84);
+  font-size: 12px;
+  line-height: 1.45;
 }
 
 .endgame-period-buff {

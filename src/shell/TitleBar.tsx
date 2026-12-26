@@ -1,5 +1,6 @@
 /** Custom 36px frameless Windows titlebar with Ctrl+K trigger and native controls. */
 import { useEffect, useState } from 'react';
+import appIconUrl from '../assets/brand/app-icon.png';
 import {
   SearchIcon,
   ThemeMoonIcon,
@@ -39,7 +40,14 @@ export function TitleBar({
   return (
     <header className="titlebar" data-tauri-drag-region>
       <div className="titlebar-brand" data-tauri-drag-region>
-        <span className="titlebar-mark" aria-hidden="true" />
+        <img
+          className="titlebar-logo"
+          src={appIconUrl}
+          alt=""
+          width={20}
+          height={20}
+          aria-hidden="true"
+        />
         <span className="titlebar-name" data-tauri-drag-region>
           silver-wolf-666
         </span>

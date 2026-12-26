@@ -336,6 +336,20 @@ input[type='checkbox'] {
   opacity: 0.6;
 }
 
+:root:not([data-theme='light']) .battle-stage-panel {
+  background-color: var(--bg-panel);
+  background-image:
+    linear-gradient(180deg, rgba(13, 15, 20, 0.5), rgba(13, 15, 20, 0.62)),
+    url('./assets/bg/battle-stage.webp');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+:root:not([data-theme='light']) .battle-stage-panel .roster li {
+  background: rgba(13, 15, 20, 0.88);
+}
+
 .resource {
   display: grid;
   grid-template-columns: auto minmax(1.25rem, 1fr) auto;

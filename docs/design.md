@@ -62,7 +62,8 @@ What defines `silver-wolf-666` is its reliance on **surface elevation over borde
 - **Data Cyan Muted** (`rgba(56, 189, 248, 0.14)`): Selected table row and active timeline node fill.
 
 ### Gradient System
-- `silver-wolf-666` is **strictly gradient-free** on all UI surfaces and data containers. Visual hierarchy is achieved through flat, stepped slate tones and hairline borders, ensuring crisp subpixel rendering on 1080p and HiDPI Windows monitors.
+- Data tables, form controls, and interactive cards remain **strictly gradient-free** for crisp subpixel rendering on 1080p and HiDPI Windows monitors.
+- Directional dark legibility scrims (`linear-gradient` overlays) are permitted exclusively over approved Silver Wolf LV.999 atmospheric backdrops and endgame mode banners to guarantee high text contrast.
 
 ## 3. Typography Rules
 
@@ -279,3 +280,14 @@ Every keyboard-focusable element must present an immediate, unmistakable focus r
 - **Never** remove `:focus-visible` outlines without providing an explicit high-contrast replacement.
 - **Never** animate focus rings with CSS `transition` — focus feedback must be `0ms` instantaneous so rapid keyboard navigation never lags.
 - **Never** apply IPC Amber Gold as a focus ring on inputs (reserve Amber strictly for primary CTA and KPI highlights).
+
+---
+
+## 12. Silver Wolf LV.999 Visual Asset Layer
+
+The desktop shell and combat views incorporate curated offline **Silver Wolf LV.999** cyber-arcade imagery stored under `src/assets/` (`.webp` / `.png`, all > 4 KB so Vite emits standalone files compliant with Tauri's `default-src 'self'` CSP):
+
+- **Brand Emblem** (`src/assets/brand/app-icon.png` + multi-res `src-tauri/icons/icon.ico`): Displayed at `20px × 20px` in the custom titlebar, browser favicon, and Windows executable/taskbar icon.
+- **Dark Workspace Backdrop** (`src/assets/bg/workspace-dark.webp`): Applied behind `.app-shell` in dark mode only, paired with high-opacity panels (`rgba(20, 24, 33, 0.90)`) and zero blur so data tables remain crisp; light mode ("IPC Porcelain Audit") stays solid flat surfaces.
+- **Battle Stage Backdrop** (`src/assets/bg/battle-stage.webp`): Applied to `.planned-field` and `.battle-stage-panel` in dark mode with high-opacity unit cards (`rgba(13, 15, 20, 0.88)`) and recessed log wells.
+- **Endgame Mode Banners** (`src/assets/bg/banner-moc.webp`, `src/assets/bg/banner-as.webp`): Used in `EnemySelectionDialog` period headers and selected encounter trigger bars with a left-to-right dark legibility scrim (`#e6eaf2` text) that remains readable in both dark and light themes.
