@@ -26,10 +26,11 @@ use crate::{
 };
 use analysis::DummyDamage;
 pub use analysis::{
-    DprCharacter, DprCredit, DprHit, DprResult, DprScenario, DprSearchOptions, DprTarget,
-    RobustDprSearch, RobustVictorySearch, STANDARD_DPR_SCENARIO, VictorySearch, VictorySolution,
-    calculate_dpr, plan_robust_dpr_rotation, plan_robust_dpr_rotation_with_options,
-    plan_robust_rotation, plan_smart_rotation, search_fastest_victory,
+    DprCharacter, DprCredit, DprHit, DprPolicy, DprResult, DprScenario, DprSearchOptions,
+    DprTarget, RobustDprSearch, RobustVictorySearch, STANDARD_DPR_SCENARIO, VictorySearch,
+    VictorySolution, calculate_dpr, plan_robust_dpr_rotation,
+    plan_robust_dpr_rotation_with_options, plan_robust_rotation, plan_smart_rotation,
+    search_fastest_victory,
 };
 use combat_status::{BreakDot, Debuff, DebuffKind, Entanglement, HealOverTime};
 use elation::{AHA_ACTION_ORDER_ID, AhaState};

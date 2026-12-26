@@ -1,7 +1,6 @@
-use std::{collections::BTreeMap, sync::Mutex};
+use std::sync::Mutex;
 
 use serde::Serialize;
-use silver_wolf_666_battle_core::Command;
 use silver_wolf_666_profiles::{
     Error as ProfileError, InventoryLightCone, InventoryRelic, LightCone, Relic,
     RelicImportSummary, SavedTeam, TeamSlots,
@@ -16,11 +15,11 @@ use crate::character_archive::{
 use crate::desktop_relic_export::{ExportError, ExportOrigin};
 use crate::dpr_next_gold::{TeamNextGoldDpr, run_next_gold_jobs_parallel};
 use crate::dpr_planner::{
-    DPR_PLAN_BUDGET, NEXT_GOLD_DPR_BUDGET, build_dpr_readiness_from_scenarios, extract_templates,
+    DPR_PLAN_BUDGET, DprHintMap, NEXT_GOLD_DPR_BUDGET, build_dpr_readiness_from_scenarios,
     run_planned_dpr_scenarios,
 };
 
-type DprTemplateCache = Option<(String, BTreeMap<String, Vec<Command>>)>;
+type DprTemplateCache = Option<(String, DprHintMap)>;
 
 #[derive(Default)]
 pub struct CharacterState {
@@ -203,7 +202,7 @@ pub async fn character_dpr_readiness(
                 Vec::new(),
             ));
         }
-        let scenarios = run_planned_dpr_scenarios(
+        let (scenarios, hints) = run_planned_dpr_scenarios(
             &resolved.characters,
             &resolved.equipment,
             DPR_PLAN_BUDGET,
@@ -211,7 +210,7 @@ pub async fn character_dpr_readiness(
             None,
         )?;
         if let Ok(mut cache) = app.state::<CharacterState>().dpr_templates.lock() {
-            *cache = Some((team_id, extract_templates(&scenarios)));
+            *cache = Some((team_id, hints));
         }
         Ok(build_dpr_readiness_from_scenarios(Vec::new(), scenarios))
     })

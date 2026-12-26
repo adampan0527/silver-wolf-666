@@ -166,6 +166,7 @@ fn robust_dpr_is_seed_independent_deterministic_and_thread_invariant() {
             budget,
             max_threads: Some(1),
             seed_template: None,
+            seed_policy: None,
         },
     )
     .unwrap();
@@ -222,6 +223,7 @@ fn robust_dpr_matches_or_beats_fixed_dpr_and_supports_seed_template() {
             budget: NonZeroU32::new(800).unwrap(),
             max_threads: Some(1),
             seed_template: Some(&planned_single.commands),
+            seed_policy: Some(&planned_single.learned_policy),
         },
     )
     .unwrap();

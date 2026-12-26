@@ -19,9 +19,10 @@ use crate::{
     },
 };
 
-const MAX_REPAIR_MISMATCHES: usize = 3;
+const MAX_REPAIR_MISMATCHES: usize = 6;
 const EVENT_LOOKAHEAD_STEPS: usize = 8;
 const MAX_BURST_PRESSES: usize = 20;
+const MAX_ONE_STEP_STREAK: usize = 2;
 
 pub(super) struct DprRepairCtx<'a> {
     pub(super) learned: &'a PolicyMap,
@@ -32,6 +33,7 @@ pub(super) struct DprRepairCtx<'a> {
 
 pub(super) fn run_dpr_lns(starts: &[Battle<'_>], state: &mut DprState) -> Result<(), BattleError> {
     let mut resume_cursor = 0_usize;
+    let mut one_step_streak = 0_usize;
     while state.budget_rem > 0 {
         let Some((focus_idx, focus_dmg, template, rep_idx, rep_dmg, rep_template)) =
             state.best.as_ref().map(|b| {
@@ -50,31 +52,36 @@ pub(super) fn run_dpr_lns(starts: &[Battle<'_>], state: &mut DprState) -> Result
             break;
         };
         let learned = state.learned_policy.clone();
-        if let Some(at) = one_step_pass(
-            starts,
-            &template,
-            focus_idx,
-            focus_dmg,
-            resume_cursor,
-            &learned,
-            state,
-        )? {
-            resume_cursor = at.saturating_sub(2);
-            continue;
-        }
-        if focus_idx != rep_idx
-            && state.budget_rem > 0
-            && let Some(at) =
-                one_step_pass(starts, &rep_template, rep_idx, rep_dmg, 0, &learned, state)?
-        {
-            resume_cursor = at.saturating_sub(2);
-            continue;
+        if one_step_streak < MAX_ONE_STEP_STREAK {
+            if let Some(at) = one_step_pass(
+                starts,
+                &template,
+                focus_idx,
+                focus_dmg,
+                resume_cursor,
+                &learned,
+                state,
+            )? {
+                resume_cursor = at.saturating_sub(2);
+                one_step_streak += 1;
+                continue;
+            }
+            if focus_idx != rep_idx
+                && state.budget_rem > 0
+                && let Some(at) =
+                    one_step_pass(starts, &rep_template, rep_idx, rep_dmg, 0, &learned, state)?
+            {
+                resume_cursor = at.saturating_sub(2);
+                one_step_streak += 1;
+                continue;
+            }
         }
         if state.budget_rem == 0 {
             break;
         }
         if let Some(at) = burst_pass(starts, &template, focus_idx, focus_dmg, &learned, state)? {
             resume_cursor = at.saturating_sub(2);
+            one_step_streak = 0;
             continue;
         }
         if state.budget_rem == 0 {
@@ -83,6 +90,20 @@ pub(super) fn run_dpr_lns(starts: &[Battle<'_>], state: &mut DprState) -> Result
         if let Some(at) = ult_shift_pass(starts, &template, focus_idx, focus_dmg, &learned, state)?
         {
             resume_cursor = at.saturating_sub(2);
+            one_step_streak = 0;
+            continue;
+        }
+        if focus_idx != rep_idx
+            && state.budget_rem > 0
+            && let Some(at) =
+                ult_shift_pass(starts, &rep_template, rep_idx, rep_dmg, &learned, state)?
+        {
+            resume_cursor = at.saturating_sub(2);
+            one_step_streak = 0;
+            continue;
+        }
+        if one_step_streak >= MAX_ONE_STEP_STREAK {
+            one_step_streak = 0;
             continue;
         }
         break;
@@ -484,6 +505,7 @@ fn ult_shift_pass(
                 for trigger in [
                     UltTrigger::AfterSteps(1),
                     UltTrigger::AfterSteps(2),
+                    UltTrigger::AfterSteps(3),
                     UltTrigger::FirstEventWindow {
                         max_lookahead: EVENT_LOOKAHEAD_STEPS,
                     },
@@ -569,7 +591,8 @@ pub(super) fn evaluate_dpr_template(
             }
         }
         let chosen = if mismatches < MAX_REPAIR_MISMATCHES && cursor < template.len() {
-            if let Some((cmd, next_cursor)) = find_realigned(&battle, &legal, template, cursor) {
+            if let Some((cmd, next_cursor)) = find_dpr_realigned(&battle, &legal, template, cursor)
+            {
                 cursor = next_cursor;
                 keeps_turn_repairs = 0;
                 Some(cmd)
@@ -636,4 +659,24 @@ pub(super) fn evaluate_dpr_policy(
         },
         commands,
     ))
+}
+
+fn find_dpr_realigned(
+    battle: &Battle<'_>,
+    legal: &[Command],
+    base_suffix: &[Command],
+    cursor: usize,
+) -> Option<(Command, usize)> {
+    if let Some(found) = find_realigned(battle, legal, base_suffix, cursor) {
+        return Some(found);
+    }
+    for lookahead in 3..=4 {
+        let Some(candidate) = base_suffix.get(cursor + lookahead) else {
+            break;
+        };
+        if let Some(matched) = legal.iter().find(|cmd| same_choice(cmd, candidate)) {
+            return Some((matched.clone(), cursor + lookahead + 1));
+        }
+    }
+    None
 }

@@ -9,8 +9,8 @@ mod report;
 mod rng;
 
 pub use battle::{
-    Battle, CombatPath, CombatType, DprCharacter, DprCredit, DprHit, DprResult, DprScenario,
-    DprSearchOptions, DprTarget, EnemyStatOverride, OfficialCharacter, OfficialEnemy,
+    Battle, CombatPath, CombatType, DprCharacter, DprCredit, DprHit, DprPolicy, DprResult,
+    DprScenario, DprSearchOptions, DprTarget, EnemyStatOverride, OfficialCharacter, OfficialEnemy,
     OfficialEnemyStats, OfficialEquipment, OfficialLightCone, OfficialStats, PreparedBattle,
     RobustDprSearch, RobustVictorySearch, STANDARD_DPR_SCENARIO, VictorySearch, VictorySolution,
     calculate_dpr, official_enemy_stats, plan_robust_dpr_rotation,

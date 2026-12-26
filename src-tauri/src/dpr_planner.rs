@@ -4,7 +4,7 @@ use std::{collections::BTreeMap, num::NonZeroU32};
 
 use serde::Serialize;
 use silver_wolf_666_battle_core::{
-    Command, DprSearchOptions, OfficialCharacter, OfficialEquipment, PreparedBattle,
+    Command, DprPolicy, DprSearchOptions, OfficialCharacter, OfficialEquipment, PreparedBattle,
     STANDARD_DPR_SCENARIO, plan_robust_dpr_rotation_with_options,
 };
 
@@ -14,7 +14,10 @@ use crate::{
 };
 
 pub(crate) const DPR_PLAN_BUDGET: NonZeroU32 = NonZeroU32::new(48_000).unwrap();
-pub(crate) const NEXT_GOLD_DPR_BUDGET: NonZeroU32 = NonZeroU32::new(24_000).unwrap();
+pub(crate) const NEXT_GOLD_DPR_BUDGET: NonZeroU32 = DPR_PLAN_BUDGET;
+
+pub(crate) type DprScenarioHint = (Vec<Command>, DprPolicy);
+pub(crate) type DprHintMap = BTreeMap<String, DprScenarioHint>;
 
 pub(crate) struct DprScenarioSpec {
     pub id: &'static str,
@@ -58,10 +61,14 @@ pub(crate) fn run_planned_dpr_scenario(
     spec: &DprScenarioSpec,
     budget: NonZeroU32,
     max_threads: Option<usize>,
-    seed_template: Option<&[Command]>,
-) -> Result<TeamDprScenarioResult, Error> {
+    hint: Option<(&[Command], &DprPolicy)>,
+) -> Result<(TeamDprScenarioResult, DprPolicy), Error> {
     let scenario = STANDARD_DPR_SCENARIO;
     let plan = PreparedBattle::official_dpr_with_equipment(characters, equipment, 0, 3)?;
+    let (seed_template, seed_policy) = match hint {
+        Some((cmds, policy)) => (Some(cmds), Some(policy)),
+        None => (None, None),
+    };
     let planned = plan_robust_dpr_rotation_with_options(
         &plan,
         spec.toughness,
@@ -70,6 +77,7 @@ pub(crate) fn run_planned_dpr_scenario(
             budget,
             max_threads,
             seed_template,
+            seed_policy,
         },
     )?;
     let replay_plan = plan
@@ -86,7 +94,7 @@ pub(crate) fn run_planned_dpr_scenario(
         max_total_damage: planned.max_total_damage,
         representative_seed: planned.representative_seed,
     };
-    Ok(TeamDprScenarioResult {
+    let scenario_result = TeamDprScenarioResult {
         id: spec.id,
         label: spec.label,
         target_count: spec.toughness.len(),
@@ -95,7 +103,8 @@ pub(crate) fn run_planned_dpr_scenario(
         search: Some(search),
         commands: Some(planned.commands),
         replay: Some(replay),
-    })
+    };
+    Ok((scenario_result, planned.learned_policy))
 }
 
 pub(crate) fn run_planned_dpr_scenarios(
@@ -103,23 +112,22 @@ pub(crate) fn run_planned_dpr_scenarios(
     equipment: &[OfficialEquipment],
     budget: NonZeroU32,
     max_threads: Option<usize>,
-    templates: Option<&BTreeMap<String, Vec<Command>>>,
-) -> Result<Vec<TeamDprScenarioResult>, Error> {
+    hints: Option<&DprHintMap>,
+) -> Result<(Vec<TeamDprScenarioResult>, DprHintMap), Error> {
     let mut results = Vec::with_capacity(DPR_SCENARIO_SPECS.len());
+    let mut out_hints = BTreeMap::new();
     for spec in &DPR_SCENARIO_SPECS {
-        let hint = templates
+        let hint = hints
             .and_then(|map| map.get(spec.id))
-            .map(Vec::as_slice);
-        results.push(run_planned_dpr_scenario(
-            characters,
-            equipment,
-            spec,
-            budget,
-            max_threads,
-            hint,
-        )?);
+            .map(|(cmds, pol)| (cmds.as_slice(), pol));
+        let (scenario, policy) =
+            run_planned_dpr_scenario(characters, equipment, spec, budget, max_threads, hint)?;
+        if let Some(cmds) = scenario.commands.as_ref() {
+            out_hints.insert(spec.id.to_owned(), (cmds.clone(), policy));
+        }
+        results.push(scenario);
     }
-    Ok(results)
+    Ok((results, out_hints))
 }
 
 pub(crate) fn build_dpr_readiness_from_scenarios(
@@ -140,20 +148,6 @@ pub(crate) fn build_dpr_readiness_from_scenarios(
     }
 }
 
-pub(crate) fn extract_templates(
-    scenarios: &[TeamDprScenarioResult],
-) -> BTreeMap<String, Vec<Command>> {
-    scenarios
-        .iter()
-        .filter_map(|entry| {
-            entry
-                .commands
-                .as_ref()
-                .map(|cmds| (entry.id.to_owned(), cmds.clone()))
-        })
-        .collect()
-}
-
 impl CharacterArchive {
     #[cfg(test)]
     pub fn dpr_plan_with_budget(
@@ -161,20 +155,33 @@ impl CharacterArchive {
         team_id: &str,
         budget: NonZeroU32,
     ) -> Result<TeamDprReadiness, Error> {
+        let (readiness, _) = self.dpr_plan_with_budget_and_hints(team_id, budget)?;
+        Ok(readiness)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn dpr_plan_with_budget_and_hints(
+        &self,
+        team_id: &str,
+        budget: NonZeroU32,
+    ) -> Result<(TeamDprReadiness, DprHintMap), Error> {
         let resolved = self.official_team(team_id)?;
         if !resolved.unsupported_characters.is_empty() {
-            return Ok(build_dpr_readiness_from_scenarios(
-                resolved.unsupported_characters,
-                Vec::new(),
+            return Ok((
+                build_dpr_readiness_from_scenarios(resolved.unsupported_characters, Vec::new()),
+                BTreeMap::new(),
             ));
         }
-        let scenarios = run_planned_dpr_scenarios(
+        let (scenarios, hints) = run_planned_dpr_scenarios(
             &resolved.characters,
             &resolved.equipment,
             budget,
             None,
             None,
         )?;
-        Ok(build_dpr_readiness_from_scenarios(Vec::new(), scenarios))
+        Ok((
+            build_dpr_readiness_from_scenarios(Vec::new(), scenarios),
+            hints,
+        ))
     }
 }

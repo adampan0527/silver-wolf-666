@@ -677,3 +677,81 @@ fn next_gold_plan_runs_parallel_8_by_3_with_replays() {
         }
     }
 }
+
+#[cfg(bundled_catalog)]
+#[test]
+fn elation_next_gold_s1_to_s2_does_not_regress_with_policy_transfer() {
+    let dir = TestData::new();
+    let mut archive = CharacterArchive::installed(dir.path()).unwrap();
+    let yao_guang = "character.1502";
+    let aha = "character.1511";
+    let sw999 = "character.1506";
+    let pearl = "character.1513";
+    for (id, cone_id) in [
+        (yao_guang, "cone.23054"),
+        (aha, "cone.23065"),
+        (sw999, "cone.23057"),
+        (pearl, "cone.23064"),
+    ] {
+        let mut edit = archive.profile(id).unwrap().edit;
+        edit.eidolon = 2;
+        edit.light_cone = Some(silver_wolf_666_profiles::LightConeEquipment::Custom(
+            silver_wolf_666_profiles::LightCone {
+                data_id: cone_id.into(),
+                level: 80,
+                ascension: 6,
+                superimposition: 1,
+            },
+        ));
+        archive.save(id, edit).unwrap();
+    }
+    let slots = [
+        Some(yao_guang.into()),
+        Some(aha.into()),
+        Some(sw999.into()),
+        Some(pearl.into()),
+    ];
+    let team = archive.save_team(None, "四欢愉排轴回归", &slots).unwrap();
+    let budget = std::num::NonZeroU32::new(6_000).unwrap();
+    let (baseline, hints) = archive
+        .dpr_plan_with_budget_and_hints(&team.id, budget)
+        .unwrap();
+    let base_three = baseline
+        .scenarios
+        .iter()
+        .find(|s| s.id == "three")
+        .unwrap()
+        .search
+        .as_ref()
+        .unwrap();
+    let next_gold = archive
+        .dpr_next_gold_plan(&team.id, budget, Some(&hints))
+        .unwrap();
+    let sw_lc = next_gold
+        .options
+        .iter()
+        .find(|opt| opt.id == "character.1506:light_cone")
+        .unwrap();
+    let s2_three = sw_lc
+        .scenarios
+        .iter()
+        .find(|s| s.id == "three")
+        .unwrap()
+        .search
+        .as_ref()
+        .unwrap();
+    let pct = (s2_three.mean_total_damage as f64 - base_three.mean_total_damage as f64)
+        / base_three.mean_total_damage as f64
+        * 100.0;
+    eprintln!(
+        "4-Elation 3-target: base={} vs sw999 S2={} ({:+.2}%)",
+        base_three.mean_total_damage, s2_three.mean_total_damage, pct
+    );
+    assert!(
+        pct > -5.0,
+        "sw999 S2 should not suffer catastrophic regression: base={} s2={} ({:+.2}%)",
+        base_three.mean_total_damage,
+        s2_three.mean_total_damage,
+        pct
+    );
+}

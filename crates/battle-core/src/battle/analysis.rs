@@ -3,7 +3,7 @@ mod planner;
 use std::{cmp::Reverse, collections::BinaryHeap, num::NonZeroU32};
 
 pub use planner::{
-    DprSearchOptions, RobustDprSearch, RobustVictorySearch, plan_robust_dpr_rotation,
+    DprPolicy, DprSearchOptions, RobustDprSearch, RobustVictorySearch, plan_robust_dpr_rotation,
     plan_robust_dpr_rotation_with_options, plan_robust_rotation, plan_smart_rotation,
 };
 

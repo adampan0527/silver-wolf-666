@@ -1,21 +1,20 @@
 //! Evaluates "+1 gold" upgrades (eidolon +1 or signature light cone) via parallel robust DPR search.
 
 use std::{
-    collections::BTreeMap,
     num::NonZeroU32,
     sync::atomic::{AtomicUsize, Ordering},
     thread,
 };
 
 use serde::Serialize;
-use silver_wolf_666_battle_core::{Command, OfficialCharacter, OfficialEquipment};
+use silver_wolf_666_battle_core::{OfficialCharacter, OfficialEquipment};
 use silver_wolf_666_profiles::{Catalog, FrozenCharacter, signature_light_cone_id};
 
 #[cfg(test)]
 use crate::character_archive::run_dpr_scenarios;
 use crate::{
     character_archive::{CharacterArchive, Error, TeamDprScenarioResult},
-    dpr_planner::{DPR_SCENARIO_SPECS, run_planned_dpr_scenario},
+    dpr_planner::{DPR_SCENARIO_SPECS, DprHintMap, run_planned_dpr_scenario},
 };
 
 #[derive(Serialize)]
@@ -107,14 +106,14 @@ impl CharacterArchive {
     }
 
     #[cfg(test)]
-    pub fn dpr_next_gold_plan(
+    pub(crate) fn dpr_next_gold_plan(
         &self,
         team_id: &str,
         budget: NonZeroU32,
-        baseline_templates: Option<&BTreeMap<String, Vec<Command>>>,
+        baseline_hints: Option<&DprHintMap>,
     ) -> Result<TeamNextGoldDpr, Error> {
         let prepared = self.prepare_next_gold_plan(team_id)?;
-        run_next_gold_jobs_parallel(prepared, budget, baseline_templates)
+        run_next_gold_jobs_parallel(prepared, budget, baseline_hints)
     }
 
     #[cfg(test)]
@@ -149,7 +148,7 @@ impl CharacterArchive {
 pub(crate) fn run_next_gold_jobs_parallel(
     prepared: PreparedNextGoldPlan,
     budget: NonZeroU32,
-    baseline_templates: Option<&BTreeMap<String, Vec<Command>>>,
+    baseline_hints: Option<&DprHintMap>,
 ) -> Result<TeamNextGoldDpr, Error> {
     let mut jobs = Vec::new();
     let mut option_shells = Vec::with_capacity(prepared.options.len());
@@ -197,9 +196,9 @@ pub(crate) fn run_next_gold_jobs_parallel(
                             }
                             let job = &jobs_ref[idx];
                             let spec = &DPR_SCENARIO_SPECS[job.scenario_idx];
-                            let hint = baseline_templates
+                            let hint = baseline_hints
                                 .and_then(|map| map.get(spec.id))
-                                .map(Vec::as_slice);
+                                .map(|(cmds, pol)| (cmds.as_slice(), pol));
                             let res = run_planned_dpr_scenario(
                                 &job.characters,
                                 &job.equipment,
@@ -208,7 +207,7 @@ pub(crate) fn run_next_gold_jobs_parallel(
                                 Some(1),
                                 hint,
                             )
-                            .map(|scenario| (job.option_idx, job.scenario_idx, scenario));
+                            .map(|(scenario, _)| (job.option_idx, job.scenario_idx, scenario));
                             local.push(res);
                         }
                         local

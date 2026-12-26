@@ -11,7 +11,7 @@ mod robust;
 mod tests;
 
 pub use dpr::{
-    DprSearchOptions, RobustDprSearch, plan_robust_dpr_rotation,
+    DprPolicy, DprSearchOptions, RobustDprSearch, plan_robust_dpr_rotation,
     plan_robust_dpr_rotation_with_options,
 };
 pub use robust::{RobustVictorySearch, plan_robust_rotation};
