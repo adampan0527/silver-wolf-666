@@ -26,21 +26,21 @@ struct EvalSeedsCtx<'a> {
     current_best: Option<&'a RobustCandidate>,
 }
 
-struct FocusTarget<'a> {
-    template: &'a [Command],
-    focus_idx: usize,
-    focus_bound: u64,
-    policy: &'a PolicyMap,
-    accept_policy: Option<&'a PolicyMap>,
+pub(in super::super) struct FocusTarget<'a> {
+    pub(in super::super) template: &'a [Command],
+    pub(in super::super) focus_idx: usize,
+    pub(in super::super) focus_bound: u64,
+    pub(in super::super) policy: &'a PolicyMap,
+    pub(in super::super) accept_policy: Option<&'a PolicyMap>,
 }
 
-struct BranchEval<'a> {
-    starts: &'a [Battle<'a>],
-    focus_idx: usize,
-    focus_bound: u64,
-    repair: &'a RepairCtx<'a>,
-    accept_policy: Option<&'a PolicyMap>,
-    try_complementary: bool,
+pub(in super::super) struct BranchEval<'a> {
+    pub(in super::super) starts: &'a [Battle<'a>],
+    pub(in super::super) focus_idx: usize,
+    pub(in super::super) focus_bound: u64,
+    pub(in super::super) repair: &'a RepairCtx<'a>,
+    pub(in super::super) accept_policy: Option<&'a PolicyMap>,
+    pub(in super::super) try_complementary: bool,
 }
 
 pub(super) fn run_robust_lns(
@@ -89,6 +89,30 @@ pub(super) fn run_robust_lns(
                 accept_policy: None,
             };
             if let Some(improved_at) = one_step_on_template(starts, &rep_target, 0, state)? {
+                resume_cursor = improved_at.saturating_sub(2);
+                continue;
+            }
+        }
+        if state.budget_rem == 0 {
+            break;
+        }
+        if let Some(improved_at) =
+            super::super::burst::run_robust_burst_pass(starts, &focus_target, state)?
+        {
+            resume_cursor = improved_at.saturating_sub(2);
+            continue;
+        }
+        if focus_idx != rep_idx && state.budget_rem > 0 {
+            let rep_target = FocusTarget {
+                template: &rep_template,
+                focus_idx: rep_idx,
+                focus_bound: rep_av,
+                policy: &learned,
+                accept_policy: None,
+            };
+            if let Some(improved_at) =
+                super::super::burst::run_robust_burst_pass(starts, &rep_target, state)?
+            {
                 resume_cursor = improved_at.saturating_sub(2);
                 continue;
             }
@@ -237,7 +261,7 @@ fn one_step_on_template(
     Ok(None)
 }
 
-fn try_branch_variants(
+pub(in super::super) fn try_branch_variants(
     spec: &BranchEval<'_>,
     next: Battle<'_>,
     branch_prefix: &[Command],
@@ -547,7 +571,7 @@ fn eval_remaining_seeds(
     Ok(Some(RobustCandidate::from_results(scores, commands)))
 }
 
-fn snapshot_states<'a>(
+pub(in super::super) fn snapshot_states<'a>(
     start: &Battle<'a>,
     commands: &[Command],
     budget_rem: &mut u32,

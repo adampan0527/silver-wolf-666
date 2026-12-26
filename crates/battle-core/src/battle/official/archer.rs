@@ -314,6 +314,10 @@ impl MechanicsStats for Archer {
         action == Action::Skill
     }
 
+    fn planner_state_flags(&self, battle: &Battle<'_>, actor: usize) -> u8 {
+        battle.units[actor].archer_state.circuit_skills.min(5)
+    }
+
     fn ends_turn_without_ability(&self, action: Action) -> bool {
         action == Action::EnhancedSkill
     }

@@ -460,16 +460,35 @@ fn effect_multiplier_sum(effects: &[Effect]) -> u32 {
 /// Keeps all ally/untargeted actions and prunes redundant enemy targets per `(actor, action)`
 /// using coarse signatures and unordered neighbor symmetry for Blast attacks.
 pub(super) fn pruned_actions(battle: &Battle<'_>) -> (Vec<Command>, bool) {
-    let actions = battle.legal_actions();
+    let raw_actions = battle.legal_actions();
+    let filtered: Vec<Command> = raw_actions
+        .iter()
+        .filter(|cmd| {
+            !(cmd.action == Action::Skill
+                && ally_index_by_id(battle, &cmd.actor_id).is_some_and(|actor| {
+                    battle
+                        .mechanics(actor)
+                        .is_some_and(|rules| rules.planner_skill_is_redundant(battle, actor))
+                }))
+        })
+        .cloned()
+        .collect();
+    let (actions, pruned_redundant) = if !filtered.is_empty() && filtered.len() < raw_actions.len()
+    {
+        (filtered, true)
+    } else {
+        (raw_actions, false)
+    };
     let living: Vec<usize> = battle
         .enemies()
         .filter(|&unit| battle.units[unit].hp > 0 && battle.is_targetable(unit))
         .collect();
-    let (mut kept, did_prune) = if living.len() <= 3 {
+    let (mut kept, enemy_pruned) = if living.len() <= 3 {
         (actions, false)
     } else {
         prune_enemy_actions(battle, actions, &living)
     };
+    let did_prune = pruned_redundant || enemy_pruned;
     kept.sort_by_key(|command| {
         let prio = planner_action_priority(battle, command);
         let tie = target_sort_key(battle, command);

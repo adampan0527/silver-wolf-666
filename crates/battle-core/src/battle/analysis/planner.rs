@@ -1,5 +1,6 @@
 //! Smart battle rotation planner coordinating baseline policies, parallel NRPA, pilot fallback, and LNS refinement.
 
+mod burst;
 mod eval;
 mod lns;
 mod nrpa;

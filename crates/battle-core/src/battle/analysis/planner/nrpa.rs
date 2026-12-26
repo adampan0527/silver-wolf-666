@@ -1,6 +1,13 @@
 //! Deterministic multi-round parallel NRPA with canonical-scale policy adaptation.
 
+mod choice;
+
 use std::{collections::HashMap, thread};
+
+#[cfg(test)]
+use choice::ChoiceStep;
+pub(super) use choice::pick_policy_action;
+use choice::{TraceStep, adapt_policy, sample_action};
 
 use super::{
     MAX_ROLLOUT_STEPS,
@@ -8,7 +15,7 @@ use super::{
         EvalScore, has_major_vulnerability_debuff, primary_boss, primary_boss_phase,
         primary_boss_unbroken, team_low_hp,
     },
-    policy::{planner_action_priority, pruned_actions},
+    policy::pruned_actions,
 };
 use crate::{Action, Battle, BattleError, Command, Outcome};
 
@@ -21,7 +28,7 @@ const WEIGHT_CLAMP: f64 = 5.0;
 const WARM_DECAY: f64 = 0.4;
 const SAMPLE_TEMPS: [f64; 5] = [0.65, 0.80, 0.95, 1.10, 1.25];
 
-#[derive(Clone, Copy, Eq, Hash, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub(super) struct ActionCode {
     wave_phase: u8,
     av_bucket: u16,
@@ -51,7 +58,7 @@ impl DecisionContext {
         let boss_broken = !primary_boss_unbroken(battle);
         let sp_cap = battle.skill_point_cap();
         let sp = battle.skill_points;
-        let sp_bucket = if sp_cap <= 5 { sp.min(5) } else { sp.min(6) };
+        let sp_bucket = if sp_cap <= 5 { sp.min(5) } else { sp.min(7) };
         let wave_phase =
             (battle.wave_index.min(63) * 4 + usize::from(primary_boss_phase(battle).min(3))) as u8;
         let av_bucket = (battle.av_micros / 15_000_000).min(u64::from(u16::MAX)) as u16;
@@ -85,9 +92,17 @@ impl DecisionContext {
         let action = action_code(cmd.action);
         let window_active =
             self.global_window || (actor < 4 && (self.actor_window_mask & (1 << actor)) != 0);
+        let actor_flags = if actor < 255 {
+            battle.mechanics(usize::from(actor)).map_or(0, |rules| {
+                rules.planner_state_flags(battle, usize::from(actor))
+            }) & 0x0f
+        } else {
+            0
+        };
         let flags = u8::from(self.boss_broken)
             | (u8::from(window_active) << 1)
-            | (u8::from(self.team_low_hp) << 2);
+            | (u8::from(self.team_low_hp) << 2)
+            | (actor_flags << 3);
         ActionCode {
             wave_phase: self.wave_phase,
             av_bucket: self.av_bucket,
@@ -107,7 +122,9 @@ fn has_global_window(battle: &Battle<'_>) -> bool {
             return false;
         }
         let state = &battle.units[ally];
-        state.robin_state.in_concerto() || state.ruan_mei_state.is_field_active(state.normal_turns)
+        state.robin_state.in_concerto()
+            || state.ruan_mei_state.is_field_active(state.normal_turns)
+            || (state.silver_wolf_999_state.in_godmode() && battle.certified_banger(ally).is_some())
     });
     support_window
         || primary_boss(battle).is_some_and(|boss| has_major_vulnerability_debuff(battle, boss))
@@ -137,12 +154,6 @@ fn compute_actor_window_mask(battle: &Battle<'_>) -> u8 {
         }
     }
     mask
-}
-
-struct TraceStep {
-    codes: Vec<ActionCode>,
-    priors: Vec<f64>,
-    chosen: usize,
 }
 
 pub(super) struct NrpaBest {
@@ -363,22 +374,6 @@ pub(super) fn split_budget(total: u32, workers: usize) -> Vec<u32> {
     (0..count).map(|i| base + u32::from(i < rem)).collect()
 }
 
-/// Picks the highest-scoring legal action under a learned canonical-scale NRPA policy.
-pub(super) fn pick_policy_action(battle: &Battle<'_>, policy: &PolicyMap) -> Option<Command> {
-    let (actions, _) = pruned_actions(battle);
-    if actions.is_empty() {
-        return None;
-    }
-    let ctx = DecisionContext::from_battle(battle);
-    actions.into_iter().max_by(|a, b| {
-        let sa =
-            prior_weight(battle, a) + policy.get(&ctx.encode(battle, a)).copied().unwrap_or(0.0);
-        let sb =
-            prior_weight(battle, b) + policy.get(&ctx.encode(battle, b)).copied().unwrap_or(0.0);
-        sa.total_cmp(&sb)
-    })
-}
-
 pub(super) fn run_worker(
     spec: &RoundSpec<'_>,
     worker_id: usize,
@@ -520,7 +515,14 @@ fn playout(
         let (chosen, step) = if actions.len() == 1 {
             (0, None)
         } else {
-            let (idx, step) = sample_action(&battle, &actions, policy, ctx);
+            let (idx, step) = sample_action(
+                &battle,
+                &actions,
+                policy,
+                ctx.sample_temp,
+                &mut ctx.rng,
+                &mut ctx.scratch,
+            );
             (idx, Some(step))
         };
         let command = actions[chosen].clone();
@@ -565,92 +567,6 @@ fn playout(
     ))
 }
 
-fn sample_action(
-    battle: &Battle<'_>,
-    actions: &[Command],
-    policy: &PolicyMap,
-    ctx: &mut SearchCtx<'_>,
-) -> (usize, TraceStep) {
-    let decision = DecisionContext::from_battle(battle);
-    let mut codes = Vec::with_capacity(actions.len());
-    let mut priors = Vec::with_capacity(actions.len());
-    ctx.scratch.clear();
-    let mut max_logit = f64::NEG_INFINITY;
-
-    for cmd in actions {
-        let code = decision.encode(battle, cmd);
-        let prior = prior_weight(battle, cmd);
-        let logit = (prior + policy.get(&code).copied().unwrap_or(0.0)) / ctx.sample_temp;
-        max_logit = max_logit.max(logit);
-        codes.push(code);
-        priors.push(prior);
-        ctx.scratch.push(logit);
-    }
-
-    let mut sum = 0.0;
-    for logit in &mut ctx.scratch {
-        let e = (*logit - max_logit).exp();
-        *logit = e;
-        sum += e;
-    }
-
-    let threshold = ctx.rng.next_f64() * sum;
-    let mut acc = 0.0;
-    let mut chosen = actions.len() - 1;
-    for (idx, &w) in ctx.scratch.iter().enumerate() {
-        acc += w;
-        if acc >= threshold {
-            chosen = idx;
-            break;
-        }
-    }
-
-    (
-        chosen,
-        TraceStep {
-            codes,
-            priors,
-            chosen,
-        },
-    )
-}
-
-/// Applies canonical-scale (temp = 1.0) snapshot gradient updates with weight clamping.
-fn adapt_policy(
-    policy: &mut PolicyMap,
-    trace: &[TraceStep],
-    logits: &mut Vec<f64>,
-    deltas: &mut PolicyMap,
-) {
-    deltas.clear();
-    for step in trace {
-        logits.clear();
-        let mut max_logit = f64::NEG_INFINITY;
-        for (&code, &prior) in step.codes.iter().zip(&step.priors) {
-            let logit = prior + policy.get(&code).copied().unwrap_or(0.0);
-            max_logit = max_logit.max(logit);
-            logits.push(logit);
-        }
-        let mut sum = 0.0;
-        for logit in logits.iter_mut() {
-            let e = (*logit - max_logit).exp();
-            *logit = e;
-            sum += e;
-        }
-        if sum <= 0.0 || !sum.is_finite() {
-            continue;
-        }
-        *deltas.entry(step.codes[step.chosen]).or_insert(0.0) += NRPA_ALPHA;
-        for (idx, &code) in step.codes.iter().enumerate() {
-            *deltas.entry(code).or_insert(0.0) -= NRPA_ALPHA * (logits[idx] / sum);
-        }
-    }
-    for (code, delta) in deltas.drain() {
-        let entry = policy.entry(code).or_insert(0.0);
-        *entry = (*entry + delta).clamp(-WEIGHT_CLAMP, WEIGHT_CLAMP);
-    }
-}
-
 fn action_code(action: Action) -> u8 {
     match action {
         Action::Basic => 0,
@@ -663,16 +579,6 @@ fn action_code(action: Action) -> u8 {
     }
 }
 
-fn prior_weight(battle: &Battle<'_>, cmd: &Command) -> f64 {
-    match planner_action_priority(battle, cmd) {
-        0 => 0.8,
-        1 => 0.55,
-        2 => 0.35,
-        3 => 0.15,
-        _ => 0.0,
-    }
-}
-
 #[cfg(test)]
 pub(super) fn test_adapt_snapshot_and_export(
     policy: &mut PolicyMap,
@@ -682,19 +588,48 @@ pub(super) fn test_adapt_snapshot_and_export(
 ) {
     let trace = vec![
         TraceStep {
-            codes: codes.clone(),
-            priors: priors.clone(),
-            chosen,
+            group: Some(ChoiceStep {
+                codes: codes.clone(),
+                priors: priors.clone(),
+                chosen,
+            }),
+            target: None,
         },
         TraceStep {
-            codes,
-            priors,
-            chosen,
+            group: Some(ChoiceStep {
+                codes,
+                priors,
+                chosen,
+            }),
+            target: None,
         },
     ];
     let mut scratch = Vec::new();
     let mut deltas = HashMap::new();
     adapt_policy(policy, &trace, &mut scratch, &mut deltas);
+}
+
+#[cfg(test)]
+pub(super) fn test_encode_action(battle: &Battle<'_>, cmd: &Command) -> ActionCode {
+    DecisionContext::from_battle(battle).encode(battle, cmd)
+}
+
+#[cfg(test)]
+pub(super) fn test_group_probabilities(
+    battle: &Battle<'_>,
+    actions: &[Command],
+    policy: &PolicyMap,
+    temp: f64,
+) -> Vec<(Action, f64)> {
+    choice::test_group_probabilities(battle, actions, policy, temp)
+}
+
+#[cfg(test)]
+pub(super) fn test_group_code(code: ActionCode) -> ActionCode {
+    ActionCode {
+        target: choice::GROUP_TARGET_SENTINEL,
+        ..code
+    }
 }
 
 #[cfg(test)]

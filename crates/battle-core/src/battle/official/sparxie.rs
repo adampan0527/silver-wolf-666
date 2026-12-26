@@ -566,6 +566,25 @@ impl MechanicsStats for Sparxie {
         action == Action::Skill
     }
 
+    fn planner_state_flags(&self, battle: &Battle<'_>, actor: usize) -> u8 {
+        let state = &battle.units[actor].sparxie_state;
+        let bucket = match state.live_interactions[live_slot(battle, actor)] {
+            0 => 0,
+            1 => 1,
+            2 => 2,
+            3..=4 => 3,
+            5..=6 => 4,
+            7..=9 => 5,
+            10..=13 => 6,
+            _ => 7,
+        };
+        bucket | (u8::from(state.thrill > 0) << 3)
+    }
+
+    fn planner_skill_has_free_resource(&self, battle: &Battle<'_>, actor: usize) -> bool {
+        battle.units[actor].sparxie_state.thrill > 0
+    }
+
     fn can_use_skill(&self, battle: &Battle<'_>, actor: usize) -> bool {
         let state = &battle.units[actor].sparxie_state;
         state.live_interactions[live_slot(battle, actor)] < self.live_limit

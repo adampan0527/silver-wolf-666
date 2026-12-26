@@ -384,6 +384,11 @@ impl MechanicsStats for Qingque {
         action == Action::Skill
     }
 
+    fn planner_state_flags(&self, battle: &Battle<'_>, actor: usize) -> u8 {
+        let state = &battle.units[actor].qingque_state;
+        state.damage_stacks.min(4) | (u8::from(state.autarky) << 3)
+    }
+
     fn can_use_skill(&self, battle: &Battle<'_>, actor: usize) -> bool {
         !battle.units[actor].qingque_state.hand.is_complete()
     }

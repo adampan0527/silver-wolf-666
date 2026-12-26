@@ -1,6 +1,6 @@
 //! Seed-independent multi-seed robust rotation planner optimizing average AV across a fixed RNG suite.
 
-mod lns;
+pub(super) mod lns;
 
 use std::{cmp::Reverse, num::NonZeroU32, thread};
 

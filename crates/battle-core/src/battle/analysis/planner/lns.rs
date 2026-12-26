@@ -65,6 +65,15 @@ pub(super) fn run_lns_refinement(
         if result.evaluated >= result.budget {
             break;
         }
+        if let Some(improved_at) =
+            super::burst::run_single_burst_pass(start, &base_commands, &ctx, result)?
+        {
+            resume_cursor = improved_at.saturating_sub(2);
+            continue;
+        }
+        if result.evaluated >= result.budget {
+            break;
+        }
         if let Some(improved_at) = lns_ult_shift_pass(start, &base_commands, &ctx, result)? {
             resume_cursor = improved_at.saturating_sub(2);
             continue;
@@ -296,7 +305,7 @@ fn lns_two_step_pass(
 
 /// Replays `base_suffix` semantically by `(actor_id, action, target_id)` with optional deferred
 /// ultimate injection, 1-2 step lookahead realignment, and policy fallback after repeated mismatches.
-fn replay_suffix_with_repair(
+pub(super) fn replay_suffix_with_repair(
     mut battle: Battle<'_>,
     prefix: &[Command],
     base_suffix: &[Command],
@@ -307,6 +316,7 @@ fn replay_suffix_with_repair(
     let mut suffix = Vec::with_capacity(base_suffix.len() + 8);
     let mut cursor = 0_usize;
     let mut mismatches = 0_usize;
+    let mut keeps_turn_repairs = 0_usize;
     let mut steps_elapsed = 0_usize;
 
     for _ in 0..MAX_ROLLOUT_STEPS {
@@ -340,13 +350,23 @@ fn replay_suffix_with_repair(
         }
 
         let chosen = if mismatches < MAX_REPAIR_MISMATCHES && cursor < base_suffix.len() {
-            if let Some((cmd, next_cursor)) = find_realigned(&legal, base_suffix, cursor) {
+            if let Some((cmd, next_cursor)) = find_realigned(&battle, &legal, base_suffix, cursor) {
                 cursor = next_cursor;
+                keeps_turn_repairs = 0;
                 Some(cmd)
             } else {
-                mismatches += 1;
-                cursor += 1;
-                pick_repair_action(&battle, ctx)
+                let picked = pick_repair_action(&battle, ctx);
+                if picked
+                    .as_ref()
+                    .is_some_and(|cmd| is_keeps_turn_command(&battle, cmd))
+                    && keeps_turn_repairs < 20
+                {
+                    keeps_turn_repairs += 1;
+                } else {
+                    mismatches += 1;
+                    cursor += 1;
+                }
+                picked
             }
         } else {
             pick_repair_action(&battle, ctx)
@@ -437,17 +457,44 @@ fn find_deferred_command(
         .cloned()
 }
 
-fn find_realigned(
+fn is_keeps_turn_command(battle: &Battle<'_>, cmd: &Command) -> bool {
+    battle
+        .allies()
+        .find(|&unit| battle.plan.units[unit].id == cmd.actor_id)
+        .and_then(|actor| battle.mechanics(actor))
+        .is_some_and(|rules| rules.keeps_turn(cmd.action))
+}
+
+pub(super) fn find_realigned(
+    battle: &Battle<'_>,
     legal: &[Command],
     base_suffix: &[Command],
     cursor: usize,
 ) -> Option<(Command, usize)> {
+    let mut start_cursor = cursor;
+    if let Some(ord) = battle.ordinary_actor
+        && battle
+            .mechanics(ord)
+            .is_some_and(|rules| rules.keeps_turn(Action::Skill))
+        && let Some(first) = base_suffix.get(start_cursor)
+        && first.action == Action::Skill
+        && first.actor_id == battle.plan.units[ord].id
+        && !legal.iter().any(|cmd| same_choice(cmd, first))
+    {
+        let actor_id = first.actor_id.as_str();
+        while base_suffix
+            .get(start_cursor)
+            .is_some_and(|cmd| cmd.actor_id == actor_id && cmd.action == Action::Skill)
+        {
+            start_cursor += 1;
+        }
+    }
     for lookahead in 0..=2 {
-        let Some(candidate) = base_suffix.get(cursor + lookahead) else {
+        let Some(candidate) = base_suffix.get(start_cursor + lookahead) else {
             break;
         };
         if let Some(matched) = legal.iter().find(|cmd| same_choice(cmd, candidate)) {
-            return Some((matched.clone(), cursor + lookahead + 1));
+            return Some((matched.clone(), start_cursor + lookahead + 1));
         }
     }
     None
@@ -486,7 +533,7 @@ fn run_secondary_rollout(
     Ok(())
 }
 
-fn snapshot_states<'a>(
+pub(super) fn snapshot_states<'a>(
     start: &Battle<'a>,
     commands: &[Command],
     result: &mut VictorySearch,
@@ -511,7 +558,7 @@ pub(super) fn complementary_policy(policy: RolloutPolicy) -> RolloutPolicy {
     }
 }
 
-fn within_av_bound(battle: &Battle<'_>, result: &VictorySearch) -> bool {
+pub(super) fn within_av_bound(battle: &Battle<'_>, result: &VictorySearch) -> bool {
     battle.outcome == Outcome::Ongoing
         && result
             .victory
@@ -519,7 +566,7 @@ fn within_av_bound(battle: &Battle<'_>, result: &VictorySearch) -> bool {
             .is_none_or(|best| battle.av_micros < best.av_micros)
 }
 
-fn improved_over(result: &VictorySearch, previous_av: u64) -> bool {
+pub(super) fn improved_over(result: &VictorySearch, previous_av: u64) -> bool {
     result
         .victory
         .as_ref()
@@ -539,6 +586,7 @@ pub(super) fn evaluate_template_on_battle(
     let mut commands = Vec::with_capacity(template.len() + 8);
     let mut cursor = 0_usize;
     let mut mismatches = 0_usize;
+    let mut keeps_turn_repairs = 0_usize;
     let mut steps_elapsed = 0_usize;
     let mut budget_exhausted = false;
 
@@ -567,13 +615,23 @@ pub(super) fn evaluate_template_on_battle(
             }
         }
         let chosen = if mismatches < MAX_REPAIR_MISMATCHES && cursor < template.len() {
-            if let Some((cmd, next_cursor)) = find_realigned(&legal, template, cursor) {
+            if let Some((cmd, next_cursor)) = find_realigned(&battle, &legal, template, cursor) {
                 cursor = next_cursor;
+                keeps_turn_repairs = 0;
                 Some(cmd)
             } else {
-                mismatches += 1;
-                cursor += 1;
-                pick_repair_action(&battle, ctx)
+                let picked = pick_repair_action(&battle, ctx);
+                if picked
+                    .as_ref()
+                    .is_some_and(|cmd| is_keeps_turn_command(&battle, cmd))
+                    && keeps_turn_repairs < 20
+                {
+                    keeps_turn_repairs += 1;
+                } else {
+                    mismatches += 1;
+                    cursor += 1;
+                }
+                picked
             }
         } else {
             pick_repair_action(&battle, ctx)

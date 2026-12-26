@@ -460,6 +460,20 @@ impl MechanicsStats for DanHengIl {
         action == Action::Skill
     }
 
+    fn planner_state_flags(&self, battle: &Battle<'_>, actor: usize) -> u8 {
+        let state = &battle.units[actor].dan_heng_il_state;
+        state.tier.cost().min(3) | (u8::from(state.squama > 0) << 3)
+    }
+
+    fn planner_skill_has_free_resource(&self, battle: &Battle<'_>, actor: usize) -> bool {
+        let state = &battle.units[actor].dan_heng_il_state;
+        state.tier.cost() < state.squama.min(Self::affordable_tier(battle, actor))
+    }
+
+    fn planner_skill_is_redundant(&self, battle: &Battle<'_>, actor: usize) -> bool {
+        battle.units[actor].dan_heng_il_state.tier.cost() >= Self::affordable_tier(battle, actor)
+    }
+
     fn can_use_skill(&self, battle: &Battle<'_>, actor: usize) -> bool {
         Self::affordable_tier(battle, actor) > 0
             || battle.units[actor].dan_heng_il_state.tier != BasicTier::Lotus

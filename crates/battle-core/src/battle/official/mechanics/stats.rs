@@ -156,6 +156,18 @@ pub(in crate::battle) trait MechanicsStats: Send + Sync {
         false
     }
 
+    fn planner_state_flags(&self, _battle: &Battle<'_>, _actor: usize) -> u8 {
+        0
+    }
+
+    fn planner_skill_has_free_resource(&self, _battle: &Battle<'_>, _actor: usize) -> bool {
+        false
+    }
+
+    fn planner_skill_is_redundant(&self, _battle: &Battle<'_>, _actor: usize) -> bool {
+        false
+    }
+
     /// A turn-ending command can skip ability and combat-action reactions.
     fn ends_turn_without_ability(&self, _action: Action) -> bool {
         false

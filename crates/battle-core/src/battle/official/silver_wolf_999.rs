@@ -59,6 +59,12 @@ pub(in crate::battle) struct SilverWolf999State {
     pending_boxes: VecDeque<LootBox>,
 }
 
+impl SilverWolf999State {
+    pub(in crate::battle) fn in_godmode(&self) -> bool {
+        self.godmode.is_some()
+    }
+}
+
 #[derive(Clone)]
 struct Godmode {
     basics_left: u8,
