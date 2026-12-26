@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import test from 'node:test';
+import { test } from 'vitest';
 import { URL } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 

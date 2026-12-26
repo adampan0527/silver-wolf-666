@@ -22,7 +22,7 @@
 | `src/<feature>/` | 按页面功能组织的 React 组件、功能客户端、样式和纯逻辑 | 战斗判定、持久化协议细节 |
 | `contracts/` | 跨边界 JSON Schema 与示例 | 实现代码 |
 | `scripts/` | 数据下载、导入、构建前准备脚本 | 运行时代码 |
-| `tests/` | 前端与脚本的 Node 测试（`*.test.mjs`） | Rust 测试 |
+| `tests/` | 前端与脚本的 Vitest 测试（`*.test.{mjs,ts,tsx}`；React 组件使用 `happy-dom` + Testing Library） | Rust 测试 |
 | `docs/` | 规范、设计决策、里程碑记录和角色机制说明 | 生成的大体积数据（应放 `.m03-data/` 或对应 `data/`） |
 | `html_report/` | 离线 HTML 汇报，见 [维护说明](../html_report/README.md) | 手改的生成页面 |
 
@@ -128,7 +128,7 @@ match kind {
 - **Rust 集成测试合并成少量测试 crate。** `crates/*/tests/` 下的每个顶层 `.rs` 文件都会单独编译和链接。同一主题的集成测试放到 `tests/<主题>/main.rs` 加子模块，例如 `tests/official_enemy/main.rs` + `tests/official_enemy/<阵营>.rs`。不按导入批次或时间顺序新建测试文件。
 - **共享测试夹具集中维护。** 测试辅助函数放 `tests/<主题>/support.rs` 或模块内 `test_support.rs`，不要在每个文件里复制一份。
 - **测试按行为命名。** 例如 `ultimate_consumes_all_dream_stacks`，不用 `test_case_17`。
-- 前端与脚本测试放根目录 `tests/`，文件名与被测模块对应。
+- 前端与脚本测试放根目录 `tests/`，文件名与被测模块对应。统一使用 Vitest（默认 `node` 环境运行纯逻辑与契约测试，`*.test.tsx` 通过 `@vitest-environment happy-dom` 与 React Testing Library 验证组件接线和交互），以替换原先只能测纯 TS 函数的 `node --test`；新增测试文件通过 `tsconfig.tests.json` 纳入 `npm run typecheck`。
 
 ## 文档组织
 

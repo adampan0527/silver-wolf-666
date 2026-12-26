@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vitest';
 import { readDesktopStatus } from '../src/desktop/status.ts';
 
 test('asks the Rust backend for the package version', async () => {
