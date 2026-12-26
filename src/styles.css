@@ -203,20 +203,44 @@ code {
 .simulation-members {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  min-height: 26px;
-  gap: 4px;
-  margin: 2px 0 0;
+  align-items: stretch;
+  gap: 6px;
+  margin: 6px 0 0;
   padding: 0;
   list-style: none;
 }
 
-.simulation-members li {
-  padding: 2px 8px;
+.simulation-member-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 9.5rem;
+  max-width: 14rem;
+  padding: 6px 8px;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-sm);
-  background: var(--bg-elevated);
+  background: var(--bg-shell);
+}
+
+.simulation-member-chip .character-portrait {
+  flex: 0 0 2.4rem;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: var(--radius-sm);
+}
+
+.simulation-member-chip .portrait-fallback {
+  font-size: 13px;
+}
+
+.simulation-member-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 12px;
+  font-weight: 600;
 }
 
 .simulation-launch-slot {

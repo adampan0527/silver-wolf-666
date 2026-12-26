@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { CharacterPortrait } from '../characters/CharacterCard';
 import type { Catalog } from '../characters/client';
 import type { EnemyFormation } from '../team/enemyFormationClient';
 import type { FormationSide } from '../team/TeamWorkspace';
@@ -116,17 +117,11 @@ function MatchSelection({
     const found = formations?.find((formation) => formation.id === formationId);
     return found ? buildCustomEncounter(found) : undefined;
   }, [selectedEnemy, formations]);
-  const allies = ally?.slots.flatMap((id, position) =>
-    id
-      ? [
-          {
-            position,
-            name:
-              catalog?.characters.find((entry) => entry.id === id)?.name ?? id,
-          },
-        ]
-      : [],
-  );
+  const allies = ally?.slots.flatMap((id, position) => {
+    if (!id) return [];
+    const character = catalog?.characters.find((entry) => entry.id === id);
+    return [{ position, name: character?.name ?? id, character }];
+  });
 
   useEffect(() => {
     const request = ++checkRequest.current;
@@ -263,10 +258,13 @@ function MatchSelection({
               ))}
             </select>
           </label>
-          {allies && (
+          {allies && allies.length > 0 && (
             <ul className="simulation-members" aria-label="己方成员">
-              {allies.map(({ position, name }) => (
-                <li key={position}>{name}</li>
+              {allies.map(({ position, name, character }) => (
+                <li key={position} className="simulation-member-chip">
+                  <CharacterPortrait character={character} />
+                  <span className="simulation-member-name">{name}</span>
+                </li>
               ))}
             </ul>
           )}

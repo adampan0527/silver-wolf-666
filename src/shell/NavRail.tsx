@@ -60,8 +60,8 @@ export function NavRail<T extends string>({
                 className="navrail-icon"
                 src={icon}
                 alt=""
-                width={20}
-                height={20}
+                width={28}
+                height={28}
                 aria-hidden="true"
               />
             )}
