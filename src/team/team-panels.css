@@ -185,6 +185,13 @@
   text-align: left;
 }
 
+.team-heading-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
 .ally-slots {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -192,6 +199,11 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.ally-slots[data-dragging='true'],
+.ally-slots[data-dragging='true'] .ally-slot {
+  cursor: grabbing;
 }
 
 .ally-slots > li,
@@ -224,9 +236,63 @@
   background: var(--bg-panel);
 }
 
+.ally-slot[data-filled]:not(:disabled) {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.ally-slot[data-filled]:not(:disabled) .numeric {
+  user-select: none;
+}
+
+.ally-slot img {
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
 .ally-slot:not(:disabled):hover {
   border-color: var(--accent-cyan);
   background: var(--bg-elevated);
+}
+
+.ally-slot[data-dragging='true'],
+.ally-slot[data-dragging='true']:not(:disabled):hover {
+  opacity: 0.45;
+  border-style: dashed;
+  border-color: var(--border-strong);
+  background: var(--bg-panel);
+}
+
+.ally-slot[data-drop-target='true'],
+.ally-slot[data-drop-target='true']:not(:disabled):hover {
+  border-style: solid;
+  border-color: var(--accent-cyan);
+  background: var(--accent-cyan-muted);
+}
+
+.ally-drag-ghost {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: var(--z-dropdown);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--accent-cyan);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-elevated);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.ally-drag-target {
+  color: var(--accent-cyan);
+  font-weight: 500;
 }
 
 .slot-number {
